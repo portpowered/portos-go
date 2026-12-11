@@ -68,10 +68,13 @@ Params structs are `<OperationId>Params`. A capability interface is the package
 
 ## Regenerate
 
-`generated/` is written only by [portos-sdkgen](../portos-sdkgen) from the contract IR:
+`generated/` is written only by [portos-sdkgen](https://github.com/portpowered/portos-sdkgen), from the
+`@portpowered/reference-data` release that [`contract.json`](contract.json) names, with the portos-sdkgen version it
+pins. CI regenerates and fails on any difference, so never edit `generated/` by hand. A daily workflow proposes
+newer contract releases; see [RELEASING.md](RELEASING.md).
 
 ```sh
-make generate      # or: go generate ./...
+make generate      # or: go generate ./...  (needs Go and bash; PORTOS_SDKGEN=../portos-sdkgen uses a local checkout)
 make test          # go vet + go test (fake transport and clock, no network)
 PORTOS_ACCESS_TOKEN=... make live   # reads, plus one simulator it creates and deletes
 ```

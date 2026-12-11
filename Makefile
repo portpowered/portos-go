@@ -1,10 +1,8 @@
-# Regenerate generated/ from the contract IR with portos-sdkgen (a sibling checkout).
-SDKGEN ?= ../portos-sdkgen
-IR ?= ../_contract/portos.ir.json
-
+# Regenerate generated/ from the contract release contract.json names, with the portos-sdkgen it pins
+# (PORTOS_SDKGEN=<checkout> uses a local portos-sdkgen instead).
 .PHONY: generate vet test live
 generate:
-	go run -C $(SDKGEN) ./cmd/portos-sdkgen emit --lang go --ir $(abspath $(IR)) --out $(abspath generated)
+	bash scripts/generate.sh
 	gofmt -l generated
 
 vet:

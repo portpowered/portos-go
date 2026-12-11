@@ -18,4 +18,4 @@
 //   - generated/contract: the contract version and spec hash the SDK was generated from.
 package portos
 
-//go:generate go run -C ../portos-sdkgen ./cmd/portos-sdkgen emit --lang go --ir ../_contract/portos.ir.json --out ../portos-go/generated
+//go:generate bash scripts/generate.sh

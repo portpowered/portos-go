@@ -7,7 +7,7 @@ const (
 	// Package is the contract package the SDK was generated from.
 	Package = "@portpowered/reference-data"
 	// Version is the contract package version, sent in the User-Agent.
-	Version = "0.5.27+main.a4fa10d52"
+	Version = "0.5.28"
 	// APIVersion is the OpenAPI info.version.
 	APIVersion = "1.0"
 	// SpecHash identifies the exact contract files ("sha256:<hex>").
