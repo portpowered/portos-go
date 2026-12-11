@@ -1340,6 +1340,10 @@ type CalendarEvent struct {
 	Title     *string `json:"title,omitempty"`
 }
 
+// CalendarProviderConfiguration: Configuration schema for calendar provider capability interface
+type CalendarProviderConfiguration struct {
+}
+
 // CalendarProviderInterfaceListCalendarsMessage: List available calendars.
 type CalendarProviderInterfaceListCalendarsMessage struct {
 }
@@ -2171,30 +2175,6 @@ type ConductivityInterfaceMeasuredValueAttribute struct {
 	Value MeasurementValue `json:"value"`
 }
 
-// Configuration: Configuration schema for calendar provider capability interface
-type Configuration struct {
-}
-
-// Configuration2: Configuration schema for contacts provider capability interface
-type Configuration2 struct {
-}
-
-// Configuration3: Configuration schema for control routes provider capability interface
-type Configuration3 struct {
-}
-
-// Configuration4: List, download, upload and delete provider files, including photo libraries. Advertise only implemented messages.
-type Configuration4 struct {
-}
-
-// Configuration5: Configuration schema for reminders provider capability interface
-type Configuration5 struct {
-}
-
-// Configuration6: The text interface takes no configuration; routes declare it with an empty configuration.
-type Configuration6 struct {
-}
-
 // ConnectionPluginRegistrationRequest: Admits an external connection provider before it connects or reports routes. The plugin identity is derived from the authenticated principal, client identity and transport. The server assigns the scoped identity. An existing id selects replacement with If-Match. A caller cannot set an owner, connection ID, active state, deployment configuration or executable handlers. This host requires auth.type NONE and no application, authorizationVariants or regionalizations for connection providers; unsupported hosted authorization declarations return 400 INVALID_PLUGIN_MANIFEST.
 type ConnectionPluginRegistrationRequest struct {
 	// Existing host-assigned plugin identifier to replace. Omit to create the principal/client/transport registration; an occupied scope returns 409.
@@ -2266,6 +2246,10 @@ type ContactSensorInterfaceConfiguration struct {
 // ContactSensorInterfaceDetectionStateAttribute: Whether the contact sensor detects an opening. DETECTED means open (contact broken, such as an open door or window); NOT_DETECTED means closed.
 type ContactSensorInterfaceDetectionStateAttribute struct {
 	Value ContactSensorInterfaceDetectionStateAttributeValue `json:"value"`
+}
+
+// ContactsProviderConfiguration: Configuration schema for contacts provider capability interface
+type ContactsProviderConfiguration struct {
 }
 
 // ContactsProviderInterfaceListContactsMessage: Request to list contacts from a contacts provider
@@ -2492,6 +2476,10 @@ type ControlRouteReportItem struct {
 	AssociatedPluginRouteID string               `json:"associatedPluginRouteId"`
 	Attributes              []AttributeSelection `json:"attributes,omitempty"`
 	Cookies                 map[string]any       `json:"cookies,omitempty"`
+}
+
+// ControlRoutesProviderConfiguration: Configuration schema for control routes provider capability interface
+type ControlRoutesProviderConfiguration struct {
 }
 
 // ControlRoutesProviderInterfaceAcknowledgedMessage: Response acknowledging that a message was dispatched, not necessarily that it did anything (for example on infrared devices, where no ack is feasible).
@@ -4011,6 +3999,10 @@ type FanControlInterfaceSetSpeedMessageHeader struct {
 
 // FileUriToAudioPlayUriNodeConfiguration is generated from the Port OS contract.
 type FileUriToAudioPlayUriNodeConfiguration struct {
+}
+
+// FilesystemProviderConfiguration: List, download, upload and delete provider files, including photo libraries. Advertise only implemented messages.
+type FilesystemProviderConfiguration struct {
 }
 
 // FilesystemProviderInterfaceDeleteFileMessage: Delete file.
@@ -10108,6 +10100,10 @@ type ReminderList struct {
 	Title  *string `json:"title,omitempty"`
 }
 
+// RemindersProviderConfiguration: Configuration schema for reminders provider capability interface
+type RemindersProviderConfiguration struct {
+}
+
 // RemindersProviderInterfaceCreateReminderMessage: Create a reminder in a discovered list. Creation is sent once; refresh before retrying an uncertain result.
 type RemindersProviderInterfaceCreateReminderMessage struct {
 	// Whether the supplied due date represents an all-day reminder.
@@ -13286,6 +13282,10 @@ type TemperatureSensorTemperatureAttribute struct {
 type TemperatureSetpoint struct {
 	Scale TemperatureSetpointScale `json:"scale"`
 	Value float64                  `json:"value"`
+}
+
+// TextConfiguration: The text interface takes no configuration; routes declare it with an empty configuration.
+type TextConfiguration struct {
 }
 
 // TextInterfaceTextMessage: Send text to the device or service.
