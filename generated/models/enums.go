@@ -148,27 +148,6 @@ func (v AirQualitySensorAirQualityIndexAttributeStandard) IsKnown() bool {
 	return slices.Contains(KnownAirQualitySensorAirQualityIndexAttributeStandardValues(), v)
 }
 
-// AirQualitySensorConfigurationSupportedStandardsItem: Air quality standard
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type AirQualitySensorConfigurationSupportedStandardsItem string
-
-const (
-	AirQualitySensorConfigurationSupportedStandardsItemAirQualityIndex   AirQualitySensorConfigurationSupportedStandardsItem = "AIR_QUALITY_INDEX"
-	AirQualitySensorConfigurationSupportedStandardsItemPartsPerMillion25 AirQualitySensorConfigurationSupportedStandardsItem = "PARTS_PER_MILLION_2_5"
-	AirQualitySensorConfigurationSupportedStandardsItemPartsPerMillion10 AirQualitySensorConfigurationSupportedStandardsItem = "PARTS_PER_MILLION_10"
-)
-
-// KnownAirQualitySensorConfigurationSupportedStandardsItemValues lists the values of AirQualitySensorConfigurationSupportedStandardsItem this SDK was generated with.
-func KnownAirQualitySensorConfigurationSupportedStandardsItemValues() []AirQualitySensorConfigurationSupportedStandardsItem {
-	return []AirQualitySensorConfigurationSupportedStandardsItem{AirQualitySensorConfigurationSupportedStandardsItemAirQualityIndex, AirQualitySensorConfigurationSupportedStandardsItemPartsPerMillion25, AirQualitySensorConfigurationSupportedStandardsItemPartsPerMillion10}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v AirQualitySensorConfigurationSupportedStandardsItem) IsKnown() bool {
-	return slices.Contains(KnownAirQualitySensorConfigurationSupportedStandardsItemValues(), v)
-}
-
 // AirQualitySensorInterfaceGetAirQualityMessageHeaderName is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -1510,25 +1489,6 @@ func (v AuthorizationInterfaceRefreshTokensMessageHeaderVersion) IsKnown() bool 
 	return slices.Contains(KnownAuthorizationInterfaceRefreshTokensMessageHeaderVersionValues(), v)
 }
 
-// AuthorizationRequirementsConfigurationRequirementsItemAuthorizationType is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type AuthorizationRequirementsConfigurationRequirementsItemAuthorizationType string
-
-const (
-	AuthorizationRequirementsConfigurationRequirementsItemAuthorizationTypeRoborockPin AuthorizationRequirementsConfigurationRequirementsItemAuthorizationType = "ROBOROCK_PIN"
-)
-
-// KnownAuthorizationRequirementsConfigurationRequirementsItemAuthorizationTypeValues lists the values of AuthorizationRequirementsConfigurationRequirementsItemAuthorizationType this SDK was generated with.
-func KnownAuthorizationRequirementsConfigurationRequirementsItemAuthorizationTypeValues() []AuthorizationRequirementsConfigurationRequirementsItemAuthorizationType {
-	return []AuthorizationRequirementsConfigurationRequirementsItemAuthorizationType{AuthorizationRequirementsConfigurationRequirementsItemAuthorizationTypeRoborockPin}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v AuthorizationRequirementsConfigurationRequirementsItemAuthorizationType) IsKnown() bool {
-	return slices.Contains(KnownAuthorizationRequirementsConfigurationRequirementsItemAuthorizationTypeValues(), v)
-}
-
 // AuthorizationRequirementsInterfaceAuthorizationStatusMessageHeaderName is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -2466,73 +2426,6 @@ func (v CalendarProviderInterfaceListEventsResponseMessageHeaderVersion) IsKnown
 	return slices.Contains(KnownCalendarProviderInterfaceListEventsResponseMessageHeaderVersionValues(), v)
 }
 
-// CameraConfigurationSupportedPtzMoveDirectionsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type CameraConfigurationSupportedPtzMoveDirectionsItem string
-
-const (
-	CameraConfigurationSupportedPtzMoveDirectionsItemLeft  CameraConfigurationSupportedPtzMoveDirectionsItem = "LEFT"
-	CameraConfigurationSupportedPtzMoveDirectionsItemRight CameraConfigurationSupportedPtzMoveDirectionsItem = "RIGHT"
-	CameraConfigurationSupportedPtzMoveDirectionsItemUp    CameraConfigurationSupportedPtzMoveDirectionsItem = "UP"
-	CameraConfigurationSupportedPtzMoveDirectionsItemDown  CameraConfigurationSupportedPtzMoveDirectionsItem = "DOWN"
-)
-
-// KnownCameraConfigurationSupportedPtzMoveDirectionsItemValues lists the values of CameraConfigurationSupportedPtzMoveDirectionsItem this SDK was generated with.
-func KnownCameraConfigurationSupportedPtzMoveDirectionsItemValues() []CameraConfigurationSupportedPtzMoveDirectionsItem {
-	return []CameraConfigurationSupportedPtzMoveDirectionsItem{CameraConfigurationSupportedPtzMoveDirectionsItemLeft, CameraConfigurationSupportedPtzMoveDirectionsItemRight, CameraConfigurationSupportedPtzMoveDirectionsItemUp, CameraConfigurationSupportedPtzMoveDirectionsItemDown}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v CameraConfigurationSupportedPtzMoveDirectionsItem) IsKnown() bool {
-	return slices.Contains(KnownCameraConfigurationSupportedPtzMoveDirectionsItemValues(), v)
-}
-
-// CameraConfigurationSupportedPtzStepDirectionsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type CameraConfigurationSupportedPtzStepDirectionsItem string
-
-const (
-	CameraConfigurationSupportedPtzStepDirectionsItemLeft  CameraConfigurationSupportedPtzStepDirectionsItem = "LEFT"
-	CameraConfigurationSupportedPtzStepDirectionsItemRight CameraConfigurationSupportedPtzStepDirectionsItem = "RIGHT"
-	CameraConfigurationSupportedPtzStepDirectionsItemUp    CameraConfigurationSupportedPtzStepDirectionsItem = "UP"
-	CameraConfigurationSupportedPtzStepDirectionsItemDown  CameraConfigurationSupportedPtzStepDirectionsItem = "DOWN"
-)
-
-// KnownCameraConfigurationSupportedPtzStepDirectionsItemValues lists the values of CameraConfigurationSupportedPtzStepDirectionsItem this SDK was generated with.
-func KnownCameraConfigurationSupportedPtzStepDirectionsItemValues() []CameraConfigurationSupportedPtzStepDirectionsItem {
-	return []CameraConfigurationSupportedPtzStepDirectionsItem{CameraConfigurationSupportedPtzStepDirectionsItemLeft, CameraConfigurationSupportedPtzStepDirectionsItemRight, CameraConfigurationSupportedPtzStepDirectionsItemUp, CameraConfigurationSupportedPtzStepDirectionsItemDown}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v CameraConfigurationSupportedPtzStepDirectionsItem) IsKnown() bool {
-	return slices.Contains(KnownCameraConfigurationSupportedPtzStepDirectionsItemValues(), v)
-}
-
-// CameraConfigurationSupportedStreamingProtocolsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type CameraConfigurationSupportedStreamingProtocolsItem string
-
-const (
-	CameraConfigurationSupportedStreamingProtocolsItemRTSP   CameraConfigurationSupportedStreamingProtocolsItem = "RTSP"
-	CameraConfigurationSupportedStreamingProtocolsItemHls    CameraConfigurationSupportedStreamingProtocolsItem = "HLS"
-	CameraConfigurationSupportedStreamingProtocolsItemDash   CameraConfigurationSupportedStreamingProtocolsItem = "DASH"
-	CameraConfigurationSupportedStreamingProtocolsItemWebrtc CameraConfigurationSupportedStreamingProtocolsItem = "WEBRTC"
-	CameraConfigurationSupportedStreamingProtocolsItemOther  CameraConfigurationSupportedStreamingProtocolsItem = "OTHER"
-)
-
-// KnownCameraConfigurationSupportedStreamingProtocolsItemValues lists the values of CameraConfigurationSupportedStreamingProtocolsItem this SDK was generated with.
-func KnownCameraConfigurationSupportedStreamingProtocolsItemValues() []CameraConfigurationSupportedStreamingProtocolsItem {
-	return []CameraConfigurationSupportedStreamingProtocolsItem{CameraConfigurationSupportedStreamingProtocolsItemRTSP, CameraConfigurationSupportedStreamingProtocolsItemHls, CameraConfigurationSupportedStreamingProtocolsItemDash, CameraConfigurationSupportedStreamingProtocolsItemWebrtc, CameraConfigurationSupportedStreamingProtocolsItemOther}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v CameraConfigurationSupportedStreamingProtocolsItem) IsKnown() bool {
-	return slices.Contains(KnownCameraConfigurationSupportedStreamingProtocolsItemValues(), v)
-}
-
 // CameraInterfaceConfigurationSupportedPtzMoveDirectionsItem is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -3459,77 +3352,6 @@ func (v CleaningModeCleaningModeAttributeValue) IsKnown() bool {
 	return slices.Contains(KnownCleaningModeCleaningModeAttributeValueValues(), v)
 }
 
-// CleaningModeConfigurationSupportedModesItem: What a cleaning robot does: vacuum only, mop only, or both. CUSTOM is a vendor-specific setting that devices report but do not accept.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type CleaningModeConfigurationSupportedModesItem string
-
-const (
-	CleaningModeConfigurationSupportedModesItemVacuum       CleaningModeConfigurationSupportedModesItem = "VACUUM"
-	CleaningModeConfigurationSupportedModesItemMop          CleaningModeConfigurationSupportedModesItem = "MOP"
-	CleaningModeConfigurationSupportedModesItemVacuumAndMop CleaningModeConfigurationSupportedModesItem = "VACUUM_AND_MOP"
-	CleaningModeConfigurationSupportedModesItemCustom       CleaningModeConfigurationSupportedModesItem = "CUSTOM"
-)
-
-// KnownCleaningModeConfigurationSupportedModesItemValues lists the values of CleaningModeConfigurationSupportedModesItem this SDK was generated with.
-func KnownCleaningModeConfigurationSupportedModesItemValues() []CleaningModeConfigurationSupportedModesItem {
-	return []CleaningModeConfigurationSupportedModesItem{CleaningModeConfigurationSupportedModesItemVacuum, CleaningModeConfigurationSupportedModesItemMop, CleaningModeConfigurationSupportedModesItemVacuumAndMop, CleaningModeConfigurationSupportedModesItemCustom}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v CleaningModeConfigurationSupportedModesItem) IsKnown() bool {
-	return slices.Contains(KnownCleaningModeConfigurationSupportedModesItemValues(), v)
-}
-
-// CleaningModeConfigurationSupportedSuctionLevelsItem: Vacuum suction level, ordered from off to strongest. CUSTOM is a vendor-specific setting with no Port OS name (for example per-room settings); devices report it but do not accept it.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type CleaningModeConfigurationSupportedSuctionLevelsItem string
-
-const (
-	CleaningModeConfigurationSupportedSuctionLevelsItemOff      CleaningModeConfigurationSupportedSuctionLevelsItem = "OFF"
-	CleaningModeConfigurationSupportedSuctionLevelsItemQuiet    CleaningModeConfigurationSupportedSuctionLevelsItem = "QUIET"
-	CleaningModeConfigurationSupportedSuctionLevelsItemBalanced CleaningModeConfigurationSupportedSuctionLevelsItem = "BALANCED"
-	CleaningModeConfigurationSupportedSuctionLevelsItemTurbo    CleaningModeConfigurationSupportedSuctionLevelsItem = "TURBO"
-	CleaningModeConfigurationSupportedSuctionLevelsItemMax      CleaningModeConfigurationSupportedSuctionLevelsItem = "MAX"
-	CleaningModeConfigurationSupportedSuctionLevelsItemMaxPlus  CleaningModeConfigurationSupportedSuctionLevelsItem = "MAX_PLUS"
-	CleaningModeConfigurationSupportedSuctionLevelsItemCustom   CleaningModeConfigurationSupportedSuctionLevelsItem = "CUSTOM"
-)
-
-// KnownCleaningModeConfigurationSupportedSuctionLevelsItemValues lists the values of CleaningModeConfigurationSupportedSuctionLevelsItem this SDK was generated with.
-func KnownCleaningModeConfigurationSupportedSuctionLevelsItemValues() []CleaningModeConfigurationSupportedSuctionLevelsItem {
-	return []CleaningModeConfigurationSupportedSuctionLevelsItem{CleaningModeConfigurationSupportedSuctionLevelsItemOff, CleaningModeConfigurationSupportedSuctionLevelsItemQuiet, CleaningModeConfigurationSupportedSuctionLevelsItemBalanced, CleaningModeConfigurationSupportedSuctionLevelsItemTurbo, CleaningModeConfigurationSupportedSuctionLevelsItemMax, CleaningModeConfigurationSupportedSuctionLevelsItemMaxPlus, CleaningModeConfigurationSupportedSuctionLevelsItemCustom}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v CleaningModeConfigurationSupportedSuctionLevelsItem) IsKnown() bool {
-	return slices.Contains(KnownCleaningModeConfigurationSupportedSuctionLevelsItemValues(), v)
-}
-
-// CleaningModeConfigurationSupportedWaterFlowsItem: Mop water flow level, ordered from off to highest. CUSTOM is a vendor-specific setting with no Port OS name (for example per-room settings); devices report it but do not accept it.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type CleaningModeConfigurationSupportedWaterFlowsItem string
-
-const (
-	CleaningModeConfigurationSupportedWaterFlowsItemOff     CleaningModeConfigurationSupportedWaterFlowsItem = "OFF"
-	CleaningModeConfigurationSupportedWaterFlowsItemLow     CleaningModeConfigurationSupportedWaterFlowsItem = "LOW"
-	CleaningModeConfigurationSupportedWaterFlowsItemMedium  CleaningModeConfigurationSupportedWaterFlowsItem = "MEDIUM"
-	CleaningModeConfigurationSupportedWaterFlowsItemHigh    CleaningModeConfigurationSupportedWaterFlowsItem = "HIGH"
-	CleaningModeConfigurationSupportedWaterFlowsItemExtreme CleaningModeConfigurationSupportedWaterFlowsItem = "EXTREME"
-	CleaningModeConfigurationSupportedWaterFlowsItemCustom  CleaningModeConfigurationSupportedWaterFlowsItem = "CUSTOM"
-)
-
-// KnownCleaningModeConfigurationSupportedWaterFlowsItemValues lists the values of CleaningModeConfigurationSupportedWaterFlowsItem this SDK was generated with.
-func KnownCleaningModeConfigurationSupportedWaterFlowsItemValues() []CleaningModeConfigurationSupportedWaterFlowsItem {
-	return []CleaningModeConfigurationSupportedWaterFlowsItem{CleaningModeConfigurationSupportedWaterFlowsItemOff, CleaningModeConfigurationSupportedWaterFlowsItemLow, CleaningModeConfigurationSupportedWaterFlowsItemMedium, CleaningModeConfigurationSupportedWaterFlowsItemHigh, CleaningModeConfigurationSupportedWaterFlowsItemExtreme, CleaningModeConfigurationSupportedWaterFlowsItemCustom}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v CleaningModeConfigurationSupportedWaterFlowsItem) IsKnown() bool {
-	return slices.Contains(KnownCleaningModeConfigurationSupportedWaterFlowsItemValues(), v)
-}
-
 // CleaningModeInterfaceSetCleaningModeMessageHeaderName is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -4135,28 +3957,6 @@ func KnownContactsProviderInterfaceListContactsResponseMessageHeaderVersionValue
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v ContactsProviderInterfaceListContactsResponseMessageHeaderVersion) IsKnown() bool {
 	return slices.Contains(KnownContactsProviderInterfaceListContactsResponseMessageHeaderVersionValues(), v)
-}
-
-// ContentLauncherConfigurationSupportedStreamingProtocolsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type ContentLauncherConfigurationSupportedStreamingProtocolsItem string
-
-const (
-	ContentLauncherConfigurationSupportedStreamingProtocolsItemDash            ContentLauncherConfigurationSupportedStreamingProtocolsItem = "DASH"
-	ContentLauncherConfigurationSupportedStreamingProtocolsItemHls             ContentLauncherConfigurationSupportedStreamingProtocolsItem = "HLS"
-	ContentLauncherConfigurationSupportedStreamingProtocolsItemSmoothStreaming ContentLauncherConfigurationSupportedStreamingProtocolsItem = "SMOOTH_STREAMING"
-	ContentLauncherConfigurationSupportedStreamingProtocolsItemOther           ContentLauncherConfigurationSupportedStreamingProtocolsItem = "OTHER"
-)
-
-// KnownContentLauncherConfigurationSupportedStreamingProtocolsItemValues lists the values of ContentLauncherConfigurationSupportedStreamingProtocolsItem this SDK was generated with.
-func KnownContentLauncherConfigurationSupportedStreamingProtocolsItemValues() []ContentLauncherConfigurationSupportedStreamingProtocolsItem {
-	return []ContentLauncherConfigurationSupportedStreamingProtocolsItem{ContentLauncherConfigurationSupportedStreamingProtocolsItemDash, ContentLauncherConfigurationSupportedStreamingProtocolsItemHls, ContentLauncherConfigurationSupportedStreamingProtocolsItemSmoothStreaming, ContentLauncherConfigurationSupportedStreamingProtocolsItemOther}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v ContentLauncherConfigurationSupportedStreamingProtocolsItem) IsKnown() bool {
-	return slices.Contains(KnownContentLauncherConfigurationSupportedStreamingProtocolsItemValues(), v)
 }
 
 // ContentLauncherInterfaceConfigurationSupportedStreamingProtocolsItem is generated from the Port OS contract.
@@ -5885,27 +5685,6 @@ func (v EqualizerBandsAttributeValuesItemName) IsKnown() bool {
 	return slices.Contains(KnownEqualizerBandsAttributeValuesItemNameValues(), v)
 }
 
-// EqualizerConfigurationSupportedBandsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type EqualizerConfigurationSupportedBandsItem string
-
-const (
-	EqualizerConfigurationSupportedBandsItemBass     EqualizerConfigurationSupportedBandsItem = "BASS"
-	EqualizerConfigurationSupportedBandsItemMidrange EqualizerConfigurationSupportedBandsItem = "MIDRANGE"
-	EqualizerConfigurationSupportedBandsItemTreble   EqualizerConfigurationSupportedBandsItem = "TREBLE"
-)
-
-// KnownEqualizerConfigurationSupportedBandsItemValues lists the values of EqualizerConfigurationSupportedBandsItem this SDK was generated with.
-func KnownEqualizerConfigurationSupportedBandsItemValues() []EqualizerConfigurationSupportedBandsItem {
-	return []EqualizerConfigurationSupportedBandsItem{EqualizerConfigurationSupportedBandsItemBass, EqualizerConfigurationSupportedBandsItemMidrange, EqualizerConfigurationSupportedBandsItemTreble}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v EqualizerConfigurationSupportedBandsItem) IsKnown() bool {
-	return slices.Contains(KnownEqualizerConfigurationSupportedBandsItemValues(), v)
-}
-
 // EqualizerInterfaceAdjustBandsMessageHeaderName is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -6272,26 +6051,6 @@ func (v EvaluateAccessControlRuleResult) IsKnown() bool {
 	return slices.Contains(KnownEvaluateAccessControlRuleResultValues(), v)
 }
 
-// EventDetectionSensorConfigurationDetectionMethodsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type EventDetectionSensorConfigurationDetectionMethodsItem string
-
-const (
-	EventDetectionSensorConfigurationDetectionMethodsItemAudio EventDetectionSensorConfigurationDetectionMethodsItem = "AUDIO"
-	EventDetectionSensorConfigurationDetectionMethodsItemVideo EventDetectionSensorConfigurationDetectionMethodsItem = "VIDEO"
-)
-
-// KnownEventDetectionSensorConfigurationDetectionMethodsItemValues lists the values of EventDetectionSensorConfigurationDetectionMethodsItem this SDK was generated with.
-func KnownEventDetectionSensorConfigurationDetectionMethodsItemValues() []EventDetectionSensorConfigurationDetectionMethodsItem {
-	return []EventDetectionSensorConfigurationDetectionMethodsItem{EventDetectionSensorConfigurationDetectionMethodsItemAudio, EventDetectionSensorConfigurationDetectionMethodsItemVideo}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v EventDetectionSensorConfigurationDetectionMethodsItem) IsKnown() bool {
-	return slices.Contains(KnownEventDetectionSensorConfigurationDetectionMethodsItemValues(), v)
-}
-
 // EventDetectionSensorHumanPresenceDetectionStateAttributeDetectionMethodsItem is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -6468,35 +6227,6 @@ func (v EventDetectionSensorInterfacePersonDetectedMessageValue) IsKnown() bool 
 	return slices.Contains(KnownEventDetectionSensorInterfacePersonDetectedMessageValueValues(), v)
 }
 
-// FacialExpressionConfigurationSupportedExpressionsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type FacialExpressionConfigurationSupportedExpressionsItem string
-
-const (
-	FacialExpressionConfigurationSupportedExpressionsItemNeutral   FacialExpressionConfigurationSupportedExpressionsItem = "NEUTRAL"
-	FacialExpressionConfigurationSupportedExpressionsItemHappy     FacialExpressionConfigurationSupportedExpressionsItem = "HAPPY"
-	FacialExpressionConfigurationSupportedExpressionsItemSad       FacialExpressionConfigurationSupportedExpressionsItem = "SAD"
-	FacialExpressionConfigurationSupportedExpressionsItemAngry     FacialExpressionConfigurationSupportedExpressionsItem = "ANGRY"
-	FacialExpressionConfigurationSupportedExpressionsItemSurprised FacialExpressionConfigurationSupportedExpressionsItem = "SURPRISED"
-	FacialExpressionConfigurationSupportedExpressionsItemLaughing  FacialExpressionConfigurationSupportedExpressionsItem = "LAUGHING"
-	FacialExpressionConfigurationSupportedExpressionsItemLove      FacialExpressionConfigurationSupportedExpressionsItem = "LOVE"
-	FacialExpressionConfigurationSupportedExpressionsItemConfused  FacialExpressionConfigurationSupportedExpressionsItem = "CONFUSED"
-	FacialExpressionConfigurationSupportedExpressionsItemSleepy    FacialExpressionConfigurationSupportedExpressionsItem = "SLEEPY"
-	FacialExpressionConfigurationSupportedExpressionsItemWink      FacialExpressionConfigurationSupportedExpressionsItem = "WINK"
-	FacialExpressionConfigurationSupportedExpressionsItemThinking  FacialExpressionConfigurationSupportedExpressionsItem = "THINKING"
-)
-
-// KnownFacialExpressionConfigurationSupportedExpressionsItemValues lists the values of FacialExpressionConfigurationSupportedExpressionsItem this SDK was generated with.
-func KnownFacialExpressionConfigurationSupportedExpressionsItemValues() []FacialExpressionConfigurationSupportedExpressionsItem {
-	return []FacialExpressionConfigurationSupportedExpressionsItem{FacialExpressionConfigurationSupportedExpressionsItemNeutral, FacialExpressionConfigurationSupportedExpressionsItemHappy, FacialExpressionConfigurationSupportedExpressionsItemSad, FacialExpressionConfigurationSupportedExpressionsItemAngry, FacialExpressionConfigurationSupportedExpressionsItemSurprised, FacialExpressionConfigurationSupportedExpressionsItemLaughing, FacialExpressionConfigurationSupportedExpressionsItemLove, FacialExpressionConfigurationSupportedExpressionsItemConfused, FacialExpressionConfigurationSupportedExpressionsItemSleepy, FacialExpressionConfigurationSupportedExpressionsItemWink, FacialExpressionConfigurationSupportedExpressionsItemThinking}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v FacialExpressionConfigurationSupportedExpressionsItem) IsKnown() bool {
-	return slices.Contains(KnownFacialExpressionConfigurationSupportedExpressionsItemValues(), v)
-}
-
 // FacialExpressionExpressionAttributeValue: The expression on the face. NEUTRAL when none is being shown, for example once the last one's duration ended.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -6668,31 +6398,6 @@ func KnownFacialExpressionInterfaceShowExpressionMessageHeaderVersionValues() []
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v FacialExpressionInterfaceShowExpressionMessageHeaderVersion) IsKnown() bool {
 	return slices.Contains(KnownFacialExpressionInterfaceShowExpressionMessageHeaderVersionValues(), v)
-}
-
-// FanControlConfigurationSupportedFanModesItem: Fan mode
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type FanControlConfigurationSupportedFanModesItem string
-
-const (
-	FanControlConfigurationSupportedFanModesItemOff    FanControlConfigurationSupportedFanModesItem = "OFF"
-	FanControlConfigurationSupportedFanModesItemLow    FanControlConfigurationSupportedFanModesItem = "LOW"
-	FanControlConfigurationSupportedFanModesItemMedium FanControlConfigurationSupportedFanModesItem = "MEDIUM"
-	FanControlConfigurationSupportedFanModesItemHigh   FanControlConfigurationSupportedFanModesItem = "HIGH"
-	FanControlConfigurationSupportedFanModesItemOn     FanControlConfigurationSupportedFanModesItem = "ON"
-	FanControlConfigurationSupportedFanModesItemAuto   FanControlConfigurationSupportedFanModesItem = "AUTO"
-	FanControlConfigurationSupportedFanModesItemSmart  FanControlConfigurationSupportedFanModesItem = "SMART"
-)
-
-// KnownFanControlConfigurationSupportedFanModesItemValues lists the values of FanControlConfigurationSupportedFanModesItem this SDK was generated with.
-func KnownFanControlConfigurationSupportedFanModesItemValues() []FanControlConfigurationSupportedFanModesItem {
-	return []FanControlConfigurationSupportedFanModesItem{FanControlConfigurationSupportedFanModesItemOff, FanControlConfigurationSupportedFanModesItemLow, FanControlConfigurationSupportedFanModesItemMedium, FanControlConfigurationSupportedFanModesItemHigh, FanControlConfigurationSupportedFanModesItemOn, FanControlConfigurationSupportedFanModesItemAuto, FanControlConfigurationSupportedFanModesItemSmart}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v FanControlConfigurationSupportedFanModesItem) IsKnown() bool {
-	return slices.Contains(KnownFanControlConfigurationSupportedFanModesItemValues(), v)
 }
 
 // FanControlFanModeAttributeValue: Fan mode
@@ -7839,160 +7544,6 @@ func (v FlowSupportedStatusesNodeItem) IsKnown() bool {
 	return slices.Contains(KnownFlowSupportedStatusesNodeItemValues(), v)
 }
 
-// FlowsConfigurationSupportedPrioritiesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type FlowsConfigurationSupportedPrioritiesItem string
-
-const (
-	FlowsConfigurationSupportedPrioritiesItemLow    FlowsConfigurationSupportedPrioritiesItem = "LOW"
-	FlowsConfigurationSupportedPrioritiesItemNormal FlowsConfigurationSupportedPrioritiesItem = "NORMAL"
-	FlowsConfigurationSupportedPrioritiesItemHigh   FlowsConfigurationSupportedPrioritiesItem = "HIGH"
-	FlowsConfigurationSupportedPrioritiesItemUrgent FlowsConfigurationSupportedPrioritiesItem = "URGENT"
-)
-
-// KnownFlowsConfigurationSupportedPrioritiesItemValues lists the values of FlowsConfigurationSupportedPrioritiesItem this SDK was generated with.
-func KnownFlowsConfigurationSupportedPrioritiesItemValues() []FlowsConfigurationSupportedPrioritiesItem {
-	return []FlowsConfigurationSupportedPrioritiesItem{FlowsConfigurationSupportedPrioritiesItemLow, FlowsConfigurationSupportedPrioritiesItemNormal, FlowsConfigurationSupportedPrioritiesItemHigh, FlowsConfigurationSupportedPrioritiesItemUrgent}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v FlowsConfigurationSupportedPrioritiesItem) IsKnown() bool {
-	return slices.Contains(KnownFlowsConfigurationSupportedPrioritiesItemValues(), v)
-}
-
-// FlowsConfigurationSupportedReasonsPauseItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type FlowsConfigurationSupportedReasonsPauseItem string
-
-const (
-	FlowsConfigurationSupportedReasonsPauseItemUserRequest   FlowsConfigurationSupportedReasonsPauseItem = "USER_REQUEST"
-	FlowsConfigurationSupportedReasonsPauseItemResourceLimit FlowsConfigurationSupportedReasonsPauseItem = "RESOURCE_LIMIT"
-	FlowsConfigurationSupportedReasonsPauseItemWaiting       FlowsConfigurationSupportedReasonsPauseItem = "WAITING"
-	FlowsConfigurationSupportedReasonsPauseItemMaintenance   FlowsConfigurationSupportedReasonsPauseItem = "MAINTENANCE"
-)
-
-// KnownFlowsConfigurationSupportedReasonsPauseItemValues lists the values of FlowsConfigurationSupportedReasonsPauseItem this SDK was generated with.
-func KnownFlowsConfigurationSupportedReasonsPauseItemValues() []FlowsConfigurationSupportedReasonsPauseItem {
-	return []FlowsConfigurationSupportedReasonsPauseItem{FlowsConfigurationSupportedReasonsPauseItemUserRequest, FlowsConfigurationSupportedReasonsPauseItemResourceLimit, FlowsConfigurationSupportedReasonsPauseItemWaiting, FlowsConfigurationSupportedReasonsPauseItemMaintenance}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v FlowsConfigurationSupportedReasonsPauseItem) IsKnown() bool {
-	return slices.Contains(KnownFlowsConfigurationSupportedReasonsPauseItemValues(), v)
-}
-
-// FlowsConfigurationSupportedReasonsTerminationItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type FlowsConfigurationSupportedReasonsTerminationItem string
-
-const (
-	FlowsConfigurationSupportedReasonsTerminationItemUserRequest  FlowsConfigurationSupportedReasonsTerminationItem = "USER_REQUEST"
-	FlowsConfigurationSupportedReasonsTerminationItemError        FlowsConfigurationSupportedReasonsTerminationItem = "ERROR"
-	FlowsConfigurationSupportedReasonsTerminationItemTimeout      FlowsConfigurationSupportedReasonsTerminationItem = "TIMEOUT"
-	FlowsConfigurationSupportedReasonsTerminationItemCompletion   FlowsConfigurationSupportedReasonsTerminationItem = "COMPLETION"
-	FlowsConfigurationSupportedReasonsTerminationItemCancellation FlowsConfigurationSupportedReasonsTerminationItem = "CANCELLATION"
-)
-
-// KnownFlowsConfigurationSupportedReasonsTerminationItemValues lists the values of FlowsConfigurationSupportedReasonsTerminationItem this SDK was generated with.
-func KnownFlowsConfigurationSupportedReasonsTerminationItemValues() []FlowsConfigurationSupportedReasonsTerminationItem {
-	return []FlowsConfigurationSupportedReasonsTerminationItem{FlowsConfigurationSupportedReasonsTerminationItemUserRequest, FlowsConfigurationSupportedReasonsTerminationItemError, FlowsConfigurationSupportedReasonsTerminationItemTimeout, FlowsConfigurationSupportedReasonsTerminationItemCompletion, FlowsConfigurationSupportedReasonsTerminationItemCancellation}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v FlowsConfigurationSupportedReasonsTerminationItem) IsKnown() bool {
-	return slices.Contains(KnownFlowsConfigurationSupportedReasonsTerminationItemValues(), v)
-}
-
-// FlowsConfigurationSupportedReasonsUnackItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type FlowsConfigurationSupportedReasonsUnackItem string
-
-const (
-	FlowsConfigurationSupportedReasonsUnackItemTimeout   FlowsConfigurationSupportedReasonsUnackItem = "TIMEOUT"
-	FlowsConfigurationSupportedReasonsUnackItemError     FlowsConfigurationSupportedReasonsUnackItem = "ERROR"
-	FlowsConfigurationSupportedReasonsUnackItemRejected  FlowsConfigurationSupportedReasonsUnackItem = "REJECTED"
-	FlowsConfigurationSupportedReasonsUnackItemDuplicate FlowsConfigurationSupportedReasonsUnackItem = "DUPLICATE"
-)
-
-// KnownFlowsConfigurationSupportedReasonsUnackItemValues lists the values of FlowsConfigurationSupportedReasonsUnackItem this SDK was generated with.
-func KnownFlowsConfigurationSupportedReasonsUnackItemValues() []FlowsConfigurationSupportedReasonsUnackItem {
-	return []FlowsConfigurationSupportedReasonsUnackItem{FlowsConfigurationSupportedReasonsUnackItemTimeout, FlowsConfigurationSupportedReasonsUnackItemError, FlowsConfigurationSupportedReasonsUnackItemRejected, FlowsConfigurationSupportedReasonsUnackItemDuplicate}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v FlowsConfigurationSupportedReasonsUnackItem) IsKnown() bool {
-	return slices.Contains(KnownFlowsConfigurationSupportedReasonsUnackItemValues(), v)
-}
-
-// FlowsConfigurationSupportedStatusesAckItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type FlowsConfigurationSupportedStatusesAckItem string
-
-const (
-	FlowsConfigurationSupportedStatusesAckItemReceived  FlowsConfigurationSupportedStatusesAckItem = "RECEIVED"
-	FlowsConfigurationSupportedStatusesAckItemProcessed FlowsConfigurationSupportedStatusesAckItem = "PROCESSED"
-	FlowsConfigurationSupportedStatusesAckItemFailed    FlowsConfigurationSupportedStatusesAckItem = "FAILED"
-)
-
-// KnownFlowsConfigurationSupportedStatusesAckItemValues lists the values of FlowsConfigurationSupportedStatusesAckItem this SDK was generated with.
-func KnownFlowsConfigurationSupportedStatusesAckItemValues() []FlowsConfigurationSupportedStatusesAckItem {
-	return []FlowsConfigurationSupportedStatusesAckItem{FlowsConfigurationSupportedStatusesAckItemReceived, FlowsConfigurationSupportedStatusesAckItemProcessed, FlowsConfigurationSupportedStatusesAckItemFailed}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v FlowsConfigurationSupportedStatusesAckItem) IsKnown() bool {
-	return slices.Contains(KnownFlowsConfigurationSupportedStatusesAckItemValues(), v)
-}
-
-// FlowsConfigurationSupportedStatusesFlowItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type FlowsConfigurationSupportedStatusesFlowItem string
-
-const (
-	FlowsConfigurationSupportedStatusesFlowItemSuccess   FlowsConfigurationSupportedStatusesFlowItem = "SUCCESS"
-	FlowsConfigurationSupportedStatusesFlowItemFailure   FlowsConfigurationSupportedStatusesFlowItem = "FAILURE"
-	FlowsConfigurationSupportedStatusesFlowItemCancelled FlowsConfigurationSupportedStatusesFlowItem = "CANCELLED"
-	FlowsConfigurationSupportedStatusesFlowItemTimeout   FlowsConfigurationSupportedStatusesFlowItem = "TIMEOUT"
-)
-
-// KnownFlowsConfigurationSupportedStatusesFlowItemValues lists the values of FlowsConfigurationSupportedStatusesFlowItem this SDK was generated with.
-func KnownFlowsConfigurationSupportedStatusesFlowItemValues() []FlowsConfigurationSupportedStatusesFlowItem {
-	return []FlowsConfigurationSupportedStatusesFlowItem{FlowsConfigurationSupportedStatusesFlowItemSuccess, FlowsConfigurationSupportedStatusesFlowItemFailure, FlowsConfigurationSupportedStatusesFlowItemCancelled, FlowsConfigurationSupportedStatusesFlowItemTimeout}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v FlowsConfigurationSupportedStatusesFlowItem) IsKnown() bool {
-	return slices.Contains(KnownFlowsConfigurationSupportedStatusesFlowItemValues(), v)
-}
-
-// FlowsConfigurationSupportedStatusesNodeItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type FlowsConfigurationSupportedStatusesNodeItem string
-
-const (
-	FlowsConfigurationSupportedStatusesNodeItemSuccess FlowsConfigurationSupportedStatusesNodeItem = "SUCCESS"
-	FlowsConfigurationSupportedStatusesNodeItemFailure FlowsConfigurationSupportedStatusesNodeItem = "FAILURE"
-	FlowsConfigurationSupportedStatusesNodeItemSkipped FlowsConfigurationSupportedStatusesNodeItem = "SKIPPED"
-	FlowsConfigurationSupportedStatusesNodeItemTimeout FlowsConfigurationSupportedStatusesNodeItem = "TIMEOUT"
-)
-
-// KnownFlowsConfigurationSupportedStatusesNodeItemValues lists the values of FlowsConfigurationSupportedStatusesNodeItem this SDK was generated with.
-func KnownFlowsConfigurationSupportedStatusesNodeItemValues() []FlowsConfigurationSupportedStatusesNodeItem {
-	return []FlowsConfigurationSupportedStatusesNodeItem{FlowsConfigurationSupportedStatusesNodeItemSuccess, FlowsConfigurationSupportedStatusesNodeItemFailure, FlowsConfigurationSupportedStatusesNodeItemSkipped, FlowsConfigurationSupportedStatusesNodeItemTimeout}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v FlowsConfigurationSupportedStatusesNodeItem) IsKnown() bool {
-	return slices.Contains(KnownFlowsConfigurationSupportedStatusesNodeItemValues(), v)
-}
-
 // FlowsInterfaceCompleteMessageHeaderName is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -8671,26 +8222,6 @@ func (v GenerativeUiA2uiMessageVersion) IsKnown() bool {
 	return slices.Contains(KnownGenerativeUiA2uiMessageVersionValues(), v)
 }
 
-// GenerativeUiConfigurationDisplayViewingDistance: How far the viewer sits. TEN_FOOT is a sofa: large text, sparse screens. ARM_LENGTH is a counter-top screen read up close, such as an Echo Show.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type GenerativeUiConfigurationDisplayViewingDistance string
-
-const (
-	GenerativeUiConfigurationDisplayViewingDistanceTenFoot   GenerativeUiConfigurationDisplayViewingDistance = "TEN_FOOT"
-	GenerativeUiConfigurationDisplayViewingDistanceArmLength GenerativeUiConfigurationDisplayViewingDistance = "ARM_LENGTH"
-)
-
-// KnownGenerativeUiConfigurationDisplayViewingDistanceValues lists the values of GenerativeUiConfigurationDisplayViewingDistance this SDK was generated with.
-func KnownGenerativeUiConfigurationDisplayViewingDistanceValues() []GenerativeUiConfigurationDisplayViewingDistance {
-	return []GenerativeUiConfigurationDisplayViewingDistance{GenerativeUiConfigurationDisplayViewingDistanceTenFoot, GenerativeUiConfigurationDisplayViewingDistanceArmLength}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v GenerativeUiConfigurationDisplayViewingDistance) IsKnown() bool {
-	return slices.Contains(KnownGenerativeUiConfigurationDisplayViewingDistanceValues(), v)
-}
-
 // GenerativeUiDisplayViewingDistance: How far the viewer sits. TEN_FOOT is a sofa: large text, sparse screens. ARM_LENGTH is a counter-top screen read up close, such as an Echo Show.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -9264,35 +8795,6 @@ func (v ImageResolution) IsKnown() bool {
 	return slices.Contains(KnownImageResolutionValues(), v)
 }
 
-// InputConfigurationSupportedInputsItemInputType: Type of input connector
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type InputConfigurationSupportedInputsItemInputType string
-
-const (
-	InputConfigurationSupportedInputsItemInputTypeHdmi      InputConfigurationSupportedInputsItemInputType = "HDMI"
-	InputConfigurationSupportedInputsItemInputTypeComposite InputConfigurationSupportedInputsItemInputType = "COMPOSITE"
-	InputConfigurationSupportedInputsItemInputTypeComponent InputConfigurationSupportedInputsItemInputType = "COMPONENT"
-	InputConfigurationSupportedInputsItemInputTypeSvideo    InputConfigurationSupportedInputsItemInputType = "SVIDEO"
-	InputConfigurationSupportedInputsItemInputTypeVga       InputConfigurationSupportedInputsItemInputType = "VGA"
-	InputConfigurationSupportedInputsItemInputTypeDvi       InputConfigurationSupportedInputsItemInputType = "DVI"
-	InputConfigurationSupportedInputsItemInputTypeUsb       InputConfigurationSupportedInputsItemInputType = "USB"
-	InputConfigurationSupportedInputsItemInputTypeBluetooth InputConfigurationSupportedInputsItemInputType = "BLUETOOTH"
-	InputConfigurationSupportedInputsItemInputTypeWifi      InputConfigurationSupportedInputsItemInputType = "WIFI"
-	InputConfigurationSupportedInputsItemInputTypeEthernet  InputConfigurationSupportedInputsItemInputType = "ETHERNET"
-	InputConfigurationSupportedInputsItemInputTypeOther     InputConfigurationSupportedInputsItemInputType = "OTHER"
-)
-
-// KnownInputConfigurationSupportedInputsItemInputTypeValues lists the values of InputConfigurationSupportedInputsItemInputType this SDK was generated with.
-func KnownInputConfigurationSupportedInputsItemInputTypeValues() []InputConfigurationSupportedInputsItemInputType {
-	return []InputConfigurationSupportedInputsItemInputType{InputConfigurationSupportedInputsItemInputTypeHdmi, InputConfigurationSupportedInputsItemInputTypeComposite, InputConfigurationSupportedInputsItemInputTypeComponent, InputConfigurationSupportedInputsItemInputTypeSvideo, InputConfigurationSupportedInputsItemInputTypeVga, InputConfigurationSupportedInputsItemInputTypeDvi, InputConfigurationSupportedInputsItemInputTypeUsb, InputConfigurationSupportedInputsItemInputTypeBluetooth, InputConfigurationSupportedInputsItemInputTypeWifi, InputConfigurationSupportedInputsItemInputTypeEthernet, InputConfigurationSupportedInputsItemInputTypeOther}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v InputConfigurationSupportedInputsItemInputType) IsKnown() bool {
-	return slices.Contains(KnownInputConfigurationSupportedInputsItemInputTypeValues(), v)
-}
-
 // InputInterfaceNavigateInputMessageDirection is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -9425,65 +8927,6 @@ func KnownInputInterfaceSelectInputMessageHeaderVersionValues() []InputInterface
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v InputInterfaceSelectInputMessageHeaderVersion) IsKnown() bool {
 	return slices.Contains(KnownInputInterfaceSelectInputMessageHeaderVersionValues(), v)
-}
-
-// KeypadInputConfigurationSupportedKeysItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type KeypadInputConfigurationSupportedKeysItem string
-
-const (
-	KeypadInputConfigurationSupportedKeysItem0            KeypadInputConfigurationSupportedKeysItem = "0"
-	KeypadInputConfigurationSupportedKeysItem1            KeypadInputConfigurationSupportedKeysItem = "1"
-	KeypadInputConfigurationSupportedKeysItem2            KeypadInputConfigurationSupportedKeysItem = "2"
-	KeypadInputConfigurationSupportedKeysItem3            KeypadInputConfigurationSupportedKeysItem = "3"
-	KeypadInputConfigurationSupportedKeysItem4            KeypadInputConfigurationSupportedKeysItem = "4"
-	KeypadInputConfigurationSupportedKeysItem5            KeypadInputConfigurationSupportedKeysItem = "5"
-	KeypadInputConfigurationSupportedKeysItem6            KeypadInputConfigurationSupportedKeysItem = "6"
-	KeypadInputConfigurationSupportedKeysItem7            KeypadInputConfigurationSupportedKeysItem = "7"
-	KeypadInputConfigurationSupportedKeysItem8            KeypadInputConfigurationSupportedKeysItem = "8"
-	KeypadInputConfigurationSupportedKeysItem9            KeypadInputConfigurationSupportedKeysItem = "9"
-	KeypadInputConfigurationSupportedKeysItemUp           KeypadInputConfigurationSupportedKeysItem = "UP"
-	KeypadInputConfigurationSupportedKeysItemDown         KeypadInputConfigurationSupportedKeysItem = "DOWN"
-	KeypadInputConfigurationSupportedKeysItemLeft         KeypadInputConfigurationSupportedKeysItem = "LEFT"
-	KeypadInputConfigurationSupportedKeysItemRight        KeypadInputConfigurationSupportedKeysItem = "RIGHT"
-	KeypadInputConfigurationSupportedKeysItemSelect       KeypadInputConfigurationSupportedKeysItem = "SELECT"
-	KeypadInputConfigurationSupportedKeysItemHome         KeypadInputConfigurationSupportedKeysItem = "HOME"
-	KeypadInputConfigurationSupportedKeysItemBack         KeypadInputConfigurationSupportedKeysItem = "BACK"
-	KeypadInputConfigurationSupportedKeysItemExit         KeypadInputConfigurationSupportedKeysItem = "EXIT"
-	KeypadInputConfigurationSupportedKeysItemMenu         KeypadInputConfigurationSupportedKeysItem = "MENU"
-	KeypadInputConfigurationSupportedKeysItemInfo         KeypadInputConfigurationSupportedKeysItem = "INFO"
-	KeypadInputConfigurationSupportedKeysItemRed          KeypadInputConfigurationSupportedKeysItem = "RED"
-	KeypadInputConfigurationSupportedKeysItemGreen        KeypadInputConfigurationSupportedKeysItem = "GREEN"
-	KeypadInputConfigurationSupportedKeysItemYellow       KeypadInputConfigurationSupportedKeysItem = "YELLOW"
-	KeypadInputConfigurationSupportedKeysItemBlue         KeypadInputConfigurationSupportedKeysItem = "BLUE"
-	KeypadInputConfigurationSupportedKeysItemChannelUp    KeypadInputConfigurationSupportedKeysItem = "CHANNEL_UP"
-	KeypadInputConfigurationSupportedKeysItemChannelDown  KeypadInputConfigurationSupportedKeysItem = "CHANNEL_DOWN"
-	KeypadInputConfigurationSupportedKeysItemVolumeUp     KeypadInputConfigurationSupportedKeysItem = "VOLUME_UP"
-	KeypadInputConfigurationSupportedKeysItemVolumeDown   KeypadInputConfigurationSupportedKeysItem = "VOLUME_DOWN"
-	KeypadInputConfigurationSupportedKeysItemMute         KeypadInputConfigurationSupportedKeysItem = "MUTE"
-	KeypadInputConfigurationSupportedKeysItemPlay         KeypadInputConfigurationSupportedKeysItem = "PLAY"
-	KeypadInputConfigurationSupportedKeysItemPause        KeypadInputConfigurationSupportedKeysItem = "PAUSE"
-	KeypadInputConfigurationSupportedKeysItemStop         KeypadInputConfigurationSupportedKeysItem = "STOP"
-	KeypadInputConfigurationSupportedKeysItemFastForward  KeypadInputConfigurationSupportedKeysItem = "FAST_FORWARD"
-	KeypadInputConfigurationSupportedKeysItemRewind       KeypadInputConfigurationSupportedKeysItem = "REWIND"
-	KeypadInputConfigurationSupportedKeysItemSkipForward  KeypadInputConfigurationSupportedKeysItem = "SKIP_FORWARD"
-	KeypadInputConfigurationSupportedKeysItemSkipBackward KeypadInputConfigurationSupportedKeysItem = "SKIP_BACKWARD"
-	KeypadInputConfigurationSupportedKeysItemRecord       KeypadInputConfigurationSupportedKeysItem = "RECORD"
-	KeypadInputConfigurationSupportedKeysItemRecordStop   KeypadInputConfigurationSupportedKeysItem = "RECORD_STOP"
-	KeypadInputConfigurationSupportedKeysItemPower        KeypadInputConfigurationSupportedKeysItem = "POWER"
-	KeypadInputConfigurationSupportedKeysItemSleep        KeypadInputConfigurationSupportedKeysItem = "SLEEP"
-	KeypadInputConfigurationSupportedKeysItemWake         KeypadInputConfigurationSupportedKeysItem = "WAKE"
-)
-
-// KnownKeypadInputConfigurationSupportedKeysItemValues lists the values of KeypadInputConfigurationSupportedKeysItem this SDK was generated with.
-func KnownKeypadInputConfigurationSupportedKeysItemValues() []KeypadInputConfigurationSupportedKeysItem {
-	return []KeypadInputConfigurationSupportedKeysItem{KeypadInputConfigurationSupportedKeysItem0, KeypadInputConfigurationSupportedKeysItem1, KeypadInputConfigurationSupportedKeysItem2, KeypadInputConfigurationSupportedKeysItem3, KeypadInputConfigurationSupportedKeysItem4, KeypadInputConfigurationSupportedKeysItem5, KeypadInputConfigurationSupportedKeysItem6, KeypadInputConfigurationSupportedKeysItem7, KeypadInputConfigurationSupportedKeysItem8, KeypadInputConfigurationSupportedKeysItem9, KeypadInputConfigurationSupportedKeysItemUp, KeypadInputConfigurationSupportedKeysItemDown, KeypadInputConfigurationSupportedKeysItemLeft, KeypadInputConfigurationSupportedKeysItemRight, KeypadInputConfigurationSupportedKeysItemSelect, KeypadInputConfigurationSupportedKeysItemHome, KeypadInputConfigurationSupportedKeysItemBack, KeypadInputConfigurationSupportedKeysItemExit, KeypadInputConfigurationSupportedKeysItemMenu, KeypadInputConfigurationSupportedKeysItemInfo, KeypadInputConfigurationSupportedKeysItemRed, KeypadInputConfigurationSupportedKeysItemGreen, KeypadInputConfigurationSupportedKeysItemYellow, KeypadInputConfigurationSupportedKeysItemBlue, KeypadInputConfigurationSupportedKeysItemChannelUp, KeypadInputConfigurationSupportedKeysItemChannelDown, KeypadInputConfigurationSupportedKeysItemVolumeUp, KeypadInputConfigurationSupportedKeysItemVolumeDown, KeypadInputConfigurationSupportedKeysItemMute, KeypadInputConfigurationSupportedKeysItemPlay, KeypadInputConfigurationSupportedKeysItemPause, KeypadInputConfigurationSupportedKeysItemStop, KeypadInputConfigurationSupportedKeysItemFastForward, KeypadInputConfigurationSupportedKeysItemRewind, KeypadInputConfigurationSupportedKeysItemSkipForward, KeypadInputConfigurationSupportedKeysItemSkipBackward, KeypadInputConfigurationSupportedKeysItemRecord, KeypadInputConfigurationSupportedKeysItemRecordStop, KeypadInputConfigurationSupportedKeysItemPower, KeypadInputConfigurationSupportedKeysItemSleep, KeypadInputConfigurationSupportedKeysItemWake}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v KeypadInputConfigurationSupportedKeysItem) IsKnown() bool {
-	return slices.Contains(KnownKeypadInputConfigurationSupportedKeysItemValues(), v)
 }
 
 // KeypadInputInterfaceConfigurationSupportedKeysItem is generated from the Port OS contract.
@@ -10275,195 +9718,6 @@ func KnownMediaPlayerClipStatusAttributeValueStatusValues() []MediaPlayerClipSta
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v MediaPlayerClipStatusAttributeValueStatus) IsKnown() bool {
 	return slices.Contains(KnownMediaPlayerClipStatusAttributeValueStatusValues(), v)
-}
-
-// MediaPlayerConfigurationAudioPlaybackMode: How play-audio plays. CLIP is an immediate finite clip that may interrupt or duck current content; QUEUE is controllable finite playback that replaces the current session.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaPlayerConfigurationAudioPlaybackMode string
-
-const (
-	MediaPlayerConfigurationAudioPlaybackModeClip  MediaPlayerConfigurationAudioPlaybackMode = "CLIP"
-	MediaPlayerConfigurationAudioPlaybackModeQueue MediaPlayerConfigurationAudioPlaybackMode = "QUEUE"
-)
-
-// KnownMediaPlayerConfigurationAudioPlaybackModeValues lists the values of MediaPlayerConfigurationAudioPlaybackMode this SDK was generated with.
-func KnownMediaPlayerConfigurationAudioPlaybackModeValues() []MediaPlayerConfigurationAudioPlaybackMode {
-	return []MediaPlayerConfigurationAudioPlaybackMode{MediaPlayerConfigurationAudioPlaybackModeClip, MediaPlayerConfigurationAudioPlaybackModeQueue}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaPlayerConfigurationAudioPlaybackMode) IsKnown() bool {
-	return slices.Contains(KnownMediaPlayerConfigurationAudioPlaybackModeValues(), v)
-}
-
-// MediaPlayerConfigurationDefaultQuality: Default quality setting for media playback
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaPlayerConfigurationDefaultQuality string
-
-const (
-	MediaPlayerConfigurationDefaultQualityLow      MediaPlayerConfigurationDefaultQuality = "LOW"
-	MediaPlayerConfigurationDefaultQualityMedium   MediaPlayerConfigurationDefaultQuality = "MEDIUM"
-	MediaPlayerConfigurationDefaultQualityHigh     MediaPlayerConfigurationDefaultQuality = "HIGH"
-	MediaPlayerConfigurationDefaultQualityLossless MediaPlayerConfigurationDefaultQuality = "LOSSLESS"
-)
-
-// KnownMediaPlayerConfigurationDefaultQualityValues lists the values of MediaPlayerConfigurationDefaultQuality this SDK was generated with.
-func KnownMediaPlayerConfigurationDefaultQualityValues() []MediaPlayerConfigurationDefaultQuality {
-	return []MediaPlayerConfigurationDefaultQuality{MediaPlayerConfigurationDefaultQualityLow, MediaPlayerConfigurationDefaultQualityMedium, MediaPlayerConfigurationDefaultQualityHigh, MediaPlayerConfigurationDefaultQualityLossless}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaPlayerConfigurationDefaultQuality) IsKnown() bool {
-	return slices.Contains(KnownMediaPlayerConfigurationDefaultQualityValues(), v)
-}
-
-// MediaPlayerConfigurationSupportedAudioProvidersItem: Media service identifier. A provider enum value does not imply that every endpoint supports that service; use the endpoint's advertised provider lists.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaPlayerConfigurationSupportedAudioProvidersItem string
-
-const (
-	MediaPlayerConfigurationSupportedAudioProvidersItemSpotify     MediaPlayerConfigurationSupportedAudioProvidersItem = "SPOTIFY"
-	MediaPlayerConfigurationSupportedAudioProvidersItemAmazonMusic MediaPlayerConfigurationSupportedAudioProvidersItem = "AMAZON_MUSIC"
-	MediaPlayerConfigurationSupportedAudioProvidersItemAppleMusic  MediaPlayerConfigurationSupportedAudioProvidersItem = "APPLE_MUSIC"
-	MediaPlayerConfigurationSupportedAudioProvidersItemAudible     MediaPlayerConfigurationSupportedAudioProvidersItem = "AUDIBLE"
-	MediaPlayerConfigurationSupportedAudioProvidersItemTuneIn      MediaPlayerConfigurationSupportedAudioProvidersItem = "TUNE_IN"
-	MediaPlayerConfigurationSupportedAudioProvidersItemPandora     MediaPlayerConfigurationSupportedAudioProvidersItem = "PANDORA"
-	MediaPlayerConfigurationSupportedAudioProvidersItemIheartRadio MediaPlayerConfigurationSupportedAudioProvidersItem = "IHEART_RADIO"
-	MediaPlayerConfigurationSupportedAudioProvidersItemSiriusxm    MediaPlayerConfigurationSupportedAudioProvidersItem = "SIRIUSXM"
-	MediaPlayerConfigurationSupportedAudioProvidersItemDeezer      MediaPlayerConfigurationSupportedAudioProvidersItem = "DEEZER"
-	MediaPlayerConfigurationSupportedAudioProvidersItemTidal       MediaPlayerConfigurationSupportedAudioProvidersItem = "TIDAL"
-	MediaPlayerConfigurationSupportedAudioProvidersItemYoutube     MediaPlayerConfigurationSupportedAudioProvidersItem = "YOUTUBE"
-	MediaPlayerConfigurationSupportedAudioProvidersItemNetflix     MediaPlayerConfigurationSupportedAudioProvidersItem = "NETFLIX"
-	MediaPlayerConfigurationSupportedAudioProvidersItemPrimeVideo  MediaPlayerConfigurationSupportedAudioProvidersItem = "PRIME_VIDEO"
-	MediaPlayerConfigurationSupportedAudioProvidersItemDailymotion MediaPlayerConfigurationSupportedAudioProvidersItem = "DAILYMOTION"
-)
-
-// KnownMediaPlayerConfigurationSupportedAudioProvidersItemValues lists the values of MediaPlayerConfigurationSupportedAudioProvidersItem this SDK was generated with.
-func KnownMediaPlayerConfigurationSupportedAudioProvidersItemValues() []MediaPlayerConfigurationSupportedAudioProvidersItem {
-	return []MediaPlayerConfigurationSupportedAudioProvidersItem{MediaPlayerConfigurationSupportedAudioProvidersItemSpotify, MediaPlayerConfigurationSupportedAudioProvidersItemAmazonMusic, MediaPlayerConfigurationSupportedAudioProvidersItemAppleMusic, MediaPlayerConfigurationSupportedAudioProvidersItemAudible, MediaPlayerConfigurationSupportedAudioProvidersItemTuneIn, MediaPlayerConfigurationSupportedAudioProvidersItemPandora, MediaPlayerConfigurationSupportedAudioProvidersItemIheartRadio, MediaPlayerConfigurationSupportedAudioProvidersItemSiriusxm, MediaPlayerConfigurationSupportedAudioProvidersItemDeezer, MediaPlayerConfigurationSupportedAudioProvidersItemTidal, MediaPlayerConfigurationSupportedAudioProvidersItemYoutube, MediaPlayerConfigurationSupportedAudioProvidersItemNetflix, MediaPlayerConfigurationSupportedAudioProvidersItemPrimeVideo, MediaPlayerConfigurationSupportedAudioProvidersItemDailymotion}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaPlayerConfigurationSupportedAudioProvidersItem) IsKnown() bool {
-	return slices.Contains(KnownMediaPlayerConfigurationSupportedAudioProvidersItemValues(), v)
-}
-
-// MediaPlayerConfigurationSupportedFormatsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaPlayerConfigurationSupportedFormatsItem string
-
-const (
-	MediaPlayerConfigurationSupportedFormatsItemMp3  MediaPlayerConfigurationSupportedFormatsItem = "MP3"
-	MediaPlayerConfigurationSupportedFormatsItemWav  MediaPlayerConfigurationSupportedFormatsItem = "WAV"
-	MediaPlayerConfigurationSupportedFormatsItemFlac MediaPlayerConfigurationSupportedFormatsItem = "FLAC"
-	MediaPlayerConfigurationSupportedFormatsItemAac  MediaPlayerConfigurationSupportedFormatsItem = "AAC"
-	MediaPlayerConfigurationSupportedFormatsItemOgg  MediaPlayerConfigurationSupportedFormatsItem = "OGG"
-	MediaPlayerConfigurationSupportedFormatsItemMp4  MediaPlayerConfigurationSupportedFormatsItem = "MP4"
-	MediaPlayerConfigurationSupportedFormatsItemAvi  MediaPlayerConfigurationSupportedFormatsItem = "AVI"
-	MediaPlayerConfigurationSupportedFormatsItemMkv  MediaPlayerConfigurationSupportedFormatsItem = "MKV"
-	MediaPlayerConfigurationSupportedFormatsItemJpg  MediaPlayerConfigurationSupportedFormatsItem = "JPG"
-	MediaPlayerConfigurationSupportedFormatsItemPng  MediaPlayerConfigurationSupportedFormatsItem = "PNG"
-	MediaPlayerConfigurationSupportedFormatsItemGif  MediaPlayerConfigurationSupportedFormatsItem = "GIF"
-)
-
-// KnownMediaPlayerConfigurationSupportedFormatsItemValues lists the values of MediaPlayerConfigurationSupportedFormatsItem this SDK was generated with.
-func KnownMediaPlayerConfigurationSupportedFormatsItemValues() []MediaPlayerConfigurationSupportedFormatsItem {
-	return []MediaPlayerConfigurationSupportedFormatsItem{MediaPlayerConfigurationSupportedFormatsItemMp3, MediaPlayerConfigurationSupportedFormatsItemWav, MediaPlayerConfigurationSupportedFormatsItemFlac, MediaPlayerConfigurationSupportedFormatsItemAac, MediaPlayerConfigurationSupportedFormatsItemOgg, MediaPlayerConfigurationSupportedFormatsItemMp4, MediaPlayerConfigurationSupportedFormatsItemAvi, MediaPlayerConfigurationSupportedFormatsItemMkv, MediaPlayerConfigurationSupportedFormatsItemJpg, MediaPlayerConfigurationSupportedFormatsItemPng, MediaPlayerConfigurationSupportedFormatsItemGif}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaPlayerConfigurationSupportedFormatsItem) IsKnown() bool {
-	return slices.Contains(KnownMediaPlayerConfigurationSupportedFormatsItemValues(), v)
-}
-
-// MediaPlayerConfigurationSupportedMediaResourcesItemMediaType is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaPlayerConfigurationSupportedMediaResourcesItemMediaType string
-
-const (
-	MediaPlayerConfigurationSupportedMediaResourcesItemMediaTypeAudio MediaPlayerConfigurationSupportedMediaResourcesItemMediaType = "AUDIO"
-	MediaPlayerConfigurationSupportedMediaResourcesItemMediaTypeVideo MediaPlayerConfigurationSupportedMediaResourcesItemMediaType = "VIDEO"
-	MediaPlayerConfigurationSupportedMediaResourcesItemMediaTypeImage MediaPlayerConfigurationSupportedMediaResourcesItemMediaType = "IMAGE"
-)
-
-// KnownMediaPlayerConfigurationSupportedMediaResourcesItemMediaTypeValues lists the values of MediaPlayerConfigurationSupportedMediaResourcesItemMediaType this SDK was generated with.
-func KnownMediaPlayerConfigurationSupportedMediaResourcesItemMediaTypeValues() []MediaPlayerConfigurationSupportedMediaResourcesItemMediaType {
-	return []MediaPlayerConfigurationSupportedMediaResourcesItemMediaType{MediaPlayerConfigurationSupportedMediaResourcesItemMediaTypeAudio, MediaPlayerConfigurationSupportedMediaResourcesItemMediaTypeVideo, MediaPlayerConfigurationSupportedMediaResourcesItemMediaTypeImage}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaPlayerConfigurationSupportedMediaResourcesItemMediaType) IsKnown() bool {
-	return slices.Contains(KnownMediaPlayerConfigurationSupportedMediaResourcesItemMediaTypeValues(), v)
-}
-
-// MediaPlayerConfigurationSupportedMediaTypesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaPlayerConfigurationSupportedMediaTypesItem string
-
-const (
-	MediaPlayerConfigurationSupportedMediaTypesItemAudio    MediaPlayerConfigurationSupportedMediaTypesItem = "AUDIO"
-	MediaPlayerConfigurationSupportedMediaTypesItemVideo    MediaPlayerConfigurationSupportedMediaTypesItem = "VIDEO"
-	MediaPlayerConfigurationSupportedMediaTypesItemImage    MediaPlayerConfigurationSupportedMediaTypesItem = "IMAGE"
-	MediaPlayerConfigurationSupportedMediaTypesItemPlaylist MediaPlayerConfigurationSupportedMediaTypesItem = "PLAYLIST"
-)
-
-// KnownMediaPlayerConfigurationSupportedMediaTypesItemValues lists the values of MediaPlayerConfigurationSupportedMediaTypesItem this SDK was generated with.
-func KnownMediaPlayerConfigurationSupportedMediaTypesItemValues() []MediaPlayerConfigurationSupportedMediaTypesItem {
-	return []MediaPlayerConfigurationSupportedMediaTypesItem{MediaPlayerConfigurationSupportedMediaTypesItemAudio, MediaPlayerConfigurationSupportedMediaTypesItemVideo, MediaPlayerConfigurationSupportedMediaTypesItemImage, MediaPlayerConfigurationSupportedMediaTypesItemPlaylist}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaPlayerConfigurationSupportedMediaTypesItem) IsKnown() bool {
-	return slices.Contains(KnownMediaPlayerConfigurationSupportedMediaTypesItemValues(), v)
-}
-
-// MediaPlayerConfigurationSupportedPlaybackStatesItem: The current playback state
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaPlayerConfigurationSupportedPlaybackStatesItem string
-
-const (
-	MediaPlayerConfigurationSupportedPlaybackStatesItemPlaying MediaPlayerConfigurationSupportedPlaybackStatesItem = "PLAYING"
-	MediaPlayerConfigurationSupportedPlaybackStatesItemPaused  MediaPlayerConfigurationSupportedPlaybackStatesItem = "PAUSED"
-	MediaPlayerConfigurationSupportedPlaybackStatesItemStopped MediaPlayerConfigurationSupportedPlaybackStatesItem = "STOPPED"
-	MediaPlayerConfigurationSupportedPlaybackStatesItemLoading MediaPlayerConfigurationSupportedPlaybackStatesItem = "LOADING"
-	MediaPlayerConfigurationSupportedPlaybackStatesItemError   MediaPlayerConfigurationSupportedPlaybackStatesItem = "ERROR"
-)
-
-// KnownMediaPlayerConfigurationSupportedPlaybackStatesItemValues lists the values of MediaPlayerConfigurationSupportedPlaybackStatesItem this SDK was generated with.
-func KnownMediaPlayerConfigurationSupportedPlaybackStatesItemValues() []MediaPlayerConfigurationSupportedPlaybackStatesItem {
-	return []MediaPlayerConfigurationSupportedPlaybackStatesItem{MediaPlayerConfigurationSupportedPlaybackStatesItemPlaying, MediaPlayerConfigurationSupportedPlaybackStatesItemPaused, MediaPlayerConfigurationSupportedPlaybackStatesItemStopped, MediaPlayerConfigurationSupportedPlaybackStatesItemLoading, MediaPlayerConfigurationSupportedPlaybackStatesItemError}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaPlayerConfigurationSupportedPlaybackStatesItem) IsKnown() bool {
-	return slices.Contains(KnownMediaPlayerConfigurationSupportedPlaybackStatesItemValues(), v)
-}
-
-// MediaPlayerConfigurationSupportedURISourceTypesItem: Transport source kind for play-uri. FILE is finite externally hosted audio; LIVE_STREAM is continuous live audio and needs explicit route support.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaPlayerConfigurationSupportedURISourceTypesItem string
-
-const (
-	MediaPlayerConfigurationSupportedURISourceTypesItemFile       MediaPlayerConfigurationSupportedURISourceTypesItem = "FILE"
-	MediaPlayerConfigurationSupportedURISourceTypesItemLiveStream MediaPlayerConfigurationSupportedURISourceTypesItem = "LIVE_STREAM"
-)
-
-// KnownMediaPlayerConfigurationSupportedURISourceTypesItemValues lists the values of MediaPlayerConfigurationSupportedURISourceTypesItem this SDK was generated with.
-func KnownMediaPlayerConfigurationSupportedURISourceTypesItemValues() []MediaPlayerConfigurationSupportedURISourceTypesItem {
-	return []MediaPlayerConfigurationSupportedURISourceTypesItem{MediaPlayerConfigurationSupportedURISourceTypesItemFile, MediaPlayerConfigurationSupportedURISourceTypesItemLiveStream}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaPlayerConfigurationSupportedURISourceTypesItem) IsKnown() bool {
-	return slices.Contains(KnownMediaPlayerConfigurationSupportedURISourceTypesItemValues(), v)
 }
 
 // MediaPlayerCurrentContentAttributeValueNativeIdentityIntegration: Integration defining this native identity format, independent of the source catalog provider.
@@ -12680,59 +11934,6 @@ func (v MediaProvider) IsKnown() bool {
 	return slices.Contains(KnownMediaProviderValues(), v)
 }
 
-// MediaQueueConfigurationSupportedMediaResourcesItemMediaType is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaQueueConfigurationSupportedMediaResourcesItemMediaType string
-
-const (
-	MediaQueueConfigurationSupportedMediaResourcesItemMediaTypeAudio MediaQueueConfigurationSupportedMediaResourcesItemMediaType = "AUDIO"
-	MediaQueueConfigurationSupportedMediaResourcesItemMediaTypeVideo MediaQueueConfigurationSupportedMediaResourcesItemMediaType = "VIDEO"
-	MediaQueueConfigurationSupportedMediaResourcesItemMediaTypeImage MediaQueueConfigurationSupportedMediaResourcesItemMediaType = "IMAGE"
-)
-
-// KnownMediaQueueConfigurationSupportedMediaResourcesItemMediaTypeValues lists the values of MediaQueueConfigurationSupportedMediaResourcesItemMediaType this SDK was generated with.
-func KnownMediaQueueConfigurationSupportedMediaResourcesItemMediaTypeValues() []MediaQueueConfigurationSupportedMediaResourcesItemMediaType {
-	return []MediaQueueConfigurationSupportedMediaResourcesItemMediaType{MediaQueueConfigurationSupportedMediaResourcesItemMediaTypeAudio, MediaQueueConfigurationSupportedMediaResourcesItemMediaTypeVideo, MediaQueueConfigurationSupportedMediaResourcesItemMediaTypeImage}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaQueueConfigurationSupportedMediaResourcesItemMediaType) IsKnown() bool {
-	return slices.Contains(KnownMediaQueueConfigurationSupportedMediaResourcesItemMediaTypeValues(), v)
-}
-
-// MediaQueueConfigurationSupportedMediaResourcesItemProvider: Media service identifier. A provider enum value does not imply that every endpoint supports that service; use the endpoint's advertised provider lists.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaQueueConfigurationSupportedMediaResourcesItemProvider string
-
-const (
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderSpotify     MediaQueueConfigurationSupportedMediaResourcesItemProvider = "SPOTIFY"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderAmazonMusic MediaQueueConfigurationSupportedMediaResourcesItemProvider = "AMAZON_MUSIC"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderAppleMusic  MediaQueueConfigurationSupportedMediaResourcesItemProvider = "APPLE_MUSIC"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderAudible     MediaQueueConfigurationSupportedMediaResourcesItemProvider = "AUDIBLE"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderTuneIn      MediaQueueConfigurationSupportedMediaResourcesItemProvider = "TUNE_IN"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderPandora     MediaQueueConfigurationSupportedMediaResourcesItemProvider = "PANDORA"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderIheartRadio MediaQueueConfigurationSupportedMediaResourcesItemProvider = "IHEART_RADIO"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderSiriusxm    MediaQueueConfigurationSupportedMediaResourcesItemProvider = "SIRIUSXM"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderDeezer      MediaQueueConfigurationSupportedMediaResourcesItemProvider = "DEEZER"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderTidal       MediaQueueConfigurationSupportedMediaResourcesItemProvider = "TIDAL"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderYoutube     MediaQueueConfigurationSupportedMediaResourcesItemProvider = "YOUTUBE"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderNetflix     MediaQueueConfigurationSupportedMediaResourcesItemProvider = "NETFLIX"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderPrimeVideo  MediaQueueConfigurationSupportedMediaResourcesItemProvider = "PRIME_VIDEO"
-	MediaQueueConfigurationSupportedMediaResourcesItemProviderDailymotion MediaQueueConfigurationSupportedMediaResourcesItemProvider = "DAILYMOTION"
-)
-
-// KnownMediaQueueConfigurationSupportedMediaResourcesItemProviderValues lists the values of MediaQueueConfigurationSupportedMediaResourcesItemProvider this SDK was generated with.
-func KnownMediaQueueConfigurationSupportedMediaResourcesItemProviderValues() []MediaQueueConfigurationSupportedMediaResourcesItemProvider {
-	return []MediaQueueConfigurationSupportedMediaResourcesItemProvider{MediaQueueConfigurationSupportedMediaResourcesItemProviderSpotify, MediaQueueConfigurationSupportedMediaResourcesItemProviderAmazonMusic, MediaQueueConfigurationSupportedMediaResourcesItemProviderAppleMusic, MediaQueueConfigurationSupportedMediaResourcesItemProviderAudible, MediaQueueConfigurationSupportedMediaResourcesItemProviderTuneIn, MediaQueueConfigurationSupportedMediaResourcesItemProviderPandora, MediaQueueConfigurationSupportedMediaResourcesItemProviderIheartRadio, MediaQueueConfigurationSupportedMediaResourcesItemProviderSiriusxm, MediaQueueConfigurationSupportedMediaResourcesItemProviderDeezer, MediaQueueConfigurationSupportedMediaResourcesItemProviderTidal, MediaQueueConfigurationSupportedMediaResourcesItemProviderYoutube, MediaQueueConfigurationSupportedMediaResourcesItemProviderNetflix, MediaQueueConfigurationSupportedMediaResourcesItemProviderPrimeVideo, MediaQueueConfigurationSupportedMediaResourcesItemProviderDailymotion}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaQueueConfigurationSupportedMediaResourcesItemProvider) IsKnown() bool {
-	return slices.Contains(KnownMediaQueueConfigurationSupportedMediaResourcesItemProviderValues(), v)
-}
-
 // MediaQueueInterfaceAddToQueueMessageHeaderName is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -13008,55 +12209,6 @@ func KnownMediaSearchCapabilityInterfaceConfigurationSupportedSearchTypesItemVal
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v MediaSearchCapabilityInterfaceConfigurationSupportedSearchTypesItem) IsKnown() bool {
 	return slices.Contains(KnownMediaSearchCapabilityInterfaceConfigurationSupportedSearchTypesItemValues(), v)
-}
-
-// MediaSearchConfigurationSupportedProvidersItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaSearchConfigurationSupportedProvidersItem string
-
-const (
-	MediaSearchConfigurationSupportedProvidersItemSpotify    MediaSearchConfigurationSupportedProvidersItem = "SPOTIFY"
-	MediaSearchConfigurationSupportedProvidersItemYoutube    MediaSearchConfigurationSupportedProvidersItem = "YOUTUBE"
-	MediaSearchConfigurationSupportedProvidersItemAppleMusic MediaSearchConfigurationSupportedProvidersItem = "APPLE_MUSIC"
-	MediaSearchConfigurationSupportedProvidersItemLocal      MediaSearchConfigurationSupportedProvidersItem = "LOCAL"
-	MediaSearchConfigurationSupportedProvidersItemAll        MediaSearchConfigurationSupportedProvidersItem = "ALL"
-)
-
-// KnownMediaSearchConfigurationSupportedProvidersItemValues lists the values of MediaSearchConfigurationSupportedProvidersItem this SDK was generated with.
-func KnownMediaSearchConfigurationSupportedProvidersItemValues() []MediaSearchConfigurationSupportedProvidersItem {
-	return []MediaSearchConfigurationSupportedProvidersItem{MediaSearchConfigurationSupportedProvidersItemSpotify, MediaSearchConfigurationSupportedProvidersItemYoutube, MediaSearchConfigurationSupportedProvidersItemAppleMusic, MediaSearchConfigurationSupportedProvidersItemLocal, MediaSearchConfigurationSupportedProvidersItemAll}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaSearchConfigurationSupportedProvidersItem) IsKnown() bool {
-	return slices.Contains(KnownMediaSearchConfigurationSupportedProvidersItemValues(), v)
-}
-
-// MediaSearchConfigurationSupportedSearchTypesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type MediaSearchConfigurationSupportedSearchTypesItem string
-
-const (
-	MediaSearchConfigurationSupportedSearchTypesItemTrack    MediaSearchConfigurationSupportedSearchTypesItem = "TRACK"
-	MediaSearchConfigurationSupportedSearchTypesItemAlbum    MediaSearchConfigurationSupportedSearchTypesItem = "ALBUM"
-	MediaSearchConfigurationSupportedSearchTypesItemArtist   MediaSearchConfigurationSupportedSearchTypesItem = "ARTIST"
-	MediaSearchConfigurationSupportedSearchTypesItemPlaylist MediaSearchConfigurationSupportedSearchTypesItem = "PLAYLIST"
-	MediaSearchConfigurationSupportedSearchTypesItemGenre    MediaSearchConfigurationSupportedSearchTypesItem = "GENRE"
-	MediaSearchConfigurationSupportedSearchTypesItemYear     MediaSearchConfigurationSupportedSearchTypesItem = "YEAR"
-	MediaSearchConfigurationSupportedSearchTypesItemShow     MediaSearchConfigurationSupportedSearchTypesItem = "SHOW"
-	MediaSearchConfigurationSupportedSearchTypesItemEpisode  MediaSearchConfigurationSupportedSearchTypesItem = "EPISODE"
-)
-
-// KnownMediaSearchConfigurationSupportedSearchTypesItemValues lists the values of MediaSearchConfigurationSupportedSearchTypesItem this SDK was generated with.
-func KnownMediaSearchConfigurationSupportedSearchTypesItemValues() []MediaSearchConfigurationSupportedSearchTypesItem {
-	return []MediaSearchConfigurationSupportedSearchTypesItem{MediaSearchConfigurationSupportedSearchTypesItemTrack, MediaSearchConfigurationSupportedSearchTypesItemAlbum, MediaSearchConfigurationSupportedSearchTypesItemArtist, MediaSearchConfigurationSupportedSearchTypesItemPlaylist, MediaSearchConfigurationSupportedSearchTypesItemGenre, MediaSearchConfigurationSupportedSearchTypesItemYear, MediaSearchConfigurationSupportedSearchTypesItemShow, MediaSearchConfigurationSupportedSearchTypesItemEpisode}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v MediaSearchConfigurationSupportedSearchTypesItem) IsKnown() bool {
-	return slices.Contains(KnownMediaSearchConfigurationSupportedSearchTypesItemValues(), v)
 }
 
 // MediaSearchInterfaceAudioMediaResultsMessageHeaderName is generated from the Port OS contract.
@@ -14230,51 +13382,6 @@ func (v NotificationCapabilityInterfaceConfigurationSupportedChannelsItem) IsKno
 	return slices.Contains(KnownNotificationCapabilityInterfaceConfigurationSupportedChannelsItemValues(), v)
 }
 
-// NotificationConfigurationDefaultPriority: Default priority for notifications
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type NotificationConfigurationDefaultPriority string
-
-const (
-	NotificationConfigurationDefaultPriorityLow    NotificationConfigurationDefaultPriority = "LOW"
-	NotificationConfigurationDefaultPriorityNormal NotificationConfigurationDefaultPriority = "NORMAL"
-	NotificationConfigurationDefaultPriorityHigh   NotificationConfigurationDefaultPriority = "HIGH"
-	NotificationConfigurationDefaultPriorityUrgent NotificationConfigurationDefaultPriority = "URGENT"
-)
-
-// KnownNotificationConfigurationDefaultPriorityValues lists the values of NotificationConfigurationDefaultPriority this SDK was generated with.
-func KnownNotificationConfigurationDefaultPriorityValues() []NotificationConfigurationDefaultPriority {
-	return []NotificationConfigurationDefaultPriority{NotificationConfigurationDefaultPriorityLow, NotificationConfigurationDefaultPriorityNormal, NotificationConfigurationDefaultPriorityHigh, NotificationConfigurationDefaultPriorityUrgent}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v NotificationConfigurationDefaultPriority) IsKnown() bool {
-	return slices.Contains(KnownNotificationConfigurationDefaultPriorityValues(), v)
-}
-
-// NotificationConfigurationSupportedChannelsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type NotificationConfigurationSupportedChannelsItem string
-
-const (
-	NotificationConfigurationSupportedChannelsItemPush    NotificationConfigurationSupportedChannelsItem = "PUSH"
-	NotificationConfigurationSupportedChannelsItemEmail   NotificationConfigurationSupportedChannelsItem = "EMAIL"
-	NotificationConfigurationSupportedChannelsItemSms     NotificationConfigurationSupportedChannelsItem = "SMS"
-	NotificationConfigurationSupportedChannelsItemInApp   NotificationConfigurationSupportedChannelsItem = "IN_APP"
-	NotificationConfigurationSupportedChannelsItemWebhook NotificationConfigurationSupportedChannelsItem = "WEBHOOK"
-)
-
-// KnownNotificationConfigurationSupportedChannelsItemValues lists the values of NotificationConfigurationSupportedChannelsItem this SDK was generated with.
-func KnownNotificationConfigurationSupportedChannelsItemValues() []NotificationConfigurationSupportedChannelsItem {
-	return []NotificationConfigurationSupportedChannelsItem{NotificationConfigurationSupportedChannelsItemPush, NotificationConfigurationSupportedChannelsItemEmail, NotificationConfigurationSupportedChannelsItemSms, NotificationConfigurationSupportedChannelsItemInApp, NotificationConfigurationSupportedChannelsItemWebhook}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v NotificationConfigurationSupportedChannelsItem) IsKnown() bool {
-	return slices.Contains(KnownNotificationConfigurationSupportedChannelsItemValues(), v)
-}
-
 // NotificationInterfaceNotificationMessageChannelsItem is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -15189,29 +14296,6 @@ func KnownPersonalAccessTokenSecretTypeValues() []PersonalAccessTokenSecretType 
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v PersonalAccessTokenSecretType) IsKnown() bool {
 	return slices.Contains(KnownPersonalAccessTokenSecretTypeValues(), v)
-}
-
-// PetFeederConfigurationSupportedUnitsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type PetFeederConfigurationSupportedUnitsItem string
-
-const (
-	PetFeederConfigurationSupportedUnitsItemPortions PetFeederConfigurationSupportedUnitsItem = "PORTIONS"
-	PetFeederConfigurationSupportedUnitsItemCups     PetFeederConfigurationSupportedUnitsItem = "CUPS"
-	PetFeederConfigurationSupportedUnitsItemGrams    PetFeederConfigurationSupportedUnitsItem = "GRAMS"
-	PetFeederConfigurationSupportedUnitsItemPounds   PetFeederConfigurationSupportedUnitsItem = "POUNDS"
-	PetFeederConfigurationSupportedUnitsItemOunces   PetFeederConfigurationSupportedUnitsItem = "OUNCES"
-)
-
-// KnownPetFeederConfigurationSupportedUnitsItemValues lists the values of PetFeederConfigurationSupportedUnitsItem this SDK was generated with.
-func KnownPetFeederConfigurationSupportedUnitsItemValues() []PetFeederConfigurationSupportedUnitsItem {
-	return []PetFeederConfigurationSupportedUnitsItem{PetFeederConfigurationSupportedUnitsItemPortions, PetFeederConfigurationSupportedUnitsItemCups, PetFeederConfigurationSupportedUnitsItemGrams, PetFeederConfigurationSupportedUnitsItemPounds, PetFeederConfigurationSupportedUnitsItemOunces}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v PetFeederConfigurationSupportedUnitsItem) IsKnown() bool {
-	return slices.Contains(KnownPetFeederConfigurationSupportedUnitsItemValues(), v)
 }
 
 // PetFeederFeedStateAttributeValue: Feeding status.
@@ -16282,68 +15366,6 @@ func (v PrintableDocumentMimeType) IsKnown() bool {
 	return slices.Contains(KnownPrintableDocumentMimeTypeValues(), v)
 }
 
-// PrinterConfigurationSupportedColorModesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type PrinterConfigurationSupportedColorModesItem string
-
-const (
-	PrinterConfigurationSupportedColorModesItemColor      PrinterConfigurationSupportedColorModesItem = "COLOR"
-	PrinterConfigurationSupportedColorModesItemMonochrome PrinterConfigurationSupportedColorModesItem = "MONOCHROME"
-)
-
-// KnownPrinterConfigurationSupportedColorModesItemValues lists the values of PrinterConfigurationSupportedColorModesItem this SDK was generated with.
-func KnownPrinterConfigurationSupportedColorModesItemValues() []PrinterConfigurationSupportedColorModesItem {
-	return []PrinterConfigurationSupportedColorModesItem{PrinterConfigurationSupportedColorModesItemColor, PrinterConfigurationSupportedColorModesItemMonochrome}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v PrinterConfigurationSupportedColorModesItem) IsKnown() bool {
-	return slices.Contains(KnownPrinterConfigurationSupportedColorModesItemValues(), v)
-}
-
-// PrinterConfigurationSupportedDocumentTypesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type PrinterConfigurationSupportedDocumentTypesItem string
-
-const (
-	PrinterConfigurationSupportedDocumentTypesItemImageJpeg      PrinterConfigurationSupportedDocumentTypesItem = "image/jpeg"
-	PrinterConfigurationSupportedDocumentTypesItemImagePng       PrinterConfigurationSupportedDocumentTypesItem = "image/png"
-	PrinterConfigurationSupportedDocumentTypesItemApplicationPdf PrinterConfigurationSupportedDocumentTypesItem = "application/pdf"
-)
-
-// KnownPrinterConfigurationSupportedDocumentTypesItemValues lists the values of PrinterConfigurationSupportedDocumentTypesItem this SDK was generated with.
-func KnownPrinterConfigurationSupportedDocumentTypesItemValues() []PrinterConfigurationSupportedDocumentTypesItem {
-	return []PrinterConfigurationSupportedDocumentTypesItem{PrinterConfigurationSupportedDocumentTypesItemImageJpeg, PrinterConfigurationSupportedDocumentTypesItemImagePng, PrinterConfigurationSupportedDocumentTypesItemApplicationPdf}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v PrinterConfigurationSupportedDocumentTypesItem) IsKnown() bool {
-	return slices.Contains(KnownPrinterConfigurationSupportedDocumentTypesItemValues(), v)
-}
-
-// PrinterConfigurationSupportedSidesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type PrinterConfigurationSupportedSidesItem string
-
-const (
-	PrinterConfigurationSupportedSidesItemOneSided          PrinterConfigurationSupportedSidesItem = "ONE_SIDED"
-	PrinterConfigurationSupportedSidesItemTwoSidedLongEdge  PrinterConfigurationSupportedSidesItem = "TWO_SIDED_LONG_EDGE"
-	PrinterConfigurationSupportedSidesItemTwoSidedShortEdge PrinterConfigurationSupportedSidesItem = "TWO_SIDED_SHORT_EDGE"
-)
-
-// KnownPrinterConfigurationSupportedSidesItemValues lists the values of PrinterConfigurationSupportedSidesItem this SDK was generated with.
-func KnownPrinterConfigurationSupportedSidesItemValues() []PrinterConfigurationSupportedSidesItem {
-	return []PrinterConfigurationSupportedSidesItem{PrinterConfigurationSupportedSidesItemOneSided, PrinterConfigurationSupportedSidesItemTwoSidedLongEdge, PrinterConfigurationSupportedSidesItemTwoSidedShortEdge}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v PrinterConfigurationSupportedSidesItem) IsKnown() bool {
-	return slices.Contains(KnownPrinterConfigurationSupportedSidesItemValues(), v)
-}
-
 // PrinterInterfaceCancelJobMessageHeaderName is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -17015,32 +16037,6 @@ func KnownProviderBatchReplyConstraintStatusValues() []ProviderBatchReplyConstra
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v ProviderBatchReplyConstraintStatus) IsKnown() bool {
 	return slices.Contains(KnownProviderBatchReplyConstraintStatusValues(), v)
-}
-
-// PumpConfigurationAndControlConfigurationSupportedPumpModesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type PumpConfigurationAndControlConfigurationSupportedPumpModesItem string
-
-const (
-	PumpConfigurationAndControlConfigurationSupportedPumpModesItemStandard             PumpConfigurationAndControlConfigurationSupportedPumpModesItem = "STANDARD"
-	PumpConfigurationAndControlConfigurationSupportedPumpModesItemConstantSpeed        PumpConfigurationAndControlConfigurationSupportedPumpModesItem = "CONSTANT_SPEED"
-	PumpConfigurationAndControlConfigurationSupportedPumpModesItemConstantPressure     PumpConfigurationAndControlConfigurationSupportedPumpModesItem = "CONSTANT_PRESSURE"
-	PumpConfigurationAndControlConfigurationSupportedPumpModesItemProportionalPressure PumpConfigurationAndControlConfigurationSupportedPumpModesItem = "PROPORTIONAL_PRESSURE"
-	PumpConfigurationAndControlConfigurationSupportedPumpModesItemConstantFlow         PumpConfigurationAndControlConfigurationSupportedPumpModesItem = "CONSTANT_FLOW"
-	PumpConfigurationAndControlConfigurationSupportedPumpModesItemProportionalFlow     PumpConfigurationAndControlConfigurationSupportedPumpModesItem = "PROPORTIONAL_FLOW"
-	PumpConfigurationAndControlConfigurationSupportedPumpModesItemConstantTemperature  PumpConfigurationAndControlConfigurationSupportedPumpModesItem = "CONSTANT_TEMPERATURE"
-	PumpConfigurationAndControlConfigurationSupportedPumpModesItemAutomatic            PumpConfigurationAndControlConfigurationSupportedPumpModesItem = "AUTOMATIC"
-)
-
-// KnownPumpConfigurationAndControlConfigurationSupportedPumpModesItemValues lists the values of PumpConfigurationAndControlConfigurationSupportedPumpModesItem this SDK was generated with.
-func KnownPumpConfigurationAndControlConfigurationSupportedPumpModesItemValues() []PumpConfigurationAndControlConfigurationSupportedPumpModesItem {
-	return []PumpConfigurationAndControlConfigurationSupportedPumpModesItem{PumpConfigurationAndControlConfigurationSupportedPumpModesItemStandard, PumpConfigurationAndControlConfigurationSupportedPumpModesItemConstantSpeed, PumpConfigurationAndControlConfigurationSupportedPumpModesItemConstantPressure, PumpConfigurationAndControlConfigurationSupportedPumpModesItemProportionalPressure, PumpConfigurationAndControlConfigurationSupportedPumpModesItemConstantFlow, PumpConfigurationAndControlConfigurationSupportedPumpModesItemProportionalFlow, PumpConfigurationAndControlConfigurationSupportedPumpModesItemConstantTemperature, PumpConfigurationAndControlConfigurationSupportedPumpModesItemAutomatic}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v PumpConfigurationAndControlConfigurationSupportedPumpModesItem) IsKnown() bool {
-	return slices.Contains(KnownPumpConfigurationAndControlConfigurationSupportedPumpModesItemValues(), v)
 }
 
 // PumpConfigurationAndControlInterfaceConfigurationSupportedPumpModesItem is generated from the Port OS contract.
@@ -18579,29 +17575,6 @@ func (v RoboticVacuumCleanerCleaningModeAttributeValue) IsKnown() bool {
 	return slices.Contains(KnownRoboticVacuumCleanerCleaningModeAttributeValueValues(), v)
 }
 
-// RoboticVacuumCleanerConfigurationSupportedCleaningModesItem: Robot vacuum cleaning mode
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RoboticVacuumCleanerConfigurationSupportedCleaningModesItem string
-
-const (
-	RoboticVacuumCleanerConfigurationSupportedCleaningModesItemAuto       RoboticVacuumCleanerConfigurationSupportedCleaningModesItem = "AUTO"
-	RoboticVacuumCleanerConfigurationSupportedCleaningModesItemSpot       RoboticVacuumCleanerConfigurationSupportedCleaningModesItem = "SPOT"
-	RoboticVacuumCleanerConfigurationSupportedCleaningModesItemEdge       RoboticVacuumCleanerConfigurationSupportedCleaningModesItem = "EDGE"
-	RoboticVacuumCleanerConfigurationSupportedCleaningModesItemSingleRoom RoboticVacuumCleanerConfigurationSupportedCleaningModesItem = "SINGLE_ROOM"
-	RoboticVacuumCleanerConfigurationSupportedCleaningModesItemCustom     RoboticVacuumCleanerConfigurationSupportedCleaningModesItem = "CUSTOM"
-)
-
-// KnownRoboticVacuumCleanerConfigurationSupportedCleaningModesItemValues lists the values of RoboticVacuumCleanerConfigurationSupportedCleaningModesItem this SDK was generated with.
-func KnownRoboticVacuumCleanerConfigurationSupportedCleaningModesItemValues() []RoboticVacuumCleanerConfigurationSupportedCleaningModesItem {
-	return []RoboticVacuumCleanerConfigurationSupportedCleaningModesItem{RoboticVacuumCleanerConfigurationSupportedCleaningModesItemAuto, RoboticVacuumCleanerConfigurationSupportedCleaningModesItemSpot, RoboticVacuumCleanerConfigurationSupportedCleaningModesItemEdge, RoboticVacuumCleanerConfigurationSupportedCleaningModesItemSingleRoom, RoboticVacuumCleanerConfigurationSupportedCleaningModesItemCustom}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RoboticVacuumCleanerConfigurationSupportedCleaningModesItem) IsKnown() bool {
-	return slices.Contains(KnownRoboticVacuumCleanerConfigurationSupportedCleaningModesItemValues(), v)
-}
-
 // RoboticVacuumCleanerInterfaceCleanRoomMessageHeaderName is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -19351,108 +18324,6 @@ func (v RtcOfferFormat) IsKnown() bool {
 	return slices.Contains(KnownRtcOfferFormatValues(), v)
 }
 
-// RtcSessionConfigurationIceMode: Whether the endpoint expects a full offer up front or supports trickle ICE.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RtcSessionConfigurationIceMode string
-
-const (
-	RtcSessionConfigurationIceModeFullOffer RtcSessionConfigurationIceMode = "FULL_OFFER"
-	RtcSessionConfigurationIceModeTrickle   RtcSessionConfigurationIceMode = "TRICKLE"
-)
-
-// KnownRtcSessionConfigurationIceModeValues lists the values of RtcSessionConfigurationIceMode this SDK was generated with.
-func KnownRtcSessionConfigurationIceModeValues() []RtcSessionConfigurationIceMode {
-	return []RtcSessionConfigurationIceMode{RtcSessionConfigurationIceModeFullOffer, RtcSessionConfigurationIceModeTrickle}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RtcSessionConfigurationIceMode) IsKnown() bool {
-	return slices.Contains(KnownRtcSessionConfigurationIceModeValues(), v)
-}
-
-// RtcSessionConfigurationOfferModesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RtcSessionConfigurationOfferModesItem string
-
-const (
-	RtcSessionConfigurationOfferModesItemCallerOffer   RtcSessionConfigurationOfferModesItem = "CALLER_OFFER"
-	RtcSessionConfigurationOfferModesItemEndpointOffer RtcSessionConfigurationOfferModesItem = "ENDPOINT_OFFER"
-)
-
-// KnownRtcSessionConfigurationOfferModesItemValues lists the values of RtcSessionConfigurationOfferModesItem this SDK was generated with.
-func KnownRtcSessionConfigurationOfferModesItemValues() []RtcSessionConfigurationOfferModesItem {
-	return []RtcSessionConfigurationOfferModesItem{RtcSessionConfigurationOfferModesItemCallerOffer, RtcSessionConfigurationOfferModesItemEndpointOffer}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RtcSessionConfigurationOfferModesItem) IsKnown() bool {
-	return slices.Contains(KnownRtcSessionConfigurationOfferModesItemValues(), v)
-}
-
-// RtcSessionConfigurationSessionModesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RtcSessionConfigurationSessionModesItem string
-
-const (
-	RtcSessionConfigurationSessionModesItemSinglePeer RtcSessionConfigurationSessionModesItem = "SINGLE_PEER"
-	RtcSessionConfigurationSessionModesItemShared     RtcSessionConfigurationSessionModesItem = "SHARED"
-)
-
-// KnownRtcSessionConfigurationSessionModesItemValues lists the values of RtcSessionConfigurationSessionModesItem this SDK was generated with.
-func KnownRtcSessionConfigurationSessionModesItemValues() []RtcSessionConfigurationSessionModesItem {
-	return []RtcSessionConfigurationSessionModesItem{RtcSessionConfigurationSessionModesItemSinglePeer, RtcSessionConfigurationSessionModesItemShared}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RtcSessionConfigurationSessionModesItem) IsKnown() bool {
-	return slices.Contains(KnownRtcSessionConfigurationSessionModesItemValues(), v)
-}
-
-// RtcSessionConfigurationSupportedStreamsItemDirection: Direction from the endpoint perspective; browser SENDONLY and RECVONLY are reversed.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RtcSessionConfigurationSupportedStreamsItemDirection string
-
-const (
-	RtcSessionConfigurationSupportedStreamsItemDirectionSendrecv RtcSessionConfigurationSupportedStreamsItemDirection = "SENDRECV"
-	RtcSessionConfigurationSupportedStreamsItemDirectionSendonly RtcSessionConfigurationSupportedStreamsItemDirection = "SENDONLY"
-	RtcSessionConfigurationSupportedStreamsItemDirectionRecvonly RtcSessionConfigurationSupportedStreamsItemDirection = "RECVONLY"
-	RtcSessionConfigurationSupportedStreamsItemDirectionInactive RtcSessionConfigurationSupportedStreamsItemDirection = "INACTIVE"
-)
-
-// KnownRtcSessionConfigurationSupportedStreamsItemDirectionValues lists the values of RtcSessionConfigurationSupportedStreamsItemDirection this SDK was generated with.
-func KnownRtcSessionConfigurationSupportedStreamsItemDirectionValues() []RtcSessionConfigurationSupportedStreamsItemDirection {
-	return []RtcSessionConfigurationSupportedStreamsItemDirection{RtcSessionConfigurationSupportedStreamsItemDirectionSendrecv, RtcSessionConfigurationSupportedStreamsItemDirectionSendonly, RtcSessionConfigurationSupportedStreamsItemDirectionRecvonly, RtcSessionConfigurationSupportedStreamsItemDirectionInactive}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RtcSessionConfigurationSupportedStreamsItemDirection) IsKnown() bool {
-	return slices.Contains(KnownRtcSessionConfigurationSupportedStreamsItemDirectionValues(), v)
-}
-
-// RtcSessionConfigurationSupportedStreamsItemMediaKind is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RtcSessionConfigurationSupportedStreamsItemMediaKind string
-
-const (
-	RtcSessionConfigurationSupportedStreamsItemMediaKindAudio RtcSessionConfigurationSupportedStreamsItemMediaKind = "AUDIO"
-	RtcSessionConfigurationSupportedStreamsItemMediaKindVideo RtcSessionConfigurationSupportedStreamsItemMediaKind = "VIDEO"
-)
-
-// KnownRtcSessionConfigurationSupportedStreamsItemMediaKindValues lists the values of RtcSessionConfigurationSupportedStreamsItemMediaKind this SDK was generated with.
-func KnownRtcSessionConfigurationSupportedStreamsItemMediaKindValues() []RtcSessionConfigurationSupportedStreamsItemMediaKind {
-	return []RtcSessionConfigurationSupportedStreamsItemMediaKind{RtcSessionConfigurationSupportedStreamsItemMediaKindAudio, RtcSessionConfigurationSupportedStreamsItemMediaKindVideo}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RtcSessionConfigurationSupportedStreamsItemMediaKind) IsKnown() bool {
-	return slices.Contains(KnownRtcSessionConfigurationSupportedStreamsItemMediaKindValues(), v)
-}
-
 // RtcSessionInterfaceAnswerGeneratedForSessionMessageHeaderName is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -20067,87 +18938,6 @@ func KnownRtcSessionSupportedStreamMediaKindValues() []RtcSessionSupportedStream
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v RtcSessionSupportedStreamMediaKind) IsKnown() bool {
 	return slices.Contains(KnownRtcSessionSupportedStreamMediaKindValues(), v)
-}
-
-// RtcViewerConfigurationIceMode: FULL_OFFER: every offer and answer, the caller's and the viewer's, carries all of its ICE candidates.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RtcViewerConfigurationIceMode string
-
-const (
-	RtcViewerConfigurationIceModeFullOffer RtcViewerConfigurationIceMode = "FULL_OFFER"
-)
-
-// KnownRtcViewerConfigurationIceModeValues lists the values of RtcViewerConfigurationIceMode this SDK was generated with.
-func KnownRtcViewerConfigurationIceModeValues() []RtcViewerConfigurationIceMode {
-	return []RtcViewerConfigurationIceMode{RtcViewerConfigurationIceModeFullOffer}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RtcViewerConfigurationIceMode) IsKnown() bool {
-	return slices.Contains(KnownRtcViewerConfigurationIceModeValues(), v)
-}
-
-// RtcViewerConfigurationOfferModesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RtcViewerConfigurationOfferModesItem string
-
-const (
-	RtcViewerConfigurationOfferModesItemCallerOffer   RtcViewerConfigurationOfferModesItem = "CALLER_OFFER"
-	RtcViewerConfigurationOfferModesItemEndpointOffer RtcViewerConfigurationOfferModesItem = "ENDPOINT_OFFER"
-)
-
-// KnownRtcViewerConfigurationOfferModesItemValues lists the values of RtcViewerConfigurationOfferModesItem this SDK was generated with.
-func KnownRtcViewerConfigurationOfferModesItemValues() []RtcViewerConfigurationOfferModesItem {
-	return []RtcViewerConfigurationOfferModesItem{RtcViewerConfigurationOfferModesItemCallerOffer, RtcViewerConfigurationOfferModesItemEndpointOffer}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RtcViewerConfigurationOfferModesItem) IsKnown() bool {
-	return slices.Contains(KnownRtcViewerConfigurationOfferModesItemValues(), v)
-}
-
-// RtcViewerConfigurationSupportedStreamsItemDirection: Direction from the endpoint perspective; browser SENDONLY and RECVONLY are reversed.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RtcViewerConfigurationSupportedStreamsItemDirection string
-
-const (
-	RtcViewerConfigurationSupportedStreamsItemDirectionSendrecv RtcViewerConfigurationSupportedStreamsItemDirection = "SENDRECV"
-	RtcViewerConfigurationSupportedStreamsItemDirectionSendonly RtcViewerConfigurationSupportedStreamsItemDirection = "SENDONLY"
-	RtcViewerConfigurationSupportedStreamsItemDirectionRecvonly RtcViewerConfigurationSupportedStreamsItemDirection = "RECVONLY"
-	RtcViewerConfigurationSupportedStreamsItemDirectionInactive RtcViewerConfigurationSupportedStreamsItemDirection = "INACTIVE"
-)
-
-// KnownRtcViewerConfigurationSupportedStreamsItemDirectionValues lists the values of RtcViewerConfigurationSupportedStreamsItemDirection this SDK was generated with.
-func KnownRtcViewerConfigurationSupportedStreamsItemDirectionValues() []RtcViewerConfigurationSupportedStreamsItemDirection {
-	return []RtcViewerConfigurationSupportedStreamsItemDirection{RtcViewerConfigurationSupportedStreamsItemDirectionSendrecv, RtcViewerConfigurationSupportedStreamsItemDirectionSendonly, RtcViewerConfigurationSupportedStreamsItemDirectionRecvonly, RtcViewerConfigurationSupportedStreamsItemDirectionInactive}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RtcViewerConfigurationSupportedStreamsItemDirection) IsKnown() bool {
-	return slices.Contains(KnownRtcViewerConfigurationSupportedStreamsItemDirectionValues(), v)
-}
-
-// RtcViewerConfigurationSupportedStreamsItemMediaKind is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type RtcViewerConfigurationSupportedStreamsItemMediaKind string
-
-const (
-	RtcViewerConfigurationSupportedStreamsItemMediaKindAudio RtcViewerConfigurationSupportedStreamsItemMediaKind = "AUDIO"
-	RtcViewerConfigurationSupportedStreamsItemMediaKindVideo RtcViewerConfigurationSupportedStreamsItemMediaKind = "VIDEO"
-)
-
-// KnownRtcViewerConfigurationSupportedStreamsItemMediaKindValues lists the values of RtcViewerConfigurationSupportedStreamsItemMediaKind this SDK was generated with.
-func KnownRtcViewerConfigurationSupportedStreamsItemMediaKindValues() []RtcViewerConfigurationSupportedStreamsItemMediaKind {
-	return []RtcViewerConfigurationSupportedStreamsItemMediaKind{RtcViewerConfigurationSupportedStreamsItemMediaKindAudio, RtcViewerConfigurationSupportedStreamsItemMediaKindVideo}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v RtcViewerConfigurationSupportedStreamsItemMediaKind) IsKnown() bool {
-	return slices.Contains(KnownRtcViewerConfigurationSupportedStreamsItemMediaKindValues(), v)
 }
 
 // RtcViewerInterfaceCompleteViewingWithAnswerMessageHeaderName is generated from the Port OS contract.
@@ -21464,69 +20254,6 @@ func (v SecurityPanelCarbonMonoxideAlarmAttributeValue) IsKnown() bool {
 	return slices.Contains(KnownSecurityPanelCarbonMonoxideAlarmAttributeValueValues(), v)
 }
 
-// SecurityPanelConfigurationAlertsItemType is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type SecurityPanelConfigurationAlertsItemType string
-
-const (
-	SecurityPanelConfigurationAlertsItemTypeChime      SecurityPanelConfigurationAlertsItemType = "CHIME"
-	SecurityPanelConfigurationAlertsItemTypeSiren      SecurityPanelConfigurationAlertsItemType = "SIREN"
-	SecurityPanelConfigurationAlertsItemTypeEntryDelay SecurityPanelConfigurationAlertsItemType = "ENTRY_DELAY"
-	SecurityPanelConfigurationAlertsItemTypeExitDelay  SecurityPanelConfigurationAlertsItemType = "EXIT_DELAY"
-)
-
-// KnownSecurityPanelConfigurationAlertsItemTypeValues lists the values of SecurityPanelConfigurationAlertsItemType this SDK was generated with.
-func KnownSecurityPanelConfigurationAlertsItemTypeValues() []SecurityPanelConfigurationAlertsItemType {
-	return []SecurityPanelConfigurationAlertsItemType{SecurityPanelConfigurationAlertsItemTypeChime, SecurityPanelConfigurationAlertsItemTypeSiren, SecurityPanelConfigurationAlertsItemTypeEntryDelay, SecurityPanelConfigurationAlertsItemTypeExitDelay}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v SecurityPanelConfigurationAlertsItemType) IsKnown() bool {
-	return slices.Contains(KnownSecurityPanelConfigurationAlertsItemTypeValues(), v)
-}
-
-// SecurityPanelConfigurationSupportedArmStatesItemValue is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type SecurityPanelConfigurationSupportedArmStatesItemValue string
-
-const (
-	SecurityPanelConfigurationSupportedArmStatesItemValueArmedAway  SecurityPanelConfigurationSupportedArmStatesItemValue = "ARMED_AWAY"
-	SecurityPanelConfigurationSupportedArmStatesItemValueArmedStay  SecurityPanelConfigurationSupportedArmStatesItemValue = "ARMED_STAY"
-	SecurityPanelConfigurationSupportedArmStatesItemValueArmedNight SecurityPanelConfigurationSupportedArmStatesItemValue = "ARMED_NIGHT"
-	SecurityPanelConfigurationSupportedArmStatesItemValueDisarmed   SecurityPanelConfigurationSupportedArmStatesItemValue = "DISARMED"
-)
-
-// KnownSecurityPanelConfigurationSupportedArmStatesItemValueValues lists the values of SecurityPanelConfigurationSupportedArmStatesItemValue this SDK was generated with.
-func KnownSecurityPanelConfigurationSupportedArmStatesItemValueValues() []SecurityPanelConfigurationSupportedArmStatesItemValue {
-	return []SecurityPanelConfigurationSupportedArmStatesItemValue{SecurityPanelConfigurationSupportedArmStatesItemValueArmedAway, SecurityPanelConfigurationSupportedArmStatesItemValueArmedStay, SecurityPanelConfigurationSupportedArmStatesItemValueArmedNight, SecurityPanelConfigurationSupportedArmStatesItemValueDisarmed}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v SecurityPanelConfigurationSupportedArmStatesItemValue) IsKnown() bool {
-	return slices.Contains(KnownSecurityPanelConfigurationSupportedArmStatesItemValueValues(), v)
-}
-
-// SecurityPanelConfigurationSupportedAuthorizationTypesItemType is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type SecurityPanelConfigurationSupportedAuthorizationTypesItemType string
-
-const (
-	SecurityPanelConfigurationSupportedAuthorizationTypesItemTypeFourDigitPin SecurityPanelConfigurationSupportedAuthorizationTypesItemType = "FOUR_DIGIT_PIN"
-)
-
-// KnownSecurityPanelConfigurationSupportedAuthorizationTypesItemTypeValues lists the values of SecurityPanelConfigurationSupportedAuthorizationTypesItemType this SDK was generated with.
-func KnownSecurityPanelConfigurationSupportedAuthorizationTypesItemTypeValues() []SecurityPanelConfigurationSupportedAuthorizationTypesItemType {
-	return []SecurityPanelConfigurationSupportedAuthorizationTypesItemType{SecurityPanelConfigurationSupportedAuthorizationTypesItemTypeFourDigitPin}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v SecurityPanelConfigurationSupportedAuthorizationTypesItemType) IsKnown() bool {
-	return slices.Contains(KnownSecurityPanelConfigurationSupportedAuthorizationTypesItemTypeValues(), v)
-}
-
 // SecurityPanelDelayStateAttributeState is generated from the Port OS contract.
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -21863,26 +20590,6 @@ func KnownSecurityPanelWaterAlarmAttributeValueValues() []SecurityPanelWaterAlar
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v SecurityPanelWaterAlarmAttributeValue) IsKnown() bool {
 	return slices.Contains(KnownSecurityPanelWaterAlarmAttributeValueValues(), v)
-}
-
-// SecurityPinConfigurationSupportedKindsItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type SecurityPinConfigurationSupportedKindsItem string
-
-const (
-	SecurityPinConfigurationSupportedKindsItemPermanent SecurityPinConfigurationSupportedKindsItem = "PERMANENT"
-	SecurityPinConfigurationSupportedKindsItemTemporary SecurityPinConfigurationSupportedKindsItem = "TEMPORARY"
-)
-
-// KnownSecurityPinConfigurationSupportedKindsItemValues lists the values of SecurityPinConfigurationSupportedKindsItem this SDK was generated with.
-func KnownSecurityPinConfigurationSupportedKindsItemValues() []SecurityPinConfigurationSupportedKindsItem {
-	return []SecurityPinConfigurationSupportedKindsItem{SecurityPinConfigurationSupportedKindsItemPermanent, SecurityPinConfigurationSupportedKindsItemTemporary}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v SecurityPinConfigurationSupportedKindsItem) IsKnown() bool {
-	return slices.Contains(KnownSecurityPinConfigurationSupportedKindsItemValues(), v)
 }
 
 // SecurityPinInterfaceConfigurationSupportedKindsItem is generated from the Port OS contract.
@@ -22758,70 +21465,6 @@ func (v SpatialAxisDirection) IsKnown() bool {
 	return slices.Contains(KnownSpatialAxisDirectionValues(), v)
 }
 
-// SpatialConfigurationCoordinateSystemUnit: Length unit of coordinates in this frame
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type SpatialConfigurationCoordinateSystemUnit string
-
-const (
-	SpatialConfigurationCoordinateSystemUnitMeter SpatialConfigurationCoordinateSystemUnit = "METER"
-)
-
-// KnownSpatialConfigurationCoordinateSystemUnitValues lists the values of SpatialConfigurationCoordinateSystemUnit this SDK was generated with.
-func KnownSpatialConfigurationCoordinateSystemUnitValues() []SpatialConfigurationCoordinateSystemUnit {
-	return []SpatialConfigurationCoordinateSystemUnit{SpatialConfigurationCoordinateSystemUnitMeter}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v SpatialConfigurationCoordinateSystemUnit) IsKnown() bool {
-	return slices.Contains(KnownSpatialConfigurationCoordinateSystemUnitValues(), v)
-}
-
-// SpatialConfigurationCoordinateSystemXAxis: Direction in which an axis increases, relative to the provider's map as presented to the user
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type SpatialConfigurationCoordinateSystemXAxis string
-
-const (
-	SpatialConfigurationCoordinateSystemXAxisRight SpatialConfigurationCoordinateSystemXAxis = "RIGHT"
-	SpatialConfigurationCoordinateSystemXAxisLeft  SpatialConfigurationCoordinateSystemXAxis = "LEFT"
-	SpatialConfigurationCoordinateSystemXAxisUp    SpatialConfigurationCoordinateSystemXAxis = "UP"
-	SpatialConfigurationCoordinateSystemXAxisDown  SpatialConfigurationCoordinateSystemXAxis = "DOWN"
-)
-
-// KnownSpatialConfigurationCoordinateSystemXAxisValues lists the values of SpatialConfigurationCoordinateSystemXAxis this SDK was generated with.
-func KnownSpatialConfigurationCoordinateSystemXAxisValues() []SpatialConfigurationCoordinateSystemXAxis {
-	return []SpatialConfigurationCoordinateSystemXAxis{SpatialConfigurationCoordinateSystemXAxisRight, SpatialConfigurationCoordinateSystemXAxisLeft, SpatialConfigurationCoordinateSystemXAxisUp, SpatialConfigurationCoordinateSystemXAxisDown}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v SpatialConfigurationCoordinateSystemXAxis) IsKnown() bool {
-	return slices.Contains(KnownSpatialConfigurationCoordinateSystemXAxisValues(), v)
-}
-
-// SpatialConfigurationRole: Home, floor/map, room, zone or located device. Zones may overlap. DEVICE is a located thing, declared on an endpoint route, that reports its pose.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type SpatialConfigurationRole string
-
-const (
-	SpatialConfigurationRoleHome   SpatialConfigurationRole = "HOME"
-	SpatialConfigurationRoleFloor  SpatialConfigurationRole = "FLOOR"
-	SpatialConfigurationRoleRoom   SpatialConfigurationRole = "ROOM"
-	SpatialConfigurationRoleZone   SpatialConfigurationRole = "ZONE"
-	SpatialConfigurationRoleDevice SpatialConfigurationRole = "DEVICE"
-)
-
-// KnownSpatialConfigurationRoleValues lists the values of SpatialConfigurationRole this SDK was generated with.
-func KnownSpatialConfigurationRoleValues() []SpatialConfigurationRole {
-	return []SpatialConfigurationRole{SpatialConfigurationRoleHome, SpatialConfigurationRoleFloor, SpatialConfigurationRoleRoom, SpatialConfigurationRoleZone, SpatialConfigurationRoleDevice}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v SpatialConfigurationRole) IsKnown() bool {
-	return slices.Contains(KnownSpatialConfigurationRoleValues(), v)
-}
-
 // SpatialCoordinateSystemUnit: Length unit of coordinates in this frame
 //
 // The enum is open: values not listed below decode and re-encode unchanged.
@@ -23300,26 +21943,6 @@ func KnownSpeechInputTypeValues() []SpeechInputType {
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v SpeechInputType) IsKnown() bool {
 	return slices.Contains(KnownSpeechInputTypeValues(), v)
-}
-
-// SpeechSynthesizerConfigurationSupportedInputTypesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type SpeechSynthesizerConfigurationSupportedInputTypesItem string
-
-const (
-	SpeechSynthesizerConfigurationSupportedInputTypesItemSsml      SpeechSynthesizerConfigurationSupportedInputTypesItem = "SSML"
-	SpeechSynthesizerConfigurationSupportedInputTypesItemCannedTts SpeechSynthesizerConfigurationSupportedInputTypesItem = "CANNED_TTS"
-)
-
-// KnownSpeechSynthesizerConfigurationSupportedInputTypesItemValues lists the values of SpeechSynthesizerConfigurationSupportedInputTypesItem this SDK was generated with.
-func KnownSpeechSynthesizerConfigurationSupportedInputTypesItemValues() []SpeechSynthesizerConfigurationSupportedInputTypesItem {
-	return []SpeechSynthesizerConfigurationSupportedInputTypesItem{SpeechSynthesizerConfigurationSupportedInputTypesItemSsml, SpeechSynthesizerConfigurationSupportedInputTypesItemCannedTts}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v SpeechSynthesizerConfigurationSupportedInputTypesItem) IsKnown() bool {
-	return slices.Contains(KnownSpeechSynthesizerConfigurationSupportedInputTypesItemValues(), v)
 }
 
 // SpeechSynthesizerInterfaceConfigurationSupportedInputTypesItem is generated from the Port OS contract.
@@ -24706,29 +23329,6 @@ func KnownWaterFlowValues() []WaterFlow {
 // IsKnown reports whether v is one of the values this SDK was generated with.
 func (v WaterFlow) IsKnown() bool {
 	return slices.Contains(KnownWaterFlowValues(), v)
-}
-
-// WaterHeaterConfigurationSupportedModesItem is generated from the Port OS contract.
-//
-// The enum is open: values not listed below decode and re-encode unchanged.
-type WaterHeaterConfigurationSupportedModesItem string
-
-const (
-	WaterHeaterConfigurationSupportedModesItemOff   WaterHeaterConfigurationSupportedModesItem = "OFF"
-	WaterHeaterConfigurationSupportedModesItemAuto  WaterHeaterConfigurationSupportedModesItem = "AUTO"
-	WaterHeaterConfigurationSupportedModesItemHeat  WaterHeaterConfigurationSupportedModesItem = "HEAT"
-	WaterHeaterConfigurationSupportedModesItemEco   WaterHeaterConfigurationSupportedModesItem = "ECO"
-	WaterHeaterConfigurationSupportedModesItemBoost WaterHeaterConfigurationSupportedModesItem = "BOOST"
-)
-
-// KnownWaterHeaterConfigurationSupportedModesItemValues lists the values of WaterHeaterConfigurationSupportedModesItem this SDK was generated with.
-func KnownWaterHeaterConfigurationSupportedModesItemValues() []WaterHeaterConfigurationSupportedModesItem {
-	return []WaterHeaterConfigurationSupportedModesItem{WaterHeaterConfigurationSupportedModesItemOff, WaterHeaterConfigurationSupportedModesItemAuto, WaterHeaterConfigurationSupportedModesItemHeat, WaterHeaterConfigurationSupportedModesItemEco, WaterHeaterConfigurationSupportedModesItemBoost}
-}
-
-// IsKnown reports whether v is one of the values this SDK was generated with.
-func (v WaterHeaterConfigurationSupportedModesItem) IsKnown() bool {
-	return slices.Contains(KnownWaterHeaterConfigurationSupportedModesItemValues(), v)
 }
 
 // WaterHeaterInterfaceConfigurationSupportedModesItem is generated from the Port OS contract.

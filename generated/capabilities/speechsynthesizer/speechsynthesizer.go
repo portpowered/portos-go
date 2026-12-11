@@ -23,7 +23,7 @@ const (
 var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: Namespace}
 
 // Configuration is the interface configuration an endpoint publishes.
-type Configuration = models.SpeechSynthesizerConfiguration
+type Configuration = models.SpeechSynthesizerInterfaceConfiguration
 
 // Message names.
 const (

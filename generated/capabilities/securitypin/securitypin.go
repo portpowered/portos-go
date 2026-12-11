@@ -23,7 +23,7 @@ const (
 var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: Namespace}
 
 // Configuration is the interface configuration an endpoint publishes.
-type Configuration = models.SecurityPinConfiguration
+type Configuration = models.SecurityPinInterfaceConfiguration
 
 // Message names.
 const (

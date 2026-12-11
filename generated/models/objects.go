@@ -108,12 +108,6 @@ type AirQualitySensorAirQualityIndexAttribute struct {
 	Value int64 `json:"value"`
 }
 
-// AirQualitySensorConfiguration: Air quality reports the air-quality index measured by a device. Use the reading to understand conditions in a room and decide when to run ventilation or another automation.
-type AirQualitySensorConfiguration struct {
-	// Supported air quality standards
-	SupportedStandards []AirQualitySensorConfigurationSupportedStandardsItem `json:"supportedStandards,omitempty"`
-}
-
 // AirQualitySensorInterfaceAirQualityIndexAttribute: The air quality index the device reports, with the standard the value is measured in.
 type AirQualitySensorInterfaceAirQualityIndexAttribute struct {
 	Standard AirQualityStandard `json:"standard"`
@@ -397,12 +391,6 @@ type ApplicationLauncherApplicationListAttributeApplicationsItem struct {
 	ApplicationID string `json:"applicationId"`
 	// Catalog vendor ID
 	CatalogVendorID int64 `json:"catalogVendorId"`
-}
-
-// ApplicationLauncherConfiguration: Application launchers start and stop applications on a connected device. Check the available applications and the current selection before choosing what to launch.
-type ApplicationLauncherConfiguration struct {
-	// Catalog vendor ID
-	CatalogVendorID *int64 `json:"catalogVendorId,omitempty"`
 }
 
 // ApplicationLauncherCurrentApplicationAttribute: The application that is open on the device now, identified by its catalog vendor and application ID.
@@ -922,25 +910,6 @@ type AuthorizationInterfaceRefreshTokensMessageHeader struct {
 	Version   AuthorizationInterfaceRefreshTokensMessageHeaderVersion   `json:"version"`
 }
 
-// AuthorizationRequirementsConfiguration: Authorization requirements declare credentials needed by specific endpoint operations. Customers save, replace or remove their camera pattern in endpoint settings; encrypted endpoint state supplies it automatically to permitted camera requests. Query configuration status without retrieving the credential. Never ask for a pattern in chat or include it in RTC payloads.
-type AuthorizationRequirementsConfiguration struct {
-	Requirements []AuthorizationRequirementsConfigurationRequirementsItem `json:"requirements"`
-}
-
-// AuthorizationRequirementsConfigurationRequirementsItem: Server-owned authorization requirement for exact endpoint operations. Values are configured privately and never reported in endpoint state.
-type AuthorizationRequirementsConfigurationRequirementsItem struct {
-	AuthorizationType AuthorizationRequirementsConfigurationRequirementsItemAuthorizationType `json:"authorizationType"`
-	ID                string                                                                  `json:"id"`
-	Operations        []AuthorizationRequirementsConfigurationRequirementsItemOperationsItem  `json:"operations"`
-}
-
-// AuthorizationRequirementsConfigurationRequirementsItemOperationsItem: Exact interface messages covered by an endpoint authorization requirement.
-type AuthorizationRequirementsConfigurationRequirementsItemOperationsItem struct {
-	InterfaceName    string   `json:"interfaceName"`
-	InterfaceVersion string   `json:"interfaceVersion"`
-	MessageNames     []string `json:"messageNames"`
-}
-
 // AuthorizationRequirementsInterfaceAuthorizationStatusMessage: Redacted saved authorization status. Contains no pattern, PIN or ciphertext.
 type AuthorizationRequirementsInterfaceAuthorizationStatusMessage struct {
 	RequirementID string                                                             `json:"requirementId"`
@@ -1446,20 +1415,6 @@ type CalendarProviderInterfaceListEventsResponseMessageHeader struct {
 	Version   CalendarProviderInterfaceListEventsResponseMessageHeaderVersion   `json:"version"`
 }
 
-// CameraConfiguration: Cameras provide streaming, event images, and camera controls. Start a stream, adjust pan and tilt when supported, or configure motion detection for the view you need.
-type CameraConfiguration struct {
-	// Directions supported by move-ptz, which turns the camera until stop-ptz, a time limit or the end of its range.
-	SupportedPtzMoveDirections []CameraConfigurationSupportedPtzMoveDirectionsItem `json:"supportedPtzMoveDirections,omitempty"`
-	// Directions supported by step-ptz. The step has a provider-defined size and does not establish an absolute position or zoom.
-	SupportedPtzStepDirections []CameraConfigurationSupportedPtzStepDirectionsItem `json:"supportedPtzStepDirections,omitempty"`
-	// Supported streaming protocols
-	SupportedStreamingProtocols []CameraConfigurationSupportedStreamingProtocolsItem `json:"supportedStreamingProtocols,omitempty"`
-	// Whether the camera supports motion detection
-	SupportsMotionDetection *bool `json:"supportsMotionDetection,omitempty"`
-	// Whether the camera supports pan-tilt-zoom controls
-	SupportsPtz *bool `json:"supportsPTZ,omitempty"`
-}
-
 // CameraInterfaceConfiguration is generated from the Port OS contract.
 type CameraInterfaceConfiguration struct {
 	// Directions supported by move-ptz, which turns the camera until stop-ptz, a time limit or the end of its range.
@@ -1921,16 +1876,6 @@ type CleaningModeCleaningModeAttribute struct {
 	Value CleaningModeCleaningModeAttributeValue `json:"value"`
 }
 
-// CleaningModeConfiguration: Cleaning types, suction levels and water flows the robot supports, refreshed on every discovery. set-cleaning-mode values outside these lists are rejected before dispatch.
-type CleaningModeConfiguration struct {
-	// Supported cleaning types
-	SupportedModes []CleaningModeConfigurationSupportedModesItem `json:"supportedModes"`
-	// Supported suction levels
-	SupportedSuctionLevels []CleaningModeConfigurationSupportedSuctionLevelsItem `json:"supportedSuctionLevels,omitempty"`
-	// Supported water flows
-	SupportedWaterFlows []CleaningModeConfigurationSupportedWaterFlowsItem `json:"supportedWaterFlows,omitempty"`
-}
-
 // CleaningModeInterfaceCleaningModeAttribute: Current cleaning type. CUSTOM when the robot uses a native mode with no equivalent value.
 type CleaningModeInterfaceCleaningModeAttribute struct {
 	Value CleaningType `json:"value"`
@@ -2297,14 +2242,6 @@ type ContactsProviderInterfaceListContactsResponseMessageHeader struct {
 	Name      ContactsProviderInterfaceListContactsResponseMessageHeaderName      `json:"name"`
 	Namespace ContactsProviderInterfaceListContactsResponseMessageHeaderNamespace `json:"namespace"`
 	Version   ContactsProviderInterfaceListContactsResponseMessageHeaderVersion   `json:"version"`
-}
-
-// ContentLauncherConfiguration: Content launchers open content or a URL on a connected device. Use them to send a selected item to a screen or start the content a customer asked for.
-type ContentLauncherConfiguration struct {
-	// Accept header for content requests
-	AcceptHeader *string `json:"acceptHeader,omitempty"`
-	// Supported streaming protocols
-	SupportedStreamingProtocols []ContentLauncherConfigurationSupportedStreamingProtocolsItem `json:"supportedStreamingProtocols,omitempty"`
 }
 
 // ContentLauncherInterfaceConfiguration is generated from the Port OS contract.
@@ -3613,12 +3550,6 @@ type EqualizerBandsAttributeValuesItem struct {
 	Value int64                                 `json:"value"`
 }
 
-// EqualizerConfiguration: Equalizers adjust audio bands and select an equalizer mode. Read the current bands and mode to keep an audio control in step with the device.
-type EqualizerConfiguration struct {
-	SupportedBands []EqualizerConfigurationSupportedBandsItem `json:"supportedBands,omitempty"`
-	SupportedModes []string                                   `json:"supportedModes,omitempty"`
-}
-
 // EqualizerInterfaceAdjustBandsMessage: Raise or lower the gain of equalizer bands relative to their current values.
 type EqualizerInterfaceAdjustBandsMessage struct {
 	Bands []EqualizerBandDelta `json:"bands"`
@@ -3782,18 +3713,6 @@ type EvaluateAccessControlRuleResponse struct {
 	Result *EvaluateAccessControlRuleResult `json:"result,omitempty"`
 }
 
-// EventDetectionSensorConfiguration: Event detection sensors report human presence and emit person-detected events. Use them to give an automation context about activity in a monitored area.
-type EventDetectionSensorConfiguration struct {
-	DetectionMethods []EventDetectionSensorConfigurationDetectionMethodsItem `json:"detectionMethods,omitempty"`
-	SupportedEvents  []EventDetectionSensorConfigurationSupportedEventsItem  `json:"supportedEvents,omitempty"`
-}
-
-// EventDetectionSensorConfigurationSupportedEventsItem: A supported event detection category
-type EventDetectionSensorConfigurationSupportedEventsItem struct {
-	Category *string `json:"category,omitempty"`
-	SubType  *string `json:"subType,omitempty"`
-}
-
 // EventDetectionSensorHumanPresenceDetectionStateAttribute: Whether the device detects a person, and the methods (audio or video) used to detect them.
 type EventDetectionSensorHumanPresenceDetectionStateAttribute struct {
 	DetectionMethods []EventDetectionSensorHumanPresenceDetectionStateAttributeDetectionMethodsItem `json:"detectionMethods,omitempty"`
@@ -3858,12 +3777,6 @@ type ExtractorHoodInterfaceFanSpeedAttribute struct {
 	Value int64 `json:"value"`
 }
 
-// FacialExpressionConfiguration: The expressions this device's face can show. The host refuses an expression this list omits.
-type FacialExpressionConfiguration struct {
-	// The expression values show-expression accepts on this device.
-	SupportedExpressions []FacialExpressionConfigurationSupportedExpressionsItem `json:"supportedExpressions"`
-}
-
 // FacialExpressionExpressionAttribute: The expression the device's face shows now.
 type FacialExpressionExpressionAttribute struct {
 	// The expression on the face. NEUTRAL when none is being shown, for example once the last one's duration ended.
@@ -3907,14 +3820,6 @@ type FacialExpressionInterfaceShowExpressionMessageHeader struct {
 	Name      FacialExpressionInterfaceShowExpressionMessageHeaderName      `json:"name"`
 	Namespace FacialExpressionInterfaceShowExpressionMessageHeaderNamespace `json:"namespace"`
 	Version   FacialExpressionInterfaceShowExpressionMessageHeaderVersion   `json:"version"`
-}
-
-// FanControlConfiguration: Fan control selects a fan mode and speed. Read the reported settings to check how a fan is running before changing them.
-type FanControlConfiguration struct {
-	// Supported fan modes
-	SupportedFanModes []FanControlConfigurationSupportedFanModesItem `json:"supportedFanModes,omitempty"`
-	// Supported fan speeds (0-100)
-	SupportedFanSpeeds []int64 `json:"supportedFanSpeeds,omitempty"`
 }
 
 // FanControlFanModeAttribute: The mode the fan is running in.
@@ -4429,46 +4334,6 @@ type FlowSupportedStatuses struct {
 	Node []FlowSupportedStatusesNodeItem `json:"node"`
 }
 
-// FlowsConfiguration: Flows run automations that can be initiated, paused, resumed, or terminated. Follow completion and acknowledgement events to understand the progress of a run.
-type FlowsConfiguration struct {
-	// Whether checkpoints are enabled
-	CheckpointEnabled bool `json:"checkpointEnabled"`
-	// Default flow timeout in milliseconds
-	DefaultTimeout int64 `json:"defaultTimeout"`
-	// Maximum length for flow IDs
-	MaxFlowIDLength int64 `json:"maxFlowIdLength"`
-	// Maximum length for node IDs
-	MaxNodeIDLength int64 `json:"maxNodeIdLength"`
-	// Maximum flow timeout in milliseconds
-	MaxTimeout int64 `json:"maxTimeout"`
-	// Supported flow priorities
-	SupportedPriorities []FlowsConfigurationSupportedPrioritiesItem `json:"supportedPriorities"`
-	// Supported flow reason categories
-	SupportedReasons FlowsConfigurationSupportedReasons `json:"supportedReasons"`
-	// Supported flow status categories
-	SupportedStatuses FlowsConfigurationSupportedStatuses `json:"supportedStatuses"`
-}
-
-// FlowsConfigurationSupportedReasons: Supported flow reason categories
-type FlowsConfigurationSupportedReasons struct {
-	// Supported pause reasons
-	Pause []FlowsConfigurationSupportedReasonsPauseItem `json:"pause"`
-	// Supported termination reasons
-	Termination []FlowsConfigurationSupportedReasonsTerminationItem `json:"termination"`
-	// Supported unacknowledgment reasons
-	Unack []FlowsConfigurationSupportedReasonsUnackItem `json:"unack"`
-}
-
-// FlowsConfigurationSupportedStatuses: Supported flow status categories
-type FlowsConfigurationSupportedStatuses struct {
-	// Supported acknowledgment statuses
-	Ack []FlowsConfigurationSupportedStatusesAckItem `json:"ack"`
-	// Supported flow statuses
-	Flow []FlowsConfigurationSupportedStatusesFlowItem `json:"flow"`
-	// Supported node statuses
-	Node []FlowsConfigurationSupportedStatusesNodeItem `json:"node"`
-}
-
 // FlowsInterfaceCompleteMessage: Reports that a flow has finished, with its completion status, result and duration.
 type FlowsInterfaceCompleteMessage struct {
 	// Total execution duration in milliseconds
@@ -4911,38 +4776,6 @@ type GenerativeUiComponentDescriptor struct {
 	Properties map[string]any `json:"properties"`
 	// How the TV renders the component, including which Port OS design tokens it uses.
 	Rendering string `json:"rendering"`
-}
-
-// GenerativeUiConfiguration: Generative UI shows an agent-written screen on a device, such as a cooking timer or a shopping list on a TV. Read the components and screen size first, show a surface, change it in place and close it; read it back to confirm what is on screen.
-type GenerativeUiConfiguration struct {
-	// The A2UI catalogs the device renders, for example the basic catalog, the Port OS TV catalog (which adds Timer) or the device's own catalog. createSurface names one of them.
-	CatalogIDs []string `json:"catalogIds"`
-	// The A2UI version the device renders. Always 1.0.
-	CatalogVersion string `json:"catalogVersion"`
-	// The screen a surface is drawn on: layout size in dp, density, safe-area inset and viewing distance (960 by 540 dp on a 1080p TV; an Echo Show reports its own).
-	Display GenerativeUiConfigurationDisplay `json:"display"`
-	// The most bytes of compact JSON one call's `a2ui` may carry. Port OS refuses a larger call before sending it.
-	MaxPayloadBytes int64 `json:"maxPayloadBytes"`
-	// Names of the components the device can render.
-	SupportedComponents []string `json:"supportedComponents"`
-}
-
-// GenerativeUiConfigurationDisplay: The screen a surface is drawn on: layout size in dp, density, safe-area inset and viewing distance (960 by 540 dp on a 1080p TV; an Echo Show reports its own).
-type GenerativeUiConfigurationDisplay struct {
-	// Pixels per dp.
-	Density float64 `json:"density"`
-	// Layout height in density-independent pixels after the TV scale. 540 on a 1080p TV.
-	HeightDp int64 `json:"heightDp"`
-	// Height in pixels of the panel the app renders to.
-	HeightPx int64 `json:"heightPx"`
-	// The overscan margin, in dp, that the renderer keeps clear on every edge.
-	SafeAreaInsetDp int64 `json:"safeAreaInsetDp"`
-	// How far the viewer sits. TEN_FOOT is a sofa: large text, sparse screens. ARM_LENGTH is a counter-top screen read up close, such as an Echo Show.
-	ViewingDistance GenerativeUiConfigurationDisplayViewingDistance `json:"viewingDistance"`
-	// Layout width in density-independent pixels after the TV scale. 960 on a 1080p TV.
-	WidthDp int64 `json:"widthDp"`
-	// Width in pixels of the panel the app renders to.
-	WidthPx int64 `json:"widthPx"`
 }
 
 // GenerativeUiCreateSurface: Creates the surface. `catalogId` is one of the catalogs the route lists in its `catalogIds` configuration. `components` must define `root`.
@@ -5445,20 +5278,6 @@ type InferenceNodeConfiguration struct {
 	Temperature *float64 `json:"temperature,omitempty"`
 }
 
-// InputConfiguration: Input controls select or navigate between the inputs on a connected device. Read the current input to show which source is selected.
-type InputConfiguration struct {
-	SupportedInputs []InputConfigurationSupportedInputsItem `json:"supportedInputs,omitempty"`
-}
-
-// InputConfigurationSupportedInputsItem: A supported input source
-type InputConfigurationSupportedInputsItem struct {
-	// Input index
-	Index *int64 `json:"index,omitempty"`
-	// Type of input connector
-	InputType *InputConfigurationSupportedInputsItemInputType `json:"inputType,omitempty"`
-	Name      string                                          `json:"name"`
-}
-
 // InputInputAttribute: The input the device is using now, by name and index.
 type InputInputAttribute struct {
 	// Current input index
@@ -5550,12 +5369,6 @@ type JsonWebKey struct {
 // JsonWebKeySet is generated from the Port OS contract.
 type JsonWebKeySet struct {
 	Keys []JsonWebKey `json:"keys,omitempty"`
-}
-
-// KeypadInputConfiguration: Keypad input sends a key to a connected device. Use it to build remote controls that send individual button presses.
-type KeypadInputConfiguration struct {
-	// List of supported keys
-	SupportedKeys []KeypadInputConfigurationSupportedKeysItem `json:"supportedKeys,omitempty"`
 }
 
 // KeypadInputInterfaceConfiguration is generated from the Port OS contract.
@@ -5891,61 +5704,6 @@ type MediaPlayerClipStatusAttributeValueProvenance struct {
 	Integration MediaPlayerClipStatusAttributeValueProvenanceIntegration `json:"integration"`
 	// Always false because Sonos does not sign the callback payload.
 	PayloadIntegrity bool `json:"payloadIntegrity"`
-}
-
-// MediaPlayerConfiguration: Media players select media by its Port OS media ID, play supplied audio or a URI, and control playback. Read playback state and use only the commands supported by the connected player.
-type MediaPlayerConfiguration struct {
-	// How play-audio plays. CLIP is an immediate finite clip that may interrupt or duck current content; QUEUE is controllable finite playback that replaces the current session.
-	AudioPlaybackMode *MediaPlayerConfigurationAudioPlaybackMode `json:"audioPlaybackMode,omitempty"`
-	// Default service for an audio search. Must be in supportedAudioProviders.
-	DefaultAudioProvider *MediaPlayerConfigurationSupportedAudioProvidersItem `json:"defaultAudioProvider,omitempty"`
-	// Default quality setting for media playback
-	DefaultQuality *MediaPlayerConfigurationDefaultQuality `json:"defaultQuality,omitempty"`
-	// Default service for a video search. Must be in supportedVideoProviders.
-	DefaultVideoProvider *MediaPlayerConfigurationSupportedAudioProvidersItem `json:"defaultVideoProvider,omitempty"`
-	// Maximum encoded duration accepted by play-audio. Longer inputs are rejected without truncation.
-	MaxAudioDurationSeconds *int64 `json:"maxAudioDurationSeconds,omitempty"`
-	// Maximum number of items in a playlist
-	MaxPlaylistSize *int64 `json:"maxPlaylistSize,omitempty"`
-	// Seek range in seconds
-	SeekRange *MediaPlayerConfigurationSeekRange `json:"seekRange,omitempty"`
-	// Audio MIME types accepted by play-audio. Advertise play-audio only when audio output is supported.
-	SupportedAudioMimeTypes []string `json:"supportedAudioMimeTypes,omitempty"`
-	// Search-and-play audio services, not active subscriptions.
-	SupportedAudioProviders []MediaPlayerConfigurationSupportedAudioProvidersItem `json:"supportedAudioProviders,omitempty"`
-	// Formats the route accepts per command. FILE and LIVE_STREAM can differ; see supportedMediaResources and the per-command MIME type lists.
-	SupportedFormats []MediaPlayerConfigurationSupportedFormatsItem `json:"supportedFormats,omitempty"`
-	// Image MIME types accepted by show-images and add-images. Advertise those messages only when the endpoint has a screen that shows them.
-	SupportedImageMimeTypes []string `json:"supportedImageMimeTypes,omitempty"`
-	// Accepted play-media URIs for this route only, not member or endpoint unions.
-	SupportedMediaResources []MediaPlayerConfigurationSupportedMediaResourcesItem `json:"supportedMediaResources,omitempty"`
-	SupportedMediaTypes     []MediaPlayerConfigurationSupportedMediaTypesItem     `json:"supportedMediaTypes,omitempty"`
-	// Supported playback speeds (e.g., 0.5, 1.0, 1.5, 2.0)
-	SupportedPlaybackSpeeds []float64                                             `json:"supportedPlaybackSpeeds,omitempty"`
-	SupportedPlaybackStates []MediaPlayerConfigurationSupportedPlaybackStatesItem `json:"supportedPlaybackStates,omitempty"`
-	// Source kinds play-uri accepts on this route. Omitted admits FILE only; an empty list admits none. LIVE_STREAM must be listed explicitly.
-	SupportedURISourceTypes []MediaPlayerConfigurationSupportedURISourceTypesItem `json:"supportedURISourceTypes,omitempty"`
-	// Video MIME types accepted by play-video. Advertise play-video only when the endpoint has a screen that plays them.
-	SupportedVideoMimeTypes []string `json:"supportedVideoMimeTypes,omitempty"`
-	// Search-and-play video services, not installed apps/subscriptions.
-	SupportedVideoProviders []MediaPlayerConfigurationSupportedAudioProvidersItem `json:"supportedVideoProviders,omitempty"`
-	// Whether the endpoint can play an audio URI.
-	SupportsPlayURI *bool `json:"supportsPlayURI,omitempty"`
-}
-
-// MediaPlayerConfigurationSeekRange: Range of measurement values (min and max)
-type MediaPlayerConfigurationSeekRange struct {
-	// Maximum measured value
-	Max float64 `json:"max"`
-	// Minimum measured value
-	Min float64 `json:"min"`
-}
-
-// MediaPlayerConfigurationSupportedMediaResourcesItem: A provider, media type and resource-kind combination accepted by a control route.
-type MediaPlayerConfigurationSupportedMediaResourcesItem struct {
-	MediaType     MediaPlayerConfigurationSupportedMediaResourcesItemMediaType `json:"mediaType"`
-	Provider      MediaPlayerConfigurationSupportedAudioProvidersItem          `json:"provider"`
-	ResourceKinds []string                                                     `json:"resourceKinds"`
 }
 
 // MediaPlayerCurrentContentAttribute: Currently selected media metadata. Report only metadata supplied by the media provider; omission means unknown, not an empty playback session.
@@ -7029,24 +6787,6 @@ type MediaPlaylistInterfaceUnfollowPlaylistMessageHeader struct {
 	Version   MediaPlaylistInterfaceUnfollowPlaylistMessageHeaderVersion   `json:"version"`
 }
 
-// MediaQueueConfiguration: Active audio queue controls on one playback route. Saved playlists use media-playlist. Advertise only implemented messages; a read may return a provider-limited window.
-type MediaQueueConfiguration struct {
-	// Maximum ordered items accepted by play-queue in one request.
-	MaxItemsPerPlay *int64 `json:"maxItemsPerPlay,omitempty"`
-	// Whether add-to-queue requires queueVersion copied from a fresh get-queue result to reject concurrent edits.
-	RequiresQueueVersion *bool `json:"requiresQueueVersion,omitempty"`
-	// Exact media identities accepted by this route's queue controls.
-	SupportedMediaResources []MediaQueueConfigurationSupportedMediaResourcesItem `json:"supportedMediaResources,omitempty"`
-}
-
-// MediaQueueConfigurationSupportedMediaResourcesItem: A provider, media type and resource-kind combination accepted by a control route.
-type MediaQueueConfigurationSupportedMediaResourcesItem struct {
-	MediaType MediaQueueConfigurationSupportedMediaResourcesItemMediaType `json:"mediaType"`
-	// Media service identifier. A provider enum value does not imply that every endpoint supports that service; use the endpoint's advertised provider lists.
-	Provider      MediaQueueConfigurationSupportedMediaResourcesItemProvider `json:"provider"`
-	ResourceKinds []string                                                   `json:"resourceKinds"`
-}
-
 // MediaQueueInterfaceAddToQueueMessage: Append one audio item to the active queue on the addressed playback route without restarting playback. Repeated requests add duplicates.
 type MediaQueueInterfaceAddToQueueMessage struct {
 	MediaID MediaId `json:"mediaId"`
@@ -7171,18 +6911,6 @@ type MediaSearchCapabilityInterfaceConfiguration struct {
 	SupportedProviders []MediaSearchCapabilityInterfaceConfigurationSupportedProvidersItem `json:"supportedProviders"`
 	// List of supported search types, in upper case. The search-media type field takes the same kind in lower case (TRACK means send track).
 	SupportedSearchTypes []MediaSearchCapabilityInterfaceConfigurationSupportedSearchTypesItem `json:"supportedSearchTypes"`
-}
-
-// MediaSearchConfiguration: Media search requests content matching a search and returns audio media results. Use it to find an item before asking a player to play it.
-type MediaSearchConfiguration struct {
-	// Maximum number of search results to return
-	MaxResults int64 `json:"maxResults"`
-	// Timeout for search operations in milliseconds
-	SearchTimeoutMs int64 `json:"searchTimeoutMs"`
-	// List of supported media providers
-	SupportedProviders []MediaSearchConfigurationSupportedProvidersItem `json:"supportedProviders"`
-	// List of supported search types, in upper case. The search-media type field takes the same kind in lower case (TRACK means send track).
-	SupportedSearchTypes []MediaSearchConfigurationSupportedSearchTypesItem `json:"supportedSearchTypes"`
 }
 
 // MediaSearchInterfaceAudioMediaResultsMessage: The results of an audio search: matching artists, albums, tracks, playlists, shows and episodes.
@@ -7961,18 +7689,6 @@ type NotificationConditions struct {
 	TimeWindow *NotificationTimeWindow `json:"timeWindow,omitempty"`
 }
 
-// NotificationConfiguration: Notifications can be triggered immediately or scheduled. Follow notification events to connect the delivery flow to the rest of an integration.
-type NotificationConfiguration struct {
-	// Default priority for notifications
-	DefaultPriority NotificationConfigurationDefaultPriority `json:"defaultPriority"`
-	// Maximum length of notification body text
-	MaxBodyLength int64 `json:"maxBodyLength"`
-	// Maximum length of notification titles
-	MaxTitleLength int64 `json:"maxTitleLength"`
-	// Supported notification channels
-	SupportedChannels []NotificationConfigurationSupportedChannelsItem `json:"supportedChannels"`
-}
-
 // NotificationInterfaceNotificationMessage: A notification delivered to target users, with its title, body, priority and delivery channels.
 type NotificationInterfaceNotificationMessage struct {
 	// Notification body text
@@ -8569,12 +8285,6 @@ type PersonalAccessTokenSecret struct {
 type PetFeederCallRepetitionsAttribute struct {
 	// Voice prompt plays per feeding (0-10).
 	Value int64 `json:"value"`
-}
-
-// PetFeederConfiguration: Pet feeders accept a command to trigger a feed. Use the command to start a feeding action from an interface or automation.
-type PetFeederConfiguration struct {
-	// Units trigger-feed accepts on this feeder. Omitted means every unit.
-	SupportedUnits []PetFeederConfigurationSupportedUnitsItem `json:"supportedUnits,omitempty"`
 }
 
 // PetFeederFeedStateAttribute: Whether the feeder is dispensing food now.
@@ -9315,18 +9025,6 @@ type PrintableDocument struct {
 	URL *string `json:"url,omitempty"`
 }
 
-// PrinterConfiguration: Printers print an image and answer with the print job. Read the route configuration for the paper sizes, sides and color modes it accepts, read the job to confirm it printed, cancel it if needed, and read printer-state and supplies to see why a printer stopped or what is running low.
-type PrinterConfiguration struct {
-	// The colorMode values this printer accepts. A monochrome printer lists only MONOCHROME.
-	SupportedColorModes []PrinterConfigurationSupportedColorModesItem `json:"supportedColorModes,omitempty"`
-	// The document MIME types this printer prints, such as image/jpeg and image/png.
-	SupportedDocumentTypes []PrinterConfigurationSupportedDocumentTypesItem `json:"supportedDocumentTypes,omitempty"`
-	// The paper sizes loaded or selectable on this printer, as PWG 5101.1 self-describing media names such as iso_a4_210x297mm or na_letter_8.5x11in.
-	SupportedMedia []string `json:"supportedMedia,omitempty"`
-	// The sides values this printer accepts. A printer without duplex lists only ONE_SIDED.
-	SupportedSides []PrinterConfigurationSupportedSidesItem `json:"supportedSides,omitempty"`
-}
-
 // PrinterInterfaceCancelJobMessage: Cancel a print job that has not finished. Pages already printed stay printed.
 type PrinterInterfaceCancelJobMessage struct {
 	JobID PrintJobId `json:"jobId"`
@@ -9655,12 +9353,6 @@ type ProviderEventTarget struct {
 type PumpConfigurationAndControlCapacityAttribute struct {
 	// Pump capacity
 	Value float64 `json:"value"`
-}
-
-// PumpConfigurationAndControlConfiguration: Pump controls set a pump mode and speed. Read its capacity, mode, and status to keep a control interface in step with the pump.
-type PumpConfigurationAndControlConfiguration struct {
-	// Supported pump modes
-	SupportedPumpModes []PumpConfigurationAndControlConfigurationSupportedPumpModesItem `json:"supportedPumpModes,omitempty"`
 }
 
 // PumpConfigurationAndControlInterfaceCapacityAttribute: The pump's capacity.
@@ -10330,24 +10022,6 @@ type RemindersProviderInterfaceUpdateReminderResponseMessageHeader struct {
 	Version   RemindersProviderInterfaceUpdateReminderResponseMessageHeaderVersion   `json:"version"`
 }
 
-// RemoteControlConfiguration: Remote control starts and ends control sessions and sends movement instructions. Use velocity, turning, and duration fields to request movement from a connected device.
-type RemoteControlConfiguration struct {
-	// Granularity of move durations in milliseconds. A move duration must be a whole multiple of it.
-	DurationIncrement *int64 `json:"durationIncrement,omitempty"`
-	// Longest accepted move duration in milliseconds.
-	MaxDuration *int64 `json:"maxDuration,omitempty"`
-	// Highest accepted move omega in radians per second. Positive values turn left (counter-clockwise seen from above).
-	MaxOmega *float64 `json:"maxOmega,omitempty"`
-	// Highest accepted move velocity in metres per second.
-	MaxVelocity *float64 `json:"maxVelocity,omitempty"`
-	// Shortest accepted move duration in milliseconds.
-	MinDuration *int64 `json:"minDuration,omitempty"`
-	// Lowest accepted move omega in radians per second. Negative values turn right (clockwise seen from above).
-	MinOmega *float64 `json:"minOmega,omitempty"`
-	// Lowest accepted move velocity in metres per second. Negative values reverse.
-	MinVelocity *float64 `json:"minVelocity,omitempty"`
-}
-
 // RemoteControlInterfaceConfiguration: Movement bounds the device accepts in move messages, refreshed on every discovery. A move outside these bounds is rejected with a value-out-of-range error before the device is commanded.
 type RemoteControlInterfaceConfiguration struct {
 	// Granularity of move durations in milliseconds. A move duration must be a whole multiple of it.
@@ -10545,18 +10219,6 @@ type RevokeTokenRequest struct {
 type RoboticVacuumCleanerCleaningModeAttribute struct {
 	// Robot vacuum cleaning mode
 	Value RoboticVacuumCleanerCleaningModeAttributeValue `json:"value"`
-}
-
-// RoboticVacuumCleanerConfiguration: Robotic vacuum cleaners start, pause, stop, and return to their dock. Set a cleaning mode and read the reported mode and operational state to follow a cleaning session.
-type RoboticVacuumCleanerConfiguration struct {
-	// Supported cleaning modes
-	SupportedCleaningModes []RoboticVacuumCleanerConfigurationSupportedCleaningModesItem `json:"supportedCleaningModes,omitempty"`
-	// Whether clean-room accepts more than one room in one request. When false, more than one groupId is rejected with MULTI_ROOM_UNSUPPORTED before dispatch.
-	SupportsMultiRoomCleaning *bool `json:"supportsMultiRoomCleaning,omitempty"`
-	// Whether the vacuum accepts clean-room for rooms it declares CAN_CONTROL on. Vacuums that omit it do not advertise clean-room.
-	SupportsRoomCleaning *bool `json:"supportsRoomCleaning,omitempty"`
-	// Whether the vacuum supports scheduling
-	SupportsScheduling *bool `json:"supportsScheduling,omitempty"`
 }
 
 // RoboticVacuumCleanerInterfaceCleanRoomMessage: Clean one or more rooms in the requested order. Each entry is an endpoint group the robot can control. More than one room needs supportsMultiRoomCleaning in the configuration.
@@ -11043,65 +10705,6 @@ type RtcSessionAuthorizationRequirement struct {
 	Type     string `json:"type"`
 }
 
-// RtcSessionConfiguration: RTC sessions initiate a connection using an offer and return an answer for the session. Follow disconnection events and close the session when the connection is no longer needed.
-type RtcSessionConfiguration struct {
-	// Data channels the browser creates after media transceivers, using the standard RTCDataChannelInit options. Omitted means no data channels.
-	DataChannels []RtcSessionConfigurationDataChannelsItem `json:"dataChannels,omitempty"`
-	// Whether the endpoint expects a full offer up front or supports trickle ICE.
-	IceMode *RtcSessionConfigurationIceMode `json:"iceMode,omitempty"`
-	// Optional public STUN servers for the browser's RTCIceServer interface. Omitted or empty means none. TURN and credentials are excluded.
-	IceServers []RtcSessionConfigurationIceServersItem `json:"iceServers,omitempty"`
-	// Most subscribers a SHARED session holds at once. Present only when sessionModes lists SHARED.
-	MaxSharedSubscribers *int64 `json:"maxSharedSubscribers,omitempty"`
-	// Per-message authorization requirements for RTC session messages.
-	MessageAuthorizationRequirements []RtcSessionConfigurationMessageAuthorizationRequirementsItem `json:"messageAuthorizationRequirements,omitempty"`
-	// Who makes the offer: CALLER_OFFER (initiate-session-with-offer) or ENDPOINT_OFFER (initiate-session-for-answer, SHARED only). Omitted means CALLER_OFFER only.
-	OfferModes []RtcSessionConfigurationOfferModesItem `json:"offerModes,omitempty"`
-	// Session modes the endpoint accepts in initiate-session-with-offer. Omitted means SINGLE_PEER only. SHARED attaches the caller as one subscriber of a live session that several callers share.
-	SessionModes []RtcSessionConfigurationSessionModesItem `json:"sessionModes,omitempty"`
-	// Discoverable media streams in SDP offer order. Directions describe the endpoint; the browser reverses SENDONLY and RECVONLY. Omitted means a video SENDONLY stream.
-	SupportedStreams []RtcSessionConfigurationSupportedStreamsItem `json:"supportedStreams,omitempty"`
-}
-
-// RtcSessionConfigurationDataChannelsItem: Standard WebRTC RTCDataChannelInit options plus the required label passed to createDataChannel. Channels are bidirectional.
-type RtcSessionConfigurationDataChannelsItem struct {
-	ID                *int64  `json:"id,omitempty"`
-	Label             string  `json:"label"`
-	MaxPacketLifeTime *int64  `json:"maxPacketLifeTime,omitempty"`
-	MaxRetransmits    *int64  `json:"maxRetransmits,omitempty"`
-	Negotiated        *bool   `json:"negotiated,omitempty"`
-	Ordered           *bool   `json:"ordered,omitempty"`
-	Protocol          *string `json:"protocol,omitempty"`
-}
-
-// RtcSessionConfigurationIceServersItem: The credential-free public STUN subset of the standard WebRTC RTCIceServer dictionary. URLs are discoverable configuration, never session credentials.
-type RtcSessionConfigurationIceServersItem struct {
-	Urls RtcSessionConfigurationIceServersItemUrls `json:"urls"`
-}
-
-// RtcSessionConfigurationMessageAuthorizationRequirementsItem: Authorization requirements for a specific RTC session message.
-type RtcSessionConfigurationMessageAuthorizationRequirementsItem struct {
-	Authorization []RtcSessionConfigurationMessageAuthorizationRequirementsItemAuthorizationItem `json:"authorization"`
-	MessageName   string                                                                         `json:"messageName"`
-}
-
-// RtcSessionConfigurationMessageAuthorizationRequirementsItemAuthorizationItem: A typed authorization requirement for an RTC session message.
-type RtcSessionConfigurationMessageAuthorizationRequirementsItemAuthorizationItem struct {
-	Required bool   `json:"required"`
-	Type     string `json:"type"`
-}
-
-// RtcSessionConfigurationSupportedStreamsItem: A discoverable RTC media stream supported by an endpoint.
-type RtcSessionConfigurationSupportedStreamsItem struct {
-	// Ordered permitted RTP codec MIME types, such as audio/opus or video/H264. Omitted uses browser defaults.
-	Codecs []string `json:"codecs,omitempty"`
-	// Direction from the endpoint perspective; browser SENDONLY and RECVONLY are reversed.
-	Direction RtcSessionConfigurationSupportedStreamsItemDirection `json:"direction"`
-	// Stable identifier for the stream within the endpoint contract.
-	ID        string                                               `json:"id"`
-	MediaKind RtcSessionConfigurationSupportedStreamsItemMediaKind `json:"mediaKind"`
-}
-
 // RtcSessionInterfaceAnswerGeneratedForSessionMessage: The answer generated for a real-time communication session, which completes the connection.
 type RtcSessionInterfaceAnswerGeneratedForSessionMessage struct {
 	Answer RtcAnswer `json:"answer"`
@@ -11374,31 +10977,6 @@ type RtcSessionSupportedStream struct {
 	// Stable identifier for the stream within the endpoint contract.
 	ID        string                             `json:"id"`
 	MediaKind RtcSessionSupportedStreamMediaKind `json:"mediaKind"`
-}
-
-// RtcViewerConfiguration: What this device's viewer plays: a live WebRTC session, such as a camera's shared session shown on a TV, that it answers or, with ENDPOINT_OFFER, offers.
-type RtcViewerConfiguration struct {
-	// FULL_OFFER: every offer and answer, the caller's and the viewer's, carries all of its ICE candidates.
-	IceMode RtcViewerConfigurationIceMode `json:"iceMode"`
-	// Tallest video the viewer decodes, in pixels.
-	MaxVideoHeight *int64 `json:"maxVideoHeight,omitempty"`
-	// Widest video the viewer decodes, in pixels.
-	MaxVideoWidth *int64 `json:"maxVideoWidth,omitempty"`
-	// Who makes the offer: CALLER_OFFER (view-session-with-offer) or ENDPOINT_OFFER (view-session-for-answer, with data channels). Omitted means CALLER_OFFER only.
-	OfferModes []RtcViewerConfigurationOfferModesItem `json:"offerModes,omitempty"`
-	// Streams the viewer can receive. Directions describe the device, so a viewer lists RECVONLY streams.
-	SupportedStreams []RtcViewerConfigurationSupportedStreamsItem `json:"supportedStreams"`
-}
-
-// RtcViewerConfigurationSupportedStreamsItem: A discoverable RTC media stream supported by an endpoint.
-type RtcViewerConfigurationSupportedStreamsItem struct {
-	// Ordered permitted RTP codec MIME types, such as audio/opus or video/H264. Omitted uses browser defaults.
-	Codecs []string `json:"codecs,omitempty"`
-	// Direction from the endpoint perspective; browser SENDONLY and RECVONLY are reversed.
-	Direction RtcViewerConfigurationSupportedStreamsItemDirection `json:"direction"`
-	// Stable identifier for the stream within the endpoint contract.
-	ID        string                                              `json:"id"`
-	MediaKind RtcViewerConfigurationSupportedStreamsItemMediaKind `json:"mediaKind"`
 }
 
 // RtcViewerInterfaceCompleteViewingWithAnswerMessage: Completes a view that view-session-for-answer offered, with the peer's SDP answer carrying every ICE candidate. Answered with viewing-answer-accepted.
@@ -12020,43 +11598,6 @@ type SecurityPanelCarbonMonoxideAlarmAttribute struct {
 	Value SecurityPanelCarbonMonoxideAlarmAttributeValue `json:"value"`
 }
 
-// SecurityPanelConfiguration: Security panels accept arm and disarm commands and report alarm and arming states. Use those reports to show the status supplied by a connected panel.
-type SecurityPanelConfiguration struct {
-	Alerts                      []SecurityPanelConfigurationAlertsItem                      `json:"alerts,omitempty"`
-	Assets                      []map[string]any                                            `json:"assets,omitempty"`
-	Playlists                   []SecurityPanelConfigurationPlaylistsItem                   `json:"playlists,omitempty"`
-	SupportedArmStates          []SecurityPanelConfigurationSupportedArmStatesItem          `json:"supportedArmStates,omitempty"`
-	SupportedAuthorizationTypes []SecurityPanelConfigurationSupportedAuthorizationTypesItem `json:"supportedAuthorizationTypes,omitempty"`
-}
-
-// SecurityPanelConfigurationAlertsItem: A security alert type
-type SecurityPanelConfigurationAlertsItem struct {
-	Type *SecurityPanelConfigurationAlertsItemType `json:"type,omitempty"`
-}
-
-// SecurityPanelConfigurationPlaylistsItem: A security panel audio playlist
-type SecurityPanelConfigurationPlaylistsItem struct {
-	ID        *string                                                `json:"id,omitempty"`
-	PlayOrder []SecurityPanelConfigurationPlaylistsItemPlayOrderItem `json:"playOrder,omitempty"`
-}
-
-// SecurityPanelConfigurationPlaylistsItemPlayOrderItem: A play order item for security panel audio playback
-type SecurityPanelConfigurationPlaylistsItemPlayOrderItem struct {
-	AssetID                 *string `json:"assetId,omitempty"`
-	LoopCount               *int64  `json:"loopCount,omitempty"`
-	LoopPauseInMilliseconds *int64  `json:"loopPauseInMilliseconds,omitempty"`
-}
-
-// SecurityPanelConfigurationSupportedArmStatesItem: A supported security arm state
-type SecurityPanelConfigurationSupportedArmStatesItem struct {
-	Value *SecurityPanelConfigurationSupportedArmStatesItemValue `json:"value,omitempty"`
-}
-
-// SecurityPanelConfigurationSupportedAuthorizationTypesItem: A supported security authorization type
-type SecurityPanelConfigurationSupportedAuthorizationTypesItem struct {
-	Type *SecurityPanelConfigurationSupportedAuthorizationTypesItemType `json:"type,omitempty"`
-}
-
 // SecurityPanelDelayStateAttribute: Whether the panel is in an entry delay or an exit delay, and how many seconds the delay lasts.
 type SecurityPanelDelayStateAttribute struct {
 	DelayInSeconds *int64                                          `json:"delayInSeconds,omitempty"`
@@ -12189,17 +11730,6 @@ type SecurityPanelSirenStateAttributePlayOrderItem struct {
 // SecurityPanelWaterAlarmAttribute: Whether the panel's water alarm is active.
 type SecurityPanelWaterAlarmAttribute struct {
 	Value SecurityPanelWaterAlarmAttributeValue `json:"value"`
-}
-
-// SecurityPinConfiguration: Security PINs create, update, query, and delete PIN records. Follow operation results and PIN reports when managing the records supported by a device.
-type SecurityPinConfiguration struct {
-	MaxLength *int64 `json:"maxLength,omitempty"`
-	// Maximum simultaneous PINs the device holds; 1 means a single-PIN lock. Absent means unknown or unlimited.
-	MaxPins   *int64 `json:"maxPins,omitempty"`
-	MinLength *int64 `json:"minLength,omitempty"`
-	// Explicit device PIN regular expression; absent means no character restriction.
-	Pattern        *string                                      `json:"pattern,omitempty"`
-	SupportedKinds []SecurityPinConfigurationSupportedKindsItem `json:"supportedKinds,omitempty"`
 }
 
 // SecurityPinInterfaceConfiguration: Verified optional device PIN restrictions. Missing restrictions impose no additional Port OS policy.
@@ -12653,25 +12183,6 @@ type SpatialActiveAttribute struct {
 	Value bool `json:"value"`
 }
 
-// SpatialConfiguration: Descriptive spatial declaration of a group route (home, floor/map, room or zone) or of a located endpoint (role DEVICE). It declares no control messages.
-type SpatialConfiguration struct {
-	// Coordinate system of a provider frame. Declared only where the provider's units and axes are proven.
-	CoordinateSystem *SpatialConfigurationCoordinateSystem `json:"coordinateSystem,omitempty"`
-	// Home, floor/map, room, zone or located device. Zones may overlap. DEVICE is a located thing, declared on an endpoint route, that reports its pose.
-	Role SpatialConfigurationRole `json:"role"`
-}
-
-// SpatialConfigurationCoordinateSystem: Coordinate system of a provider frame. Declared only where the provider's units and axes are proven.
-type SpatialConfigurationCoordinateSystem struct {
-	// Number of coordinate dimensions
-	Dimensions int64 `json:"dimensions"`
-	// Length unit of coordinates in this frame
-	Unit SpatialConfigurationCoordinateSystemUnit `json:"unit"`
-	// Direction in which an axis increases, relative to the provider's map as presented to the user
-	XAxis SpatialConfigurationCoordinateSystemXAxis `json:"xAxis"`
-	YAxis SpatialConfigurationCoordinateSystemXAxis `json:"yAxis"`
-}
-
 // SpatialCoordinateSystem: Coordinate system of a provider frame. Declared only where the provider's units and axes are proven.
 type SpatialCoordinateSystem struct {
 	// Number of coordinate dimensions
@@ -12976,11 +12487,6 @@ type SpeechInput struct {
 	CannedTtsStringID *string         `json:"cannedTtsStringId,omitempty"`
 	Ssml              *string         `json:"ssml,omitempty"`
 	Type              SpeechInputType `json:"type"`
-}
-
-// SpeechSynthesizerConfiguration: Speech synthesizers accept a request to speak. Use them to send spoken output to a connected device or integration.
-type SpeechSynthesizerConfiguration struct {
-	SupportedInputTypes []SpeechSynthesizerConfigurationSupportedInputTypesItem `json:"supportedInputTypes,omitempty"`
 }
 
 // SpeechSynthesizerInterfaceConfiguration is generated from the Port OS contract.
@@ -13385,12 +12891,6 @@ type TextToSpeechNodeConfiguration struct {
 	Volume *float64 `json:"volume,omitempty"`
 }
 
-// ThermostatConfiguration: Thermostats set a target temperature and select a heating or cooling mode. Read the reported setpoints and operating mode to show the current settings.
-type ThermostatConfiguration struct {
-	SupportedFanModes []string `json:"supportedFanModes,omitempty"`
-	SupportedModes    []string `json:"supportedModes,omitempty"`
-}
-
 // ThermostatInterfaceAdjustTargetTemperatureMessage: Raise or lower the target temperature by an amount relative to its current value.
 type ThermostatInterfaceAdjustTargetTemperatureMessage struct {
 	TargetSetpointDelta TemperatureSetpoint `json:"targetSetpointDelta"`
@@ -13743,12 +13243,6 @@ type UpsertSubscriptionRequest struct {
 	Subscription SubscriptionInput `json:"subscription"`
 }
 
-// WaterHeaterConfiguration: Water heaters set a temperature and operating mode. Read the temperature setpoint and mode to show the settings supplied by a connected heater.
-type WaterHeaterConfiguration struct {
-	// Supported water heater modes
-	SupportedModes []WaterHeaterConfigurationSupportedModesItem `json:"supportedModes,omitempty"`
-}
-
 // WaterHeaterInterfaceConfiguration is generated from the Port OS contract.
 type WaterHeaterInterfaceConfiguration struct {
 	// Supported water heater modes
@@ -13971,14 +13465,6 @@ type WindSpeedSensorMeasuredValueAttributeValue struct {
 	IsNull bool `json:"isNull"`
 	// The measured value
 	Value float64 `json:"value"`
-}
-
-// WindowCoveringConfiguration: Window coverings move to a requested lift or tilt percentage. Read their reported position to keep a shade or blind control in step with the device.
-type WindowCoveringConfiguration struct {
-	// Whether the window covering supports lift control
-	SupportsLift *bool `json:"supportsLift,omitempty"`
-	// Whether the window covering supports tilt control
-	SupportsTilt *bool `json:"supportsTilt,omitempty"`
 }
 
 // WindowCoveringInterfaceConfiguration is generated from the Port OS contract.
