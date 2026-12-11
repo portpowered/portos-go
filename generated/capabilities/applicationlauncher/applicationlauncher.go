@@ -38,21 +38,29 @@ const (
 )
 
 // LaunchApplication builds the launch-application message (application-launcher@1.0).
+//
+// Open an application on the device. Optionally pass data for the application to start with.
 func LaunchApplication(body models.ApplicationLauncherInterfaceLaunchApplicationMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageLaunchApplication, Version: Version, Body: body}
 }
 
 // StopApplication builds the stop-application message (application-launcher@1.0).
+//
+// Close an application that is running on the device.
 func StopApplication(body models.ApplicationLauncherInterfaceStopApplicationMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStopApplication, Version: Version, Body: body}
 }
 
 // DecodeApplicationList decodes the value of the application-list attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The applications the device can launch, as reported by the device.
 func DecodeApplicationList(value any) (models.ApplicationLauncherApplicationListAttribute, error) {
 	return capabilities.Decode[models.ApplicationLauncherApplicationListAttribute](value)
 }
 
 // DecodeCurrentApplication decodes the value of the current-application attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The application that is open on the device now, identified by its catalog vendor and application ID.
 func DecodeCurrentApplication(value any) (models.ApplicationLauncherCurrentApplicationAttribute, error) {
 	return capabilities.Decode[models.ApplicationLauncherCurrentApplicationAttribute](value)
 }

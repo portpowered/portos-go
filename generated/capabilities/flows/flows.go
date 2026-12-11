@@ -38,21 +38,29 @@ const (
 )
 
 // Initiate builds the initiate message (flows@1.0).
+//
+// Start a flow, optionally with parameters, a priority and a timeout.
 func Initiate(body models.FlowsInterfaceInitiateMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageInitiate, Version: Version, Body: body}
 }
 
 // Pause builds the pause message (flows@1.0).
+//
+// Pause a running flow, optionally creating a checkpoint first.
 func Pause(body models.FlowsInterfacePauseMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessagePause, Version: Version, Body: body}
 }
 
 // Resume builds the resume message (flows@1.0).
+//
+// Resume a paused flow, optionally from a checkpoint.
 func Resume(body models.FlowsInterfaceResumeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageResume, Version: Version, Body: body}
 }
 
 // Terminate builds the terminate message (flows@1.0).
+//
+// Stop a running flow, optionally gracefully and with cleanup.
 func Terminate(body models.FlowsInterfaceTerminateMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageTerminate, Version: Version, Body: body}
 }

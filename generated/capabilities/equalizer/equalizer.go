@@ -39,26 +39,36 @@ const (
 )
 
 // AdjustBands builds the adjust-bands message (equalizer@1.0).
+//
+// Raise or lower the gain of equalizer bands relative to their current values.
 func AdjustBands(body models.EqualizerInterfaceAdjustBandsMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageAdjustBands, Version: Version, Body: body}
 }
 
 // SetBands builds the set-bands message (equalizer@1.0).
+//
+// Set the gain of equalizer bands to specific values.
 func SetBands(body models.EqualizerInterfaceSetBandsMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetBands, Version: Version, Body: body}
 }
 
 // SetMode builds the set-mode message (equalizer@1.0).
+//
+// Select an equalizer preset.
 func SetMode(body models.EqualizerInterfaceSetModeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetMode, Version: Version, Body: body}
 }
 
 // DecodeBands decodes the value of the bands attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The current gain of each equalizer band.
 func DecodeBands(value any) (models.EqualizerBandsAttribute, error) {
 	return capabilities.Decode[models.EqualizerBandsAttribute](value)
 }
 
 // DecodeMode decodes the value of the mode attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The equalizer preset the device is using.
 func DecodeMode(value any) (models.EqualizerModeAttribute, error) {
 	return capabilities.Decode[models.EqualizerModeAttribute](value)
 }

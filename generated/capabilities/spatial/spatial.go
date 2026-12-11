@@ -2,7 +2,7 @@
 
 // Package spatial is the spatial capability interface (spatial@1.0, namespace port1/systems/zero/capability-interfaces/spatial).
 //
-// Descriptive spatial declaration of a group route (home, floor/map, room or zone). The spatial interface declares no control messages; cleaning is sent to the robot endpoint.
+// Descriptive spatial declaration of a group route (home, floor/map, room or zone) or of a located endpoint (role DEVICE). It declares no control messages.
 package spatial
 
 import (
@@ -29,6 +29,7 @@ type Configuration = models.SpatialConfiguration
 const (
 	AttributeActive   = "active"
 	AttributeGeometry = "geometry"
+	AttributePose     = "pose"
 	AttributePosition = "position"
 )
 
@@ -41,9 +42,16 @@ func DecodeActive(value any) (models.SpatialActiveAttribute, error) {
 
 // DecodeGeometry decodes the value of the geometry attribute (an AttributeState value, raw JSON or a decoded map).
 //
-// Observed area of the group route in the coordinate system of its reference frame
+// Observed area of the group route as a MultiPolygon in its reference frame; later rings of a polygon are holes. Cached from the last map read; observedAt says when.
 func DecodeGeometry(value any) (models.SpatialGeometryAttribute, error) {
 	return capabilities.Decode[models.SpatialGeometryAttribute](value)
+}
+
+// DecodePose decodes the value of the pose attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Live position of a located device (for example a robot vacuum) on a map: a GeoJSON Point of [x, y] metres in the frame named by relativeToGroupRouteId, plus heading. Omitted when unknown.
+func DecodePose(value any) (models.SpatialPoseAttribute, error) {
+	return capabilities.Decode[models.SpatialPoseAttribute](value)
 }
 
 // DecodePosition decodes the value of the position attribute (an AttributeState value, raw JSON or a decoded map).

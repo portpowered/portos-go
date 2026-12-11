@@ -39,16 +39,22 @@ const (
 )
 
 // AddToPlaylist builds the add-to-playlist message (media-playlist@1.0).
+//
+// Add tracks to a playlist.
 func AddToPlaylist(body models.MediaPlaylistInterfaceAddToPlaylistMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageAddToPlaylist, Version: Version, Body: body}
 }
 
 // CreatePlaylist builds the create-playlist message (media-playlist@1.0).
+//
+// Create a playlist, optionally with an initial list of tracks.
 func CreatePlaylist(body models.MediaPlaylistInterfaceCreatePlaylistMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageCreatePlaylist, Version: Version, Body: body}
 }
 
 // GetPlaylist builds the get-playlist message (media-playlist@1.0).
+//
+// Retrieve the contents of a playlist. Use the continuation token to read further pages.
 func GetPlaylist(body models.MediaPlaylistInterfaceGetPlaylistMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageGetPlaylist, Version: Version, Body: body}
 }
@@ -61,11 +67,15 @@ func ListPlaylists(body models.MediaPlaylistInterfaceListPlaylistsMessage) capab
 }
 
 // PlayPlaylist builds the play-playlist message (media-playlist@1.0).
+//
+// Play a playlist, optionally on a specific endpoint.
 func PlayPlaylist(body models.MediaPlaylistInterfacePlayPlaylistMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessagePlayPlaylist, Version: Version, Body: body}
 }
 
 // RemoveFromPlaylist builds the remove-from-playlist message (media-playlist@1.0).
+//
+// Remove a track from a playlist, by its index or its URI.
 func RemoveFromPlaylist(body models.MediaPlaylistInterfaceRemoveFromPlaylistMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageRemoveFromPlaylist, Version: Version, Body: body}
 }
@@ -78,6 +88,8 @@ func RenamePlaylist(body models.MediaPlaylistInterfaceRenamePlaylistMessage) cap
 }
 
 // ShufflePlaylist builds the shuffle-playlist message (media-playlist@1.0).
+//
+// Shuffle the order of a playlist.
 func ShufflePlaylist(body models.MediaPlaylistInterfaceShufflePlaylistMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageShufflePlaylist, Version: Version, Body: body}
 }

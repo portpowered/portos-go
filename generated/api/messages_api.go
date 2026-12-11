@@ -4,6 +4,7 @@ package api
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/portpowered/portos-go/generated/models"
 )
@@ -13,18 +14,149 @@ type MessagesService struct {
 	doer Doer
 }
 
-// Send calls sendMessage: POST /messages.
+// GetMessageRequestParams holds the parameters of getMessageRequest.
+type GetMessageRequestParams struct {
+	// Server assigned durable request identifier returned by creation.
+	//
+	// Path parameter "id", required.
+	ID string
+	// The quoted strong entity tag of the representation the client last read (its `ETag` response header). The server returns the current representation when the tag differs. When it still matches, the server answers 304 Not Modified, after waiting for a change when the `Prefer` wait preference is also sent. Exactly one strong tag is accepted; weak tags, lists and the wildcard return 400.
+	//
+	//
+	// Header parameter "If-None-Match".
+	IfNoneMatch *models.EntityTagCondition
+	// RFC 7240 `wait=<seconds>` preference, hold the request open until the resource changes from the `If-None-Match` entity tag, or until the wait elapses (then 304). The server caps the wait at 30 seconds and reports the granted value in `Preference-Applied`. Without `If-None-Match` the preference is ignored and the current representation returns at once. A malformed `wait` value returns 400.
+	//
+	//
+	// Header parameter "Prefer".
+	Prefer *string
+}
+
+// GetRequest calls getMessageRequest: GET /message-requests/{id}.
 //
-// # Send Message
+// # Get a durable message request
 //
 // OAuth scopes: message:send.
-func (s *MessagesService) Send(ctx context.Context, body *models.CreateMessageRequest) (*models.CreateMessageResponse, error) {
-	var out models.CreateMessageResponse
+func (s *MessagesService) GetRequest(ctx context.Context, params *GetMessageRequestParams) (*models.MessageRequest, error) {
+	var out models.MessageRequest
+	if params == nil {
+		return nil, missing("getMessageRequest", "params")
+	}
+	if params.ID == "" {
+		return nil, missing("getMessageRequest", "id")
+	}
+	req := &Request{OperationID: "getMessageRequest", Method: "GET", PathTemplate: "/message-requests/{id}", Auth: true, Idempotent: true}
+	req.Path = "/message-requests/" + pathParam(params.ID)
+	req.Header = http.Header{}
+	if params.IfNoneMatch != nil {
+		setHeader(req.Header, "If-None-Match", *params.IfNoneMatch)
+	}
+	if params.Prefer != nil {
+		setHeader(req.Header, "Prefer", *params.Prefer)
+	}
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetMessageRequestHoldParams holds the parameters of getMessageRequestHold.
+type GetMessageRequestHoldParams struct {
+	// Identifier of the message request that attached the subscriber.
+	//
+	// Path parameter "id", required.
+	ID string
+}
+
+// GetRequestHold calls getMessageRequestHold: GET /message-requests/{id}/hold.
+//
+// # Hold the shared session a message request attached
+//
+// OAuth scopes: message:send.
+func (s *MessagesService) GetRequestHold(ctx context.Context, params *GetMessageRequestHoldParams) (*models.MessageRequestHoldEnd, error) {
+	var out models.MessageRequestHoldEnd
+	if params == nil {
+		return nil, missing("getMessageRequestHold", "params")
+	}
+	if params.ID == "" {
+		return nil, missing("getMessageRequestHold", "id")
+	}
+	req := &Request{OperationID: "getMessageRequestHold", Method: "GET", PathTemplate: "/message-requests/{id}/hold", Auth: true, Idempotent: true}
+	req.Path = "/message-requests/" + pathParam(params.ID) + "/hold"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SendMessageParams holds the parameters of sendMessage.
+type SendMessageParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+}
+
+// Send calls sendMessage: POST /messages.
+//
+// # Push a message from a connected device
+//
+// OAuth scopes: message:send.
+func (s *MessagesService) Send(ctx context.Context, params *SendMessageParams, body *models.PushMessageRequest) (*models.PushMessageReceipt, error) {
+	var out models.PushMessageReceipt
+	if params == nil {
+		params = &SendMessageParams{}
+	}
 	if body == nil {
 		return nil, missing("sendMessage", "body")
 	}
-	req := &Request{OperationID: "sendMessage", Method: "POST", PathTemplate: "/messages", Auth: true, Idempotent: false}
+	req := &Request{OperationID: "sendMessage", Method: "POST", PathTemplate: "/messages", Auth: true, Idempotent: true}
 	req.Path = "/messages"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	req.Body = body
+	req.ContentType = "application/json"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpsertMessageRequestParams holds the parameters of upsertMessageRequest.
+type UpsertMessageRequestParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+}
+
+// UpsertRequest calls upsertMessageRequest: POST /message-requests.
+//
+// # Send a message to an endpoint or group
+//
+// OAuth scopes: message:send.
+func (s *MessagesService) UpsertRequest(ctx context.Context, params *UpsertMessageRequestParams, body *models.CreateMessageRequest) (*models.MessageRequest, error) {
+	var out models.MessageRequest
+	if params == nil {
+		params = &UpsertMessageRequestParams{}
+	}
+	if body == nil {
+		return nil, missing("upsertMessageRequest", "body")
+	}
+	req := &Request{OperationID: "upsertMessageRequest", Method: "POST", PathTemplate: "/message-requests", Auth: true, Idempotent: true}
+	req.Path = "/message-requests"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {

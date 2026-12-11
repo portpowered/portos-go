@@ -16,54 +16,75 @@ type AuthLinksService struct {
 	doer Doer
 }
 
-// CreateAuthLinkDraftParams holds the parameters of createAuthLinkDraft.
-type CreateAuthLinkDraftParams struct {
-	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Failed (rolled-back) requests do not consume the key.
+// DeleteAuthLinkParams holds the parameters of deleteAuthLink.
+type DeleteAuthLinkParams struct {
+	// Full auth link ID, URL encoded as one path segment.
+	//
+	// Path parameter "id", required.
+	ID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
 	//
 	//
-	// Header parameter "Idempotency-Key", required.
-	IdempotencyKey string
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
 }
 
-// CreateDraft calls createAuthLinkDraft: POST /auth-link-drafts.
+// Delete calls deleteAuthLink: DELETE /auth-links/{id}.
 //
-// Create an auth link draft
-func (s *AuthLinksService) CreateDraft(ctx context.Context, params *CreateAuthLinkDraftParams, body *models.CreateAuthLinkDraftRequest) (*models.AuthLink, error) {
+// Delete an auth link
+func (s *AuthLinksService) Delete(ctx context.Context, params *DeleteAuthLinkParams) error {
+	if params == nil {
+		return missing("deleteAuthLink", "params")
+	}
+	if params.ID == "" {
+		return missing("deleteAuthLink", "id")
+	}
+	req := &Request{OperationID: "deleteAuthLink", Method: "DELETE", PathTemplate: "/auth-links/{id}", Auth: true, Idempotent: true}
+	req.Path = "/auth-links/" + pathParam(params.ID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
+	return s.doer.Do(ctx, req, nil)
+}
+
+// GetAuthLinkParams holds the parameters of getAuthLink.
+type GetAuthLinkParams struct {
+	// Full auth link ID, URL encoded as one path segment.
+	//
+	// Path parameter "id", required.
+	ID string
+}
+
+// Get calls getAuthLink: GET /auth-links/{id}.
+//
+// Get an auth link
+func (s *AuthLinksService) Get(ctx context.Context, params *GetAuthLinkParams) (*models.AuthLink, error) {
 	var out models.AuthLink
 	if params == nil {
-		return nil, missing("createAuthLinkDraft", "params")
+		return nil, missing("getAuthLink", "params")
 	}
-	if body == nil {
-		return nil, missing("createAuthLinkDraft", "body")
+	if params.ID == "" {
+		return nil, missing("getAuthLink", "id")
 	}
-	req := &Request{OperationID: "createAuthLinkDraft", Method: "POST", PathTemplate: "/auth-link-drafts", Auth: true, Idempotent: true}
-	req.Path = "/auth-link-drafts"
-	req.Header = http.Header{}
-	setHeader(req.Header, "Idempotency-Key", params.IdempotencyKey)
-	req.Body = body
-	req.ContentType = "application/json"
+	req := &Request{OperationID: "getAuthLink", Method: "GET", PathTemplate: "/auth-links/{id}", Auth: true, Idempotent: true}
+	req.Path = "/auth-links/" + pathParam(params.ID)
 	if err := s.doer.Do(ctx, req, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// Delete calls deleteAuthLink: DELETE /auth-links.
-//
-// Delete Auth Link
-func (s *AuthLinksService) Delete(ctx context.Context, body *models.DeleteAuthLinkRequest) error {
-	if body == nil {
-		return missing("deleteAuthLink", "body")
-	}
-	req := &Request{OperationID: "deleteAuthLink", Method: "DELETE", PathTemplate: "/auth-links", Auth: true, Idempotent: true}
-	req.Path = "/auth-links"
-	req.Body = body
-	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
-}
-
-// EnumerateAuthLinkClientCredentialsParams holds the parameters of enumerateAuthLinkClientCredentials.
-type EnumerateAuthLinkClientCredentialsParams struct {
+// ListAuthLinkClientCredentialsParams holds the parameters of listAuthLinkClientCredentials.
+type ListAuthLinkClientCredentialsParams struct {
 	// The plugin whose OAuth client credentials to list.
 	//
 	// Query parameter "pluginId", required.
@@ -82,16 +103,16 @@ type EnumerateAuthLinkClientCredentialsParams struct {
 	NextToken *string
 }
 
-// EnumerateClientCredentials calls enumerateAuthLinkClientCredentials: GET /auth-links/oauth-client-credentials.
+// ListClientCredentials calls listAuthLinkClientCredentials: GET /auth-link-client-credentials.
 //
 // Enumerate reusable OAuth client credentials
-func (s *AuthLinksService) EnumerateClientCredentials(ctx context.Context, params *EnumerateAuthLinkClientCredentialsParams) (*models.AuthLinkClientCredentialSummaries, error) {
+func (s *AuthLinksService) ListClientCredentials(ctx context.Context, params *ListAuthLinkClientCredentialsParams) (*models.AuthLinkClientCredentialSummaries, error) {
 	var out models.AuthLinkClientCredentialSummaries
 	if params == nil {
-		return nil, missing("enumerateAuthLinkClientCredentials", "params")
+		return nil, missing("listAuthLinkClientCredentials", "params")
 	}
-	req := &Request{OperationID: "enumerateAuthLinkClientCredentials", Method: "GET", PathTemplate: "/auth-links/oauth-client-credentials", Auth: true, Idempotent: true}
-	req.Path = "/auth-links/oauth-client-credentials"
+	req := &Request{OperationID: "listAuthLinkClientCredentials", Method: "GET", PathTemplate: "/auth-link-client-credentials", Auth: true, Idempotent: true}
+	req.Path = "/auth-link-client-credentials"
 	req.Query = url.Values{}
 	addQuery(req.Query, "pluginId", params.PluginID, false)
 	if params.MaxResults != nil {
@@ -106,32 +127,34 @@ func (s *AuthLinksService) EnumerateClientCredentials(ctx context.Context, param
 	return &out, nil
 }
 
-// EnumerateClientCredentialsAll iterates over the results of every page of EnumerateClientCredentials, following nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *AuthLinksService) EnumerateClientCredentialsAll(ctx context.Context, params *EnumerateAuthLinkClientCredentialsParams) iter.Seq2[models.AuthLinkClientCredentialSummary, error] {
+// ListClientCredentialsAll iterates over the results of every page of ListClientCredentials, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *AuthLinksService) ListClientCredentialsAll(ctx context.Context, params *ListAuthLinkClientCredentialsParams) iter.Seq2[models.AuthLinkClientCredentialSummary, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.AuthLinkClientCredentialSummaries, error) {
-		var p EnumerateAuthLinkClientCredentialsParams
+		var p ListAuthLinkClientCredentialsParams
 		if params != nil {
 			p = *params
 		}
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.EnumerateClientCredentials(ctx, &p)
+		return s.ListClientCredentials(ctx, &p)
 	}, func(r *models.AuthLinkClientCredentialSummaries) (items []models.AuthLinkClientCredentialSummary, next string) {
 		items = []models.AuthLinkClientCredentialSummary(r.Results)
-		if v1 := r.NextToken; v1 != nil {
-			next = *v1
+		if v1 := r.PaginationContext; v1 != nil {
+			if v2 := v1.NextToken; v2 != nil {
+				next = *v2
+			}
 		}
 		return items, next
 	})
 }
 
-// EnumerateAuthLinksParams holds the parameters of enumerateAuthLinks.
-type EnumerateAuthLinksParams struct {
+// ListAuthLinksParams holds the parameters of listAuthLinks.
+type ListAuthLinksParams struct {
 	// Collection visibility. Defaults to CONNECTED. Use DRAFT to list incomplete drafts, or '*' to include all authorized auth links. Exact id reads ignore this filter.
 	//
 	// Query parameter "status".
-	Status *models.EnumerateAuthLinksStatus
+	Status *models.ListAuthLinksStatus
 	// Only return auth links for this plugin.
 	//
 	// Query parameter "pluginId".
@@ -158,15 +181,15 @@ type EnumerateAuthLinksParams struct {
 	MaxResults *int64
 }
 
-// Enumerate calls enumerateAuthLinks: GET /auth-links.
+// List calls listAuthLinks: GET /auth-links.
 //
 // Enumerate Auth Links
-func (s *AuthLinksService) Enumerate(ctx context.Context, params *EnumerateAuthLinksParams) (*models.EnumerateAuthLinksResponse, error) {
+func (s *AuthLinksService) List(ctx context.Context, params *ListAuthLinksParams) (*models.EnumerateAuthLinksResponse, error) {
 	var out models.EnumerateAuthLinksResponse
 	if params == nil {
-		params = &EnumerateAuthLinksParams{}
+		params = &ListAuthLinksParams{}
 	}
-	req := &Request{OperationID: "enumerateAuthLinks", Method: "GET", PathTemplate: "/auth-links", Auth: true, Idempotent: true}
+	req := &Request{OperationID: "listAuthLinks", Method: "GET", PathTemplate: "/auth-links", Auth: true, Idempotent: true}
 	req.Path = "/auth-links"
 	req.Query = url.Values{}
 	if params.Status != nil {
@@ -190,17 +213,17 @@ func (s *AuthLinksService) Enumerate(ctx context.Context, params *EnumerateAuthL
 	return &out, nil
 }
 
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *AuthLinksService) EnumerateAll(ctx context.Context, params *EnumerateAuthLinksParams) iter.Seq2[models.AuthLink, error] {
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *AuthLinksService) ListAll(ctx context.Context, params *ListAuthLinksParams) iter.Seq2[models.AuthLink, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateAuthLinksResponse, error) {
-		var p EnumerateAuthLinksParams
+		var p ListAuthLinksParams
 		if params != nil {
 			p = *params
 		}
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.Enumerate(ctx, &p)
+		return s.List(ctx, &p)
 	}, func(r *models.EnumerateAuthLinksResponse) (items []models.AuthLink, next string) {
 		items = []models.AuthLink(r.Results)
 		if v1 := r.PaginationContext; v1 != nil {
@@ -212,108 +235,84 @@ func (s *AuthLinksService) EnumerateAll(ctx context.Context, params *EnumerateAu
 	})
 }
 
-// Establish calls establishAuthLink: POST /auth-links/establish.
-//
-// Establish an auth link between a plugin and a principal
-func (s *AuthLinksService) Establish(ctx context.Context, body *models.EstablishAuthLinkRequest) (*models.EstablishAuthLinkResponse, error) {
-	var out models.EstablishAuthLinkResponse
-	if body == nil {
-		return nil, missing("establishAuthLink", "body")
-	}
-	req := &Request{OperationID: "establishAuthLink", Method: "POST", PathTemplate: "/auth-links/establish", Auth: true, Idempotent: false}
-	req.Path = "/auth-links/establish"
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RefreshToken calls refreshAuthLinkToken: POST /auth-links/refresh.
-//
-// Refresh tokens for an auth link
-func (s *AuthLinksService) RefreshToken(ctx context.Context, body *models.RefreshAuthLinkTokenRequest) error {
-	if body == nil {
-		return missing("refreshAuthLinkToken", "body")
-	}
-	req := &Request{OperationID: "refreshAuthLinkToken", Method: "POST", PathTemplate: "/auth-links/refresh", Auth: true, Idempotent: false}
-	req.Path = "/auth-links/refresh"
-	req.Body = body
-	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
-}
-
-// UpdateAuthLinkDraftParams holds the parameters of updateAuthLinkDraft.
-type UpdateAuthLinkDraftParams struct {
-	// The namespace of the principal
-	//
-	// Path parameter "namespace", required.
-	Namespace string
-	// The type of principal
-	//
-	// Path parameter "principalType", required.
-	PrincipalType string
-	// The ID of the principal
-	//
-	// Path parameter "principalId", required.
-	PrincipalID string
-	// The ID of the auth link
-	//
-	// Path parameter "authLinkId", required.
-	AuthLinkID string
-	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. `*` matches any current version of an existing group (RFC 9110), for a deliberate last-writer-wins change.
+// UpsertAuthLinkParams holds the parameters of upsertAuthLink.
+type UpsertAuthLinkParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
 	//
 	//
-	// Header parameter "If-Match", required.
-	IfMatch string
-}
-
-// UpdateDraft calls updateAuthLinkDraft: POST /{namespace}/{principalType}/{principalId}/auth-links/{authLinkId}/update-draft.
-//
-// Update an auth link draft
-func (s *AuthLinksService) UpdateDraft(ctx context.Context, params *UpdateAuthLinkDraftParams, body *models.UpdateAuthLinkDraftRequest) (*models.AuthLink, error) {
-	var out models.AuthLink
-	if params == nil {
-		return nil, missing("updateAuthLinkDraft", "params")
-	}
-	if body == nil {
-		return nil, missing("updateAuthLinkDraft", "body")
-	}
-	if params.Namespace == "" {
-		return nil, missing("updateAuthLinkDraft", "namespace")
-	}
-	if params.PrincipalType == "" {
-		return nil, missing("updateAuthLinkDraft", "principalType")
-	}
-	if params.PrincipalID == "" {
-		return nil, missing("updateAuthLinkDraft", "principalId")
-	}
-	if params.AuthLinkID == "" {
-		return nil, missing("updateAuthLinkDraft", "authLinkId")
-	}
-	req := &Request{OperationID: "updateAuthLinkDraft", Method: "POST", PathTemplate: "/{namespace}/{principalType}/{principalId}/auth-links/{authLinkId}/update-draft", Auth: true, Idempotent: false}
-	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/auth-links/" + pathParam(params.AuthLinkID) + "/update-draft"
-	req.Header = http.Header{}
-	setHeader(req.Header, "If-Match", params.IfMatch)
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
 }
 
 // Upsert calls upsertAuthLink: POST /auth-links.
 //
 // Upsert Auth Link
-func (s *AuthLinksService) Upsert(ctx context.Context, body *models.UpsertAuthLinkRequest) (*models.UpsertAuthLinkResponse, error) {
-	var out models.UpsertAuthLinkResponse
+func (s *AuthLinksService) Upsert(ctx context.Context, params *UpsertAuthLinkParams, body *models.UpsertAuthLinkRequest) (*models.AuthLink, error) {
+	var out models.AuthLink
+	if params == nil {
+		params = &UpsertAuthLinkParams{}
+	}
 	if body == nil {
 		return nil, missing("upsertAuthLink", "body")
 	}
-	req := &Request{OperationID: "upsertAuthLink", Method: "POST", PathTemplate: "/auth-links", Auth: true, Idempotent: false}
+	req := &Request{OperationID: "upsertAuthLink", Method: "POST", PathTemplate: "/auth-links", Auth: true, Idempotent: true}
 	req.Path = "/auth-links"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
+	req.Body = body
+	req.ContentType = "application/json"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpsertAuthLinkDraftParams holds the parameters of upsertAuthLinkDraft.
+type UpsertAuthLinkDraftParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
+}
+
+// UpsertDraft calls upsertAuthLinkDraft: POST /auth-link-drafts.
+//
+// Upsert an auth link draft
+func (s *AuthLinksService) UpsertDraft(ctx context.Context, params *UpsertAuthLinkDraftParams, body *models.CreateAuthLinkDraftRequest) (*models.AuthLink, error) {
+	var out models.AuthLink
+	if params == nil {
+		params = &UpsertAuthLinkDraftParams{}
+	}
+	if body == nil {
+		return nil, missing("upsertAuthLinkDraft", "body")
+	}
+	req := &Request{OperationID: "upsertAuthLinkDraft", Method: "POST", PathTemplate: "/auth-link-drafts", Auth: true, Idempotent: true}
+	req.Path = "/auth-link-drafts"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {

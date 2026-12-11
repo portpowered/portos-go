@@ -2,15 +2,6 @@
 
 package models
 
-// AssociatedAuthLinkId: The ID of the associated auth link
-type AssociatedAuthLinkId string
-
-// AssociatedEndpointId: The ID of the associated endpoint
-type AssociatedEndpointId string
-
-// AssociatedPluginId: The ID of the associated plugin
-type AssociatedPluginId string
-
 // AssociatedPluginRouteId: The stable plugin-owned route identifier associated with this Port OS route. For synchronized plugin capability contracts and fixture parity checks, use this field to match a route from enumeration back to the discovery payload.
 type AssociatedPluginRouteId string
 
@@ -29,20 +20,29 @@ type EndpointGroupsList []EndpointGroup
 // EndpointsList is generated from the Port OS contract.
 type EndpointsList []Endpoint
 
-// ExternalId: The external ID of the route given by the reporting system
-type ExternalId string
+// EntityTagCondition: Quoted strong entity tag read from the resource. The wildcard is accepted only when the owning operation explicitly permits it.
+type EntityTagCondition string
 
 // GroupRoutesList is generated from the Port OS contract.
 type GroupRoutesList []EndpointGroupRoute
 
+// IdempotencyKeyValue: Client-chosen identifier for replaying the same operation and payload safely.
+type IdempotencyKeyValue string
+
 // Interfaces: List of interfaces supported by the route. These denote what the route is capable of performing such as turning off/on, etc.
 type Interfaces []RouteInterface
+
+// MacAddresses: Unicast hardware addresses of the device, lowercase and colon-separated. A new route joins the owner's endpoint whose routes report one of them.
+type MacAddresses []string
 
 // Manufacturer: The manufacturer of the route as a human readable string or a localizable asset.
 type Manufacturer = TypeValue
 
-// MediaId: Exact provider resource identity. The canonical form is portos-media://portoperatingsystem.com/provider/media-type/resource-kind/resource-id, with no URI version. Spotify emits audio track, playlist, album, artist, show and episode identities. The prior authority remains readable. YouTube and YouTube Music share provider youtube, with video/video and video/channel resource kinds. Copy an ID returned by search or library discovery; do not send a search phrase as an ID. See https://portoperatingsystem.com/docs/media.
+// MediaId: Exact provider resource identity, portos-media://portoperatingsystem.com/provider/media-type/resource-kind/resource-id. Copy it from search or library discovery; never send a search phrase.
 type MediaId string
+
+// MessageType: Type of the message
+type MessageType string
 
 // Model: The model of the route as a human readable string or a localizable asset.
 type Model = TypeValue
@@ -59,6 +59,9 @@ type OntologicalTypes []string
 // PluginCustomMetadata: A set of custom metadata that the plugin uses and attaches to the route, this is meant specifically for the plugin to use.
 type PluginCustomMetadata map[string]any
 
+// PluginManifestDocument: One public V2 plugin manifest document, encoded as strict YAML or JSON. The canonical declaration model and validation are owned by the public plugin-contract package. Unknown fields, extra documents, undeclared canonical identities, executable handlers, host deployment fields and credential values are rejected with INVALID_PLUGIN_MANIFEST. Capability support lists and profiles must be explicit, including empty lists.
+type PluginManifestDocument string
+
 // PluginProfileId: Stable profile ID selected from the registered plugin declaration. Required for V2 plugin discovery; retained with the route for admission and presentation.
 type PluginProfileId string
 
@@ -71,11 +74,14 @@ type PortosIdentifier string
 // PrincipalsList is generated from the Port OS contract.
 type PrincipalsList []Principal
 
-// RedirectUri: Exact HTTPS callback from the server-configured allowlist.
-type RedirectUri string
+// PrintJobId: The printer's id for a print job, as print-document returned it.
+type PrintJobId string
 
 // RoutesList is generated from the Port OS contract.
 type RoutesList []Route
+
+// RtcStunUrl: Public, credential-free STUN URI using the RFC 7064 stun:host[:port] form. This version supports DNS names and IPv4 hosts, with ports 1 through 65535. IPv6 literals, secure STUN, TURN, paths, queries and fragments are not supported by this configuration subset.
+type RtcStunUrl string
 
 // SecretsList is generated from the Port OS contract.
 type SecretsList []Secret
@@ -83,5 +89,17 @@ type SecretsList []Secret
 // SerialNumber: The serial number of the route as a human readable string or a localizable asset.
 type SerialNumber = TypeValue
 
+// SpatialCoordinate: A position as [x, y] or [x, y, z] in the frame's coordinate system
+type SpatialCoordinate []float64
+
+// SpatialLinearRing: A closed ring of positions; the first and last positions are equal (GeoJSON linear ring)
+type SpatialLinearRing []SpatialCoordinate
+
 // TokenList is generated from the Port OS contract.
 type TokenList []TokenListItem
+
+// UpsertOAuthClientResponse: Stored OAuth client including its new etag. clientSecret is present only on creation or explicit secret replacement, including an exact idempotent replay.
+type UpsertOAuthClientResponse = OAuthClient
+
+// UpsertPluginResponse: Canonical stored plugin, including its server-assigned id, current strong etag and admitted public declaration. Credentials and executable handlers are never returned.
+type UpsertPluginResponse = Plugin

@@ -7,11 +7,11 @@ const (
 	// Package is the contract package the SDK was generated from.
 	Package = "@portpowered/reference-data"
 	// Version is the contract package version, sent in the User-Agent.
-	Version = "0.5.27"
+	Version = "0.5.27+main.a4fa10d52"
 	// APIVersion is the OpenAPI info.version.
 	APIVersion = "1.0"
 	// SpecHash identifies the exact contract files ("sha256:<hex>").
-	SpecHash = "sha256:9c0485c58e96ef365b039996917a9c81a718e991cffebf7a03cbb3df1d81889c"
+	SpecHash = "sha256:8d9bdf78069a63e2e8514a5280bfc11803ed0e922ce6f8528a3dc071b5f34126"
 	// IRVersion is the IR schema version the generator read.
 	IRVersion = 1
 )
@@ -30,21 +30,18 @@ const (
 
 // Scopes maps each OAuth scope to its description.
 var Scopes = map[string]string{
-	"access-control-rule:read":  "Read resource rules; unavailable to anonymous DCR clients.",
-	"access-control-rule:write": "Manage resource rules; unavailable to anonymous DCR clients.",
+	"access-control-rule:read":  "Read resource rules.",
+	"access-control-rule:write": "Manage resource rules.",
 	"endpoint:read":             "View authorized devices, connected services and their state.",
 	"endpoint:write":            "Manage authorized devices, connected services and provider connections.",
-	"flow:read":                 "Read flows; unavailable to anonymous DCR clients.",
-	"flow:trigger":              "Trigger flows; unavailable to anonymous DCR clients.",
-	"flow:write":                "Manage flows; unavailable to anonymous DCR clients.",
 	"group:manage":              "Manage authorized groups and membership.",
 	"group:read":                "View authorized rooms, device groups and their members.",
 	"message:read":              "Read authorized messages.",
 	"message:send":              "Dispatch capability messages to authorized targets.",
-	"principal:read":            "Read principals; unavailable to anonymous DCR clients.",
-	"principal:write":           "Manage principals; unavailable to anonymous DCR clients.",
-	"secret:read":               "Read secrets; unavailable to anonymous DCR clients.",
-	"secret:write":              "Manage secrets; unavailable to anonymous DCR clients.",
+	"principal:read":            "Read principals.",
+	"principal:write":           "Manage principals.",
+	"secret:read":               "Read secrets.",
+	"secret:write":              "Manage secrets.",
 	"subscription:read":         "Read authorized subscriptions.",
 	"subscription:write":        "Manage authorized subscriptions.",
 }
@@ -77,6 +74,8 @@ var ErrorCodes = []string{
 	"ENDPOINT_LOW_POWER",
 	"AUTHORIZATION_CREDENTIAL_INVALID",
 	"AUTHORIZATION_CREDENTIAL_EXPIRED",
+	"AUTHORIZATION_ACCESS_REVOKED",
+	"AUTHORIZATION_ACCOUNT_MISMATCH",
 	"INVALID_DIRECTIVE",
 	"INVALID_VALUE",
 	"VALUE_OUT_OF_RANGE",
@@ -89,6 +88,7 @@ var ErrorCodes = []string{
 	"OUTCOME_UNKNOWN",
 	"PRECONDITION_FAILED",
 	"AUTH_LINK_NOT_READY",
+	"AUTH_LINK_NOT_DISCONNECTABLE",
 	"PRECONDITION_REQUIRED",
 	"IDEMPOTENCY_KEY_REQUIRED",
 	"IDEMPOTENCY_KEY_REUSED",
@@ -110,6 +110,7 @@ var ErrorCodes = []string{
 	"ENDPOINT_EVENT_SUBSCRIPTIONS_ACTIVE",
 	"ENDPOINT_COMMITTED_CLEANUP_PENDING",
 	"DEEP_QUERY_FAILED",
+	"PROVIDER_NO_STATE",
 	"EVENT_MANAGEMENT_DISABLED",
 	"SUBSCRIPTION_IDENTITY_IMMUTABLE",
 	"UNSUPPORTED_MEDIA_TYPE",
@@ -126,6 +127,7 @@ var ErrorCodes = []string{
 	"EVENT_MAINTENANCE_INCOMPLETE",
 	"UNKNOWN_INTERFACE",
 	"INVALID_CONFIGURATION",
+	"INVALID_PLUGIN_MANIFEST",
 	"INVALID_ATTRIBUTE",
 	"INVALID_PROVIDER_MESSAGE",
 	"UNDECLARED_CAPABILITY",
@@ -135,6 +137,7 @@ var ErrorCodes = []string{
 	"RELATIONSHIP_CYCLE",
 	"MULTIPLE_PARENTS",
 	"FLOW_VALIDATION_FAILED",
+	"PROVIDER_SYNC_UNSUPPORTED",
 }
 
 // ErrorFamilies lists the API error families the contract enumerates.

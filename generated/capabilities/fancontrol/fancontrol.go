@@ -38,21 +38,29 @@ const (
 )
 
 // SetMode builds the set-mode message (fan-control@1.0).
+//
+// Set the fan's mode.
 func SetMode(body models.FanControlInterfaceSetModeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetMode, Version: Version, Body: body}
 }
 
 // SetSpeed builds the set-speed message (fan-control@1.0).
+//
+// Set the fan speed, as a percentage from 0 to 100.
 func SetSpeed(body models.FanControlInterfaceSetSpeedMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetSpeed, Version: Version, Body: body}
 }
 
 // DecodeFanMode decodes the value of the fan-mode attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The mode the fan is running in.
 func DecodeFanMode(value any) (models.FanControlFanModeAttribute, error) {
 	return capabilities.Decode[models.FanControlFanModeAttribute](value)
 }
 
 // DecodeFanSpeed decodes the value of the fan-speed attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The fan speed, as a percentage from 0 to 100.
 func DecodeFanSpeed(value any) (models.FanControlFanSpeedAttribute, error) {
 	return capabilities.Decode[models.FanControlFanSpeedAttribute](value)
 }

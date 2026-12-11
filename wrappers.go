@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"iter"
+	"net/http"
 	"strings"
+	"time"
 
 	"github.com/portpowered/portos-go/generated/api"
 	"github.com/portpowered/portos-go/generated/capabilities"
@@ -25,11 +27,14 @@ func Null[T any]() Opt[T] { return models.Null[T]() }
 // Ptr returns a pointer to v, for optional fields and parameters.
 func Ptr[T any](v T) *T { return &v }
 
-// Target is the recipient of a capability message.
+// Target is the recipient of a capability message: one endpoint, one group, or the endpoints a
+// query selects.
 type Target struct {
 	Type models.CreateMessageTargetType
-	// ID is the full ID, e.g. "port1/principals/<id>/endpoints/<id>".
+	// ID is the full ID, e.g. "port1/principals/<id>/endpoints/<id>". Empty for a query target.
 	ID string
+	// Query selects the recipients instead of ID.
+	Query *models.Query
 	// RouteID optionally selects one provider route of the target.
 	RouteID string
 }
@@ -44,23 +49,31 @@ func GroupTarget(id string) Target {
 	return Target{Type: models.CreateMessageTargetTypeGroup, ID: id}
 }
 
-// ControlOption adjusts the sendMessage request Control builds.
+// QueryTarget addresses every endpoint q selects (the server caps recipients at 100).
+func QueryTarget(q models.Query) Target {
+	return Target{Query: &q}
+}
+
+// ControlOption adjusts the message request Control builds.
 type ControlOption func(*models.CreateMessageRequest)
 
-// WithResponseType sets how the server handles the request (SYNC waits for the device's
-// correlated response; the server default is FIRE_FORGET).
+// WithResponseType sets how long creation waits: SYNC until every delivery is final,
+// FIRE_FORGET only for storage, AUTO per plugin declaration.
 func WithResponseType(t models.CreateMessageRequestResponseType) ControlOption {
 	return func(r *models.CreateMessageRequest) { r.ResponseType = &t }
 }
 
-// Control sends a capability message to target via sendMessage (POST /messages):
+// Control sends a capability message to target as a durable message request
+// (upsertMessageRequest, POST /message-requests) and returns that request:
 //
-//	client.Control(ctx, portos.EndpointTarget(id), power.TurnOff())
+//	mr, err := client.Control(ctx, portos.EndpointTarget(id), power.TurnOff())
+//	mr, err = client.WaitForResult(ctx, mr.ID)
 //
-// An accepted request is not proof of device state; read the attributes to check it.
-func (c *Client) Control(ctx context.Context, target Target, msg capabilities.Message, opts ...ControlOption) (*models.CreateMessageResponse, error) {
-	if target.ID == "" {
-		return nil, errors.New("portos: Control: empty target ID")
+// The client sends a fresh Idempotency-Key (reused across retries) unless ctx carries one from
+// WithIdempotencyKey. A retry with the same key attaches to the same request and never resends.
+func (c *Client) Control(ctx context.Context, target Target, msg capabilities.Message, opts ...ControlOption) (*models.MessageRequest, error) {
+	if target.ID == "" && target.Query == nil {
+		return nil, errors.New("portos: Control: target has no ID or query")
 	}
 	if msg.Namespace == "" || msg.Name == "" {
 		return nil, errors.New("portos: Control: message has no namespace or name")
@@ -69,9 +82,12 @@ func (c *Client) Control(ctx context.Context, target Target, msg capabilities.Me
 	if err != nil {
 		return nil, fmt.Errorf("portos: Control: encode %s: %w", msg, err)
 	}
-	req := models.CreateMessageRequest{
-		Target:  models.CreateMessageTarget{Type: target.Type, ID: target.ID},
-		Message: models.CapabilityRequestMessageFromRaw(raw),
+	req := models.CreateMessageRequest{Message: models.CapabilityRequestMessageFromRaw(raw), Target: models.CreateMessageTarget{Query: target.Query}}
+	if target.Type != "" {
+		req.Target.Type = &target.Type
+	}
+	if target.ID != "" {
+		req.Target.ID = &target.ID
 	}
 	if target.RouteID != "" {
 		req.Target.RouteID = &target.RouteID
@@ -79,13 +95,68 @@ func (c *Client) Control(ctx context.Context, target Target, msg capabilities.Me
 	for _, o := range opts {
 		o(&req)
 	}
-	return c.Messages.Send(ctx, &req)
+	return c.Messages.UpsertRequest(ctx, nil, &req)
 }
 
-// ListEndpoints iterates over every endpoint enumerateEndpoints returns for params (nil: the
+// IsFinal reports whether a message request status can no longer change: anything but QUEUED
+// and IN_PROGRESS, so statuses added after this SDK was generated count as final.
+func IsFinal(s models.MessageRequestStatus) bool {
+	return s != models.MessageRequestStatusQueued && s != models.MessageRequestStatusInProgress
+}
+
+// WaitForResult waits until message request id is final and returns it. It long-polls
+// getMessageRequest: each call sends the last representation's ETag in If-None-Match with
+// "Prefer: wait=<n>", so the server answers when the request changes, or 304 when the wait
+// elapses. Cancel ctx to stop waiting; the request's own deadline bounds it server-side.
+func (c *Client) WaitForResult(ctx context.Context, id string) (*models.MessageRequest, error) {
+	var h http.Header
+	cur, err := c.Messages.GetRequest(WithResponseHeader(ctx, &h), &api.GetMessageRequestParams{ID: id})
+	if err != nil {
+		return nil, err
+	}
+	etag := h.Get("ETag")
+	prefer := fmt.Sprintf("wait=%d", c.longPollSeconds())
+	for !IsFinal(cur.Status) {
+		start := c.clock.Now()
+		p := &api.GetMessageRequestParams{ID: id, Prefer: &prefer}
+		if etag != "" {
+			t := models.EntityTagCondition(etag)
+			p.IfNoneMatch = &t
+		}
+		next, err := c.Messages.GetRequest(WithResponseHeader(ctx, &h), p)
+		switch {
+		case err == nil:
+			cur = next
+			etag = h.Get("ETag")
+			continue
+		case !IsStatus(err, http.StatusNotModified):
+			return nil, err
+		}
+		// 304: unchanged after the wait. If the server answered early (no wait support or no
+		// ETag), pause so this loop never spins.
+		if c.clock.Now().Sub(start) < time.Second {
+			if err := c.clock.Sleep(ctx, time.Second); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return cur, nil
+}
+
+// longPollSeconds is the Prefer wait: the server cap (30 s), kept 5 s under the per-attempt
+// timeout so a held request is not cut off by it.
+func (c *Client) longPollSeconds() int {
+	n := 30
+	if c.timeout > 0 {
+		n = min(n, int(c.timeout/time.Second)-5)
+	}
+	return max(n, 1)
+}
+
+// ListEndpoints iterates over every endpoint listEndpoints returns for params (nil: the
 // caller's enabled endpoints), fetching pages as needed.
-func (c *Client) ListEndpoints(ctx context.Context, params *api.EnumerateEndpointsParams) iter.Seq2[models.Endpoint, error] {
-	return c.Endpoints.EnumerateAll(ctx, params)
+func (c *Client) ListEndpoints(ctx context.Context, params *api.ListEndpointsParams) iter.Seq2[models.Endpoint, error] {
+	return c.Endpoints.ListAll(ctx, params)
 }
 
 // Match is a query leaf: key equals value. Keys for endpoints: id, name, type, ownerId,
@@ -117,7 +188,7 @@ func WithAttributes() QueryOption {
 func WithPageSize(n int) QueryOption {
 	return func(r *models.EndpointQueryRequest) {
 		if r.PaginationContext == nil {
-			r.PaginationContext = &models.EndpointQueryRequestPaginationContext{}
+			r.PaginationContext = &models.PaginationRequestContext{}
 		}
 		v := int64(n)
 		r.PaginationContext.MaxResults = &v
@@ -154,7 +225,7 @@ func (c *Client) QueryEndpoints(ctx context.Context, q models.Query, opts ...Que
 				return
 			}
 			seen[next] = true
-			pc := models.EndpointQueryRequestPaginationContext{}
+			pc := models.PaginationRequestContext{}
 			if req.PaginationContext != nil {
 				pc = *req.PaginationContext
 			}
@@ -169,11 +240,15 @@ var ErrNotFound = errors.New("portos: not found")
 
 // GetEndpoint returns one endpoint by its full ID, with its attribute state when withAttributes.
 func (c *Client) GetEndpoint(ctx context.Context, id string, withAttributes bool) (*models.Endpoint, error) {
-	p := &api.EnumerateEndpointsParams{ID: &id}
-	if withAttributes {
-		p.Expand = []models.EnumerateEndpointsExpandItem{models.EnumerateEndpointsExpandItemInterfacesAttributes}
+	if !withAttributes {
+		ep, err := c.Endpoints.Get(ctx, &api.GetEndpointParams{ID: id})
+		if IsStatus(err, http.StatusNotFound) {
+			return nil, fmt.Errorf("%w: endpoint %s: %w", ErrNotFound, id, err)
+		}
+		return ep, err
 	}
-	resp, err := c.Endpoints.Enumerate(ctx, p)
+	p := &api.ListEndpointsParams{ID: &id, Expand: []models.ListEndpointsExpandItem{models.ListEndpointsExpandItemInterfacesAttributes}}
+	resp, err := c.Endpoints.List(ctx, p)
 	if err != nil {
 		return nil, err
 	}
@@ -251,12 +326,25 @@ func (r ResourceID) String() string {
 
 // ListSubscriptions iterates over the caller's subscriptions.
 func (c *Client) ListSubscriptions(ctx context.Context) iter.Seq2[models.Subscription, error] {
-	return c.Subscriptions.EnumerateAll(ctx, nil)
+	return c.Subscriptions.ListAll(ctx, nil)
 }
 
-// UpsertSubscription creates or replaces a subscription.
-func (c *Client) UpsertSubscription(ctx context.Context, sub models.Subscription) (*models.UpsertSubscriptionResponse, error) {
-	return c.Subscriptions.Upsert(ctx, &models.UpsertSubscriptionRequest{Subscription: &sub})
+// UpsertSubscription creates a subscription (sub.ID unset) or replaces one. Replacing needs the
+// current etag; when etag is empty it is read first.
+func (c *Client) UpsertSubscription(ctx context.Context, sub models.SubscriptionInput, etag string) (*models.Subscription, error) {
+	var p *api.UpsertSubscriptionParams
+	if sub.ID != nil && *sub.ID != "" {
+		if etag == "" {
+			cur, err := c.GetSubscription(ctx, *sub.ID)
+			if err != nil {
+				return nil, err
+			}
+			etag = cur.Etag
+		}
+		t := models.EntityTagCondition(etag)
+		p = &api.UpsertSubscriptionParams{IfMatch: &t}
+	}
+	return c.Subscriptions.Upsert(ctx, p, &models.UpsertSubscriptionRequest{Subscription: sub})
 }
 
 // GetSubscription returns one subscription by its full ID.
@@ -268,11 +356,31 @@ func (c *Client) GetSubscription(ctx context.Context, id string) (*models.Subscr
 	return c.Subscriptions.Get(ctx, &api.GetSubscriptionParams{Namespace: r.Namespace, PrincipalType: r.PrincipalType, PrincipalID: r.PrincipalID, SubscriptionID: r.ID})
 }
 
-// DeleteSubscription deletes one subscription by its full ID.
-func (c *Client) DeleteSubscription(ctx context.Context, id string) error {
+// DeleteSubscription deletes one subscription by its full ID. When etag is empty the current
+// etag is read first.
+func (c *Client) DeleteSubscription(ctx context.Context, id, etag string) error {
 	r, err := ParseResourceID(id)
 	if err != nil {
 		return err
 	}
-	return c.Subscriptions.Delete(ctx, &api.DeleteSubscriptionParams{Namespace: r.Namespace, PrincipalType: r.PrincipalType, PrincipalID: r.PrincipalID, SubscriptionID: r.ID})
+	if etag == "" {
+		cur, err := c.GetSubscription(ctx, id)
+		if err != nil {
+			return err
+		}
+		etag = cur.Etag
+	}
+	return c.Subscriptions.Delete(ctx, &api.DeleteSubscriptionParams{Namespace: r.Namespace, PrincipalType: r.PrincipalType, PrincipalID: r.PrincipalID, SubscriptionID: r.ID, IfMatch: models.EntityTagCondition(etag)})
+}
+
+// DeleteSimulator deletes a simulator by ID. When etag is empty the current etag is read first.
+func (c *Client) DeleteSimulator(ctx context.Context, id, etag string) error {
+	if etag == "" {
+		sim, err := c.EndpointSimulators.Get(ctx, &api.GetSimulatorParams{ID: id})
+		if err != nil {
+			return err
+		}
+		etag = sim.Etag
+	}
+	return c.EndpointSimulators.Delete(ctx, &api.DeleteSimulatorParams{ID: id, IfMatch: models.EntityTagCondition(etag)})
 }

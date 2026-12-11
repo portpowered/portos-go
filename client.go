@@ -228,6 +228,9 @@ func (c *Client) Do(ctx context.Context, req *api.Request, out any) error {
 				continue
 			}
 		}
+		if h, ok := ctx.Value(responseHeaderCtx{}).(*http.Header); ok && h != nil {
+			*h = resp.Header
+		}
 		return c.finish(req, resp, out)
 	}
 }
@@ -382,4 +385,17 @@ func newIdempotencyKey() string {
 	b[6] = b[6]&0x0f | 0x40
 	b[8] = b[8]&0x3f | 0x80
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+}
+
+type responseHeaderCtx struct{}
+
+// WithResponseHeader returns a context that makes the calls made with it store the headers of
+// their final response (ETag, Location, Preference-Applied, ...) in *h, for generated methods
+// that return only the decoded body:
+//
+//	var h http.Header
+//	sim, err := client.EndpointSimulators.Get(portos.WithResponseHeader(ctx, &h), params)
+//	etag := h.Get("ETag")
+func WithResponseHeader(ctx context.Context, h *http.Header) context.Context {
+	return context.WithValue(ctx, responseHeaderCtx{}, h)
 }

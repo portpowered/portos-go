@@ -41,11 +41,15 @@ func AdjustBrightness(body models.BrightnessInterfaceAdjustBrightnessMessage) ca
 }
 
 // SetBrightness builds the set-brightness message (brightness@1.0).
+//
+// Set the brightness of the device to a level.
 func SetBrightness(body models.BrightnessInterfaceSetBrightnessMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetBrightness, Version: Version, Body: body}
 }
 
 // DecodeBrightness decodes the value of the brightness attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The brightness level the device is set to.
 func DecodeBrightness(value any) (models.BrightnessBrightnessAttribute, error) {
 	return capabilities.Decode[models.BrightnessBrightnessAttribute](value)
 }

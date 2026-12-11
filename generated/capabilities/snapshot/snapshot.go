@@ -30,7 +30,7 @@ const (
 
 // GetSnapshot builds the get-snapshot message (snapshot@1.0).
 //
-// Request a still image from the camera. responseFormat chooses how the image comes back: URL (default) is a short-lived Port OS link, BASE64 is the image bytes inline.
+// Request a still image from the camera or screen. responseFormat chooses a short-lived URL (default) or inline BASE64 bytes.
 func GetSnapshot(body models.SnapshotInterfaceGetSnapshotMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageGetSnapshot, Version: Version, Body: body}
 }

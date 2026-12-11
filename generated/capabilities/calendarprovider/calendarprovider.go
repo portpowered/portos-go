@@ -24,13 +24,22 @@ var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: 
 
 // Message names.
 const (
-	MessageListEvents         = "list-events"          // direction: in
-	MessageListEventsResponse = "list-events-response" // direction: out
+	MessageListCalendars         = "list-calendars"          // direction: in
+	MessageListCalendarsResponse = "list-calendars-response" // direction: out
+	MessageListEvents            = "list-events"             // direction: in
+	MessageListEventsResponse    = "list-events-response"    // direction: out
 )
+
+// ListCalendars builds the list-calendars message (calendar-provider@1.0).
+//
+// List available calendars.
+func ListCalendars() capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageListCalendars, Version: Version, Body: models.CalendarProviderInterfaceListCalendarsMessage{}}
+}
 
 // ListEvents builds the list-events message (calendar-provider@1.0).
 //
 // Request to list events from a calendar provider
-func ListEvents() capabilities.Message {
-	return capabilities.Message{Namespace: Namespace, Name: MessageListEvents, Version: Version, Body: models.CalendarProviderInterfaceListEventsMessage{}}
+func ListEvents(body models.CalendarProviderInterfaceListEventsMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageListEvents, Version: Version, Body: body}
 }

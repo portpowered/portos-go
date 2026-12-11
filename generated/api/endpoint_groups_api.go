@@ -16,84 +16,6 @@ type EndpointGroupsService struct {
 	doer Doer
 }
 
-// AddEndpointGroupMembersParams holds the parameters of addEndpointGroupMembers.
-type AddEndpointGroupMembersParams struct {
-	// The namespace of the principal
-	//
-	// Path parameter "namespace", required.
-	Namespace string
-	// The type of principal
-	//
-	// Path parameter "principalType", required.
-	PrincipalType string
-	// The ID of the principal
-	//
-	// Path parameter "principalId", required.
-	PrincipalID string
-	// The ID of the endpoint group
-	//
-	// Path parameter "groupId", required.
-	GroupID string
-	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. `*` matches any current version of an existing group (RFC 9110), for a deliberate last-writer-wins change.
-	//
-	//
-	// Header parameter "If-Match", required.
-	IfMatch string
-}
-
-// AddMembers calls addEndpointGroupMembers: POST /{namespace}/{principalType}/{principalId}/endpoint-groups/{groupId}/add-members.
-//
-// # Add members to an endpoint group
-//
-// OAuth scopes: group:manage.
-func (s *EndpointGroupsService) AddMembers(ctx context.Context, params *AddEndpointGroupMembersParams, body *models.AddEndpointGroupMembersRequest) error {
-	if params == nil {
-		return missing("addEndpointGroupMembers", "params")
-	}
-	if body == nil {
-		return missing("addEndpointGroupMembers", "body")
-	}
-	if params.Namespace == "" {
-		return missing("addEndpointGroupMembers", "namespace")
-	}
-	if params.PrincipalType == "" {
-		return missing("addEndpointGroupMembers", "principalType")
-	}
-	if params.PrincipalID == "" {
-		return missing("addEndpointGroupMembers", "principalId")
-	}
-	if params.GroupID == "" {
-		return missing("addEndpointGroupMembers", "groupId")
-	}
-	req := &Request{OperationID: "addEndpointGroupMembers", Method: "POST", PathTemplate: "/{namespace}/{principalType}/{principalId}/endpoint-groups/{groupId}/add-members", Auth: true, Idempotent: false}
-	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/endpoint-groups/" + pathParam(params.GroupID) + "/add-members"
-	req.Header = http.Header{}
-	setHeader(req.Header, "If-Match", params.IfMatch)
-	req.Body = body
-	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
-}
-
-// Create calls createEndpointGroup: POST /endpoint-groups.
-//
-// # Create an endpoint group
-//
-// OAuth scopes: group:manage.
-func (s *EndpointGroupsService) Create(ctx context.Context, body *models.CreateEndpointGroupRequest) (*models.CreateEndpointGroupResponse, error) {
-	var out models.CreateEndpointGroupResponse
-	if body == nil {
-		return nil, missing("createEndpointGroup", "body")
-	}
-	req := &Request{OperationID: "createEndpointGroup", Method: "POST", PathTemplate: "/endpoint-groups", Auth: true, Idempotent: false}
-	req.Path = "/endpoint-groups"
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // DeleteEndpointGroupParams holds the parameters of deleteEndpointGroup.
 type DeleteEndpointGroupParams struct {
 	// The namespace of the principal
@@ -112,11 +34,22 @@ type DeleteEndpointGroupParams struct {
 	//
 	// Path parameter "groupId", required.
 	GroupID string
-	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. `*` matches any current version of an existing group (RFC 9110), for a deliberate last-writer-wins change.
+	// Provider synchronization policy for group deletion; defaults to BEST_EFFORT.
+	//
+	// Query parameter "providerSync".
+	ProviderSync *models.EndpointGroupProviderSync
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
 	//
 	//
 	// Header parameter "If-Match", required.
-	IfMatch string
+	IfMatch models.EntityTagCondition
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
 }
 
 // Delete calls deleteEndpointGroup: DELETE /{namespace}/{principalType}/{principalId}/endpoint-groups/{groupId}.
@@ -124,171 +57,38 @@ type DeleteEndpointGroupParams struct {
 // # Delete an endpoint group
 //
 // OAuth scopes: group:manage.
-func (s *EndpointGroupsService) Delete(ctx context.Context, params *DeleteEndpointGroupParams) error {
+func (s *EndpointGroupsService) Delete(ctx context.Context, params *DeleteEndpointGroupParams) (*models.EndpointGroupMutationResponse, error) {
+	var out models.EndpointGroupMutationResponse
 	if params == nil {
-		return missing("deleteEndpointGroup", "params")
+		return nil, missing("deleteEndpointGroup", "params")
 	}
 	if params.Namespace == "" {
-		return missing("deleteEndpointGroup", "namespace")
+		return nil, missing("deleteEndpointGroup", "namespace")
 	}
 	if params.PrincipalType == "" {
-		return missing("deleteEndpointGroup", "principalType")
+		return nil, missing("deleteEndpointGroup", "principalType")
 	}
 	if params.PrincipalID == "" {
-		return missing("deleteEndpointGroup", "principalId")
+		return nil, missing("deleteEndpointGroup", "principalId")
 	}
 	if params.GroupID == "" {
-		return missing("deleteEndpointGroup", "groupId")
+		return nil, missing("deleteEndpointGroup", "groupId")
 	}
 	req := &Request{OperationID: "deleteEndpointGroup", Method: "DELETE", PathTemplate: "/{namespace}/{principalType}/{principalId}/endpoint-groups/{groupId}", Auth: true, Idempotent: true}
 	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/endpoint-groups/" + pathParam(params.GroupID)
+	req.Query = url.Values{}
+	if params.ProviderSync != nil {
+		addQuery(req.Query, "providerSync", *params.ProviderSync, false)
+	}
 	req.Header = http.Header{}
 	setHeader(req.Header, "If-Match", params.IfMatch)
-	return s.doer.Do(ctx, req, nil)
-}
-
-// EndpointGroupsManageParams holds the parameters of endpointGroupsManage.
-type EndpointGroupsManageParams struct {
-	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Failed (rolled-back) requests do not consume the key.
-	//
-	//
-	// Header parameter "Idempotency-Key", required.
-	IdempotencyKey string
-}
-
-// Manage calls endpointGroupsManage: POST /endpoint-groups-manage.
-//
-// # Manage endpoint groups atomically
-//
-// OAuth scopes: group:manage.
-func (s *EndpointGroupsService) Manage(ctx context.Context, params *EndpointGroupsManageParams, body *models.EndpointGroupsManageRequest) (*models.EndpointGroupsManageResponse, error) {
-	var out models.EndpointGroupsManageResponse
-	if params == nil {
-		return nil, missing("endpointGroupsManage", "params")
-	}
-	if body == nil {
-		return nil, missing("endpointGroupsManage", "body")
-	}
-	req := &Request{OperationID: "endpointGroupsManage", Method: "POST", PathTemplate: "/endpoint-groups-manage", Auth: true, Idempotent: true}
-	req.Path = "/endpoint-groups-manage"
-	req.Header = http.Header{}
-	setHeader(req.Header, "Idempotency-Key", params.IdempotencyKey)
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// EnumerateEndpointGroupsParams holds the parameters of enumerateEndpointGroups.
-type EnumerateEndpointGroupsParams struct {
-	// Filter the results by enablement.
-	//
-	// Enablement is a customer setting that stops Port OS from using a resource
-	// without deleting it. Port OS uses it in place of deletion because it cannot
-	// delete a device on the provider's side.
-	//
-	// Defaults to ENABLED. Use DISABLED to list only disabled resources, or '*' to
-	// include both enabled and disabled resources.
-	//
-	// Looking up a resource by its exact id ignores this filter.
-	//
-	//
-	// Query parameter "enablement".
-	Enablement *models.EnablementFilter
-	// Filter the results by the owner of the resource.
-	//
-	// Defaults to the authenticated caller's resources when omitted. Use '~caller'
-	// to make that scope explicit.
-	//
-	// Another owner can be selected only for resources the caller can read.
-	//
-	//
-	// Query parameter "owner".
-	Owner *string
-	// Opaque token for the next page of results.
-	//
-	// Pass the continuation token returned by the previous response, unchanged.
-	// Omit it to start from the first page.
-	//
-	//
-	// Query parameter "nextToken".
-	NextToken *string
-	// Maximum number of results to return in one page.
-	//
-	// Defaults to 10. Values from 1 through 100 are accepted.
-	//
-	//
-	// Query parameter "maxResults".
-	MaxResults *int64
-	// Expansion tokens that request related or computed fields for each result. Use `interfaces.attributes` to populate each group's `attributes` array with the stored values of its group routes.
-	//
-	// Query parameter "expand".
-	Expand []string
-	// Asks each provider for fresh values of the group routes before the response is returned. Only applied when `expand` includes `interfaces.attributes`. Absent, invalid or `false` values return the stored values.
-	//
-	// Query parameter "forceDeviceAttributeQuery".
-	ForceDeviceAttributeQuery *bool
-}
-
-// Enumerate calls enumerateEndpointGroups: GET /endpoint-groups.
-//
-// # List endpoint groups
-//
-// OAuth scopes: group:read.
-func (s *EndpointGroupsService) Enumerate(ctx context.Context, params *EnumerateEndpointGroupsParams) (*models.EnumerateEndpointGroupsResponse, error) {
-	var out models.EnumerateEndpointGroupsResponse
-	if params == nil {
-		params = &EnumerateEndpointGroupsParams{}
-	}
-	req := &Request{OperationID: "enumerateEndpointGroups", Method: "GET", PathTemplate: "/endpoint-groups", Auth: true, Idempotent: true}
-	req.Path = "/endpoint-groups"
-	req.Query = url.Values{}
-	if params.Enablement != nil {
-		addQuery(req.Query, "enablement", *params.Enablement, false)
-	}
-	if params.Owner != nil {
-		addQuery(req.Query, "owner", *params.Owner, false)
-	}
-	if params.NextToken != nil {
-		addQuery(req.Query, "nextToken", *params.NextToken, false)
-	}
-	if params.MaxResults != nil {
-		addQuery(req.Query, "maxResults", *params.MaxResults, false)
-	}
-	if params.Expand != nil {
-		addQuery(req.Query, "expand", params.Expand, false)
-	}
-	if params.ForceDeviceAttributeQuery != nil {
-		addQuery(req.Query, "forceDeviceAttributeQuery", *params.ForceDeviceAttributeQuery, false)
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
 	}
 	if err := s.doer.Do(ctx, req, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
-}
-
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *EndpointGroupsService) EnumerateAll(ctx context.Context, params *EnumerateEndpointGroupsParams) iter.Seq2[models.EndpointGroup, error] {
-	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateEndpointGroupsResponse, error) {
-		var p EnumerateEndpointGroupsParams
-		if params != nil {
-			p = *params
-		}
-		if token != "" {
-			p.NextToken = &token
-		}
-		return s.Enumerate(ctx, &p)
-	}, func(r *models.EnumerateEndpointGroupsResponse) (items []models.EndpointGroup, next string) {
-		items = []models.EndpointGroup(r.Results)
-		if v1 := r.PaginationContext; v1 != nil {
-			if v2 := v1.NextToken; v2 != nil {
-				next = *v2
-			}
-		}
-		return items, next
-	})
 }
 
 // GetEndpointGroupParams holds the parameters of getEndpointGroup.
@@ -313,7 +113,7 @@ type GetEndpointGroupParams struct {
 	//
 	// Query parameter "expand".
 	Expand []string
-	// Asks each provider for fresh values of the group routes before the response is returned. Only applied when `expand` includes `interfaces.attributes`. Absent, invalid or `false` values return the stored values. A forced read includes only attributes refreshed by that request. If any provider fails, the request returns `500 DEEP_QUERY_FAILED` instead of presenting stored values as fresh.
+	// Asks each provider for fresh values of the group routes before the response is returned. Only applied when `expand` includes `interfaces.attributes`. Absent, invalid or `false` values return the stored values. A forced read includes only attributes refreshed by that request. If a provider cannot be reached or rejects the request, the request returns `500 DEEP_QUERY_FAILED` instead of presenting stored values as fresh. If a provider answers but gives no value for a declared attribute, that attribute is returned without a `value` and with an `error` whose code is `PROVIDER_NO_STATE`; the request still succeeds.
 	//
 	// Query parameter "forceDeviceAttributeQuery".
 	ForceDeviceAttributeQuery *bool
@@ -356,118 +156,201 @@ func (s *EndpointGroupsService) Get(ctx context.Context, params *GetEndpointGrou
 	return &out, nil
 }
 
-// RemoveEndpointGroupMembersParams holds the parameters of removeEndpointGroupMembers.
-type RemoveEndpointGroupMembersParams struct {
-	// The namespace of the principal
+// ListEndpointGroupsParams holds the parameters of listEndpointGroups.
+type ListEndpointGroupsParams struct {
+	// Filter the results by enablement.
 	//
-	// Path parameter "namespace", required.
-	Namespace string
-	// The type of principal
+	// Enablement is a customer setting that stops Port OS from using a resource
+	// without deleting it. Port OS uses it in place of deletion because it cannot
+	// delete a device on the provider's side.
 	//
-	// Path parameter "principalType", required.
-	PrincipalType string
-	// The ID of the principal
+	// Defaults to ENABLED. Use DISABLED to list only disabled resources, or '*' to
+	// include both enabled and disabled resources.
 	//
-	// Path parameter "principalId", required.
-	PrincipalID string
-	// The ID of the endpoint group
-	//
-	// Path parameter "groupId", required.
-	GroupID string
-	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. `*` matches any current version of an existing group (RFC 9110), for a deliberate last-writer-wins change.
+	// Looking up a resource by its exact id ignores this filter.
 	//
 	//
-	// Header parameter "If-Match", required.
-	IfMatch string
+	// Query parameter "enablement".
+	Enablement *models.EnablementFilter
+	// Filter the results by the owner of the resource.
+	//
+	// Defaults to the authenticated caller's resources when omitted. Use '~caller'
+	// to make that scope explicit.
+	//
+	// Another owner can be selected only for resources the caller can read.
+	//
+	//
+	// Query parameter "owner".
+	Owner *string
+	// Exact group ID; overrides `owner` and `enablement`.
+	//
+	// Query parameter "id".
+	ID *string
+	// Opaque token for the next page of results.
+	//
+	// Pass the continuation token returned by the previous response, unchanged.
+	// Omit it to start from the first page.
+	//
+	//
+	// Query parameter "nextToken".
+	NextToken *string
+	// Maximum number of results to return in one page.
+	//
+	// Defaults to 100. Values from 1 through 100 are accepted.
+	//
+	//
+	// Query parameter "maxResults".
+	MaxResults *int64
+	// Expansion tokens that request related or computed fields for each result. Use `interfaces.attributes` to populate each group's `attributes` array with the stored values of its group routes. Use `groupRoutes` to include native routes and stored Port OS membership intent.
+	//
+	// Query parameter "expand".
+	Expand []string
+	// Asks each provider for fresh values of the group routes before the response is returned. Only applied when `expand` includes `interfaces.attributes`. Absent, invalid or `false` values return the stored values.
+	//
+	// Query parameter "forceDeviceAttributeQuery".
+	ForceDeviceAttributeQuery *bool
 }
 
-// RemoveMembers calls removeEndpointGroupMembers: POST /{namespace}/{principalType}/{principalId}/endpoint-groups/{groupId}/remove-members.
+// List calls listEndpointGroups: GET /endpoint-groups.
 //
-// # Remove members from an endpoint group
+// # List endpoint groups
+//
+// OAuth scopes: group:read.
+func (s *EndpointGroupsService) List(ctx context.Context, params *ListEndpointGroupsParams) (*models.EnumerateEndpointGroupsResponse, error) {
+	var out models.EnumerateEndpointGroupsResponse
+	if params == nil {
+		params = &ListEndpointGroupsParams{}
+	}
+	req := &Request{OperationID: "listEndpointGroups", Method: "GET", PathTemplate: "/endpoint-groups", Auth: true, Idempotent: true}
+	req.Path = "/endpoint-groups"
+	req.Query = url.Values{}
+	if params.Enablement != nil {
+		addQuery(req.Query, "enablement", *params.Enablement, false)
+	}
+	if params.Owner != nil {
+		addQuery(req.Query, "owner", *params.Owner, false)
+	}
+	if params.ID != nil {
+		addQuery(req.Query, "id", *params.ID, false)
+	}
+	if params.NextToken != nil {
+		addQuery(req.Query, "nextToken", *params.NextToken, false)
+	}
+	if params.MaxResults != nil {
+		addQuery(req.Query, "maxResults", *params.MaxResults, false)
+	}
+	if params.Expand != nil {
+		addQuery(req.Query, "expand", params.Expand, false)
+	}
+	if params.ForceDeviceAttributeQuery != nil {
+		addQuery(req.Query, "forceDeviceAttributeQuery", *params.ForceDeviceAttributeQuery, false)
+	}
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *EndpointGroupsService) ListAll(ctx context.Context, params *ListEndpointGroupsParams) iter.Seq2[models.EndpointGroup, error] {
+	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateEndpointGroupsResponse, error) {
+		var p ListEndpointGroupsParams
+		if params != nil {
+			p = *params
+		}
+		if token != "" {
+			p.NextToken = &token
+		}
+		return s.List(ctx, &p)
+	}, func(r *models.EnumerateEndpointGroupsResponse) (items []models.EndpointGroup, next string) {
+		items = []models.EndpointGroup(r.Results)
+		if v1 := r.PaginationContext; v1 != nil {
+			if v2 := v1.NextToken; v2 != nil {
+				next = *v2
+			}
+		}
+		return items, next
+	})
+}
+
+// UpsertEndpointGroupParams holds the parameters of upsertEndpointGroup.
+type UpsertEndpointGroupParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
+}
+
+// Upsert calls upsertEndpointGroup: POST /endpoint-groups.
+//
+// # Upsert Endpoint Group
 //
 // OAuth scopes: group:manage.
-func (s *EndpointGroupsService) RemoveMembers(ctx context.Context, params *RemoveEndpointGroupMembersParams, body *models.RemoveEndpointGroupMembersRequest) error {
+func (s *EndpointGroupsService) Upsert(ctx context.Context, params *UpsertEndpointGroupParams, body *models.UpsertEndpointGroupRequest) (*models.UpsertEndpointGroupResponse, error) {
+	var out models.UpsertEndpointGroupResponse
 	if params == nil {
-		return missing("removeEndpointGroupMembers", "params")
+		params = &UpsertEndpointGroupParams{}
 	}
 	if body == nil {
-		return missing("removeEndpointGroupMembers", "body")
+		return nil, missing("upsertEndpointGroup", "body")
 	}
-	if params.Namespace == "" {
-		return missing("removeEndpointGroupMembers", "namespace")
-	}
-	if params.PrincipalType == "" {
-		return missing("removeEndpointGroupMembers", "principalType")
-	}
-	if params.PrincipalID == "" {
-		return missing("removeEndpointGroupMembers", "principalId")
-	}
-	if params.GroupID == "" {
-		return missing("removeEndpointGroupMembers", "groupId")
-	}
-	req := &Request{OperationID: "removeEndpointGroupMembers", Method: "POST", PathTemplate: "/{namespace}/{principalType}/{principalId}/endpoint-groups/{groupId}/remove-members", Auth: true, Idempotent: false}
-	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/endpoint-groups/" + pathParam(params.GroupID) + "/remove-members"
+	req := &Request{OperationID: "upsertEndpointGroup", Method: "POST", PathTemplate: "/endpoint-groups", Auth: true, Idempotent: true}
+	req.Path = "/endpoint-groups"
 	req.Header = http.Header{}
-	setHeader(req.Header, "If-Match", params.IfMatch)
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
-// SetEndpointGroupNameParams holds the parameters of setEndpointGroupName.
-type SetEndpointGroupNameParams struct {
-	// The namespace of the principal
+// UpsertEndpointGroupsBatchParams holds the parameters of upsertEndpointGroupsBatch.
+type UpsertEndpointGroupsBatchParams struct {
+	// Required when this request changes state; omitting it returns 400 IDEMPOTENCY_KEY_REQUIRED. The operation documents its read-only modes, which neither require nor consume a key. Committed responses replay for 24 hours for the same principal, operation, key and payload. Reusing a key with a different payload returns 422; an in-flight request returns 409. The key must contain between 1 and 255 characters when provided for a mutation.
 	//
-	// Path parameter "namespace", required.
-	Namespace string
-	// The type of principal
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
 	//
-	// Path parameter "principalType", required.
-	PrincipalType string
-	// The ID of the principal
-	//
-	// Path parameter "principalId", required.
-	PrincipalID string
-	// The ID of the endpoint group
-	//
-	// Path parameter "groupId", required.
-	GroupID string
-	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. `*` matches any current version of an existing group (RFC 9110), for a deliberate last-writer-wins change.
-	//
-	//
-	// Header parameter "If-Match", required.
-	IfMatch string
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
 }
 
-// SetName calls setEndpointGroupName: POST /{namespace}/{principalType}/{principalId}/endpoint-groups/{groupId}/set-name.
+// UpsertBatch calls upsertEndpointGroupsBatch: POST /endpoint-groups-manage.
 //
-// # Set endpoint group name
+// # Manage Endpoint Groups
 //
 // OAuth scopes: group:manage.
-func (s *EndpointGroupsService) SetName(ctx context.Context, params *SetEndpointGroupNameParams, body *models.SetEndpointGroupNameRequest) error {
+func (s *EndpointGroupsService) UpsertBatch(ctx context.Context, params *UpsertEndpointGroupsBatchParams, body *models.EndpointGroupsManageRequest) (*models.EndpointGroupsManageResponse, error) {
+	var out models.EndpointGroupsManageResponse
 	if params == nil {
-		return missing("setEndpointGroupName", "params")
+		params = &UpsertEndpointGroupsBatchParams{}
 	}
 	if body == nil {
-		return missing("setEndpointGroupName", "body")
+		return nil, missing("upsertEndpointGroupsBatch", "body")
 	}
-	if params.Namespace == "" {
-		return missing("setEndpointGroupName", "namespace")
-	}
-	if params.PrincipalType == "" {
-		return missing("setEndpointGroupName", "principalType")
-	}
-	if params.PrincipalID == "" {
-		return missing("setEndpointGroupName", "principalId")
-	}
-	if params.GroupID == "" {
-		return missing("setEndpointGroupName", "groupId")
-	}
-	req := &Request{OperationID: "setEndpointGroupName", Method: "POST", PathTemplate: "/{namespace}/{principalType}/{principalId}/endpoint-groups/{groupId}/set-name", Auth: true, Idempotent: false}
-	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/endpoint-groups/" + pathParam(params.GroupID) + "/set-name"
+	req := &Request{OperationID: "upsertEndpointGroupsBatch", Method: "POST", PathTemplate: "/endpoint-groups-manage", Auth: true, Idempotent: true}
+	req.Path = "/endpoint-groups-manage"
 	req.Header = http.Header{}
-	setHeader(req.Header, "If-Match", params.IfMatch)
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }

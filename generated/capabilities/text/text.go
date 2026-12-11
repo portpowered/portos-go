@@ -28,6 +28,8 @@ const (
 )
 
 // Text builds the text message (text@1.0).
+//
+// Send text to the device or service.
 func Text(body models.TextInterfaceTextMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageText, Version: Version, Body: body}
 }

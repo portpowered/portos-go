@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeMeasuredValue decodes the value of the measured-value attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The flow rate the sensor measures, with its unit.
 func DecodeMeasuredValue(value any) (models.FlowSensorMeasuredValueAttribute, error) {
 	return capabilities.Decode[models.FlowSensorMeasuredValueAttribute](value)
 }

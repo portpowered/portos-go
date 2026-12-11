@@ -30,6 +30,8 @@ const (
 )
 
 // RefreshTokens builds the refresh-tokens message (authorization@1.0).
+//
+// Ask the authorization to exchange a refresh token for a new access token.
 func RefreshTokens(body models.AuthorizationInterfaceRefreshTokensMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageRefreshTokens, Version: Version, Body: body}
 }

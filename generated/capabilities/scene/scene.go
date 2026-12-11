@@ -24,16 +24,58 @@ var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: 
 
 // Message names.
 const (
-	MessageActivate   = "activate"   // direction: in
-	MessageDeactivate = "deactivate" // direction: in
+	MessageActivate     = "activate"      // direction: in
+	MessageCreateScene  = "create-scene"  // direction: in
+	MessageDeactivate   = "deactivate"    // direction: in
+	MessageDeleteScene  = "delete-scene"  // direction: in
+	MessageSceneCreated = "scene-created" // direction: out
+	MessageSceneDeleted = "scene-deleted" // direction: out
+)
+
+// Attribute names.
+const (
+	AttributeActiveScene     = "active-scene"
+	AttributeAvailableScenes = "available-scenes"
 )
 
 // Activate builds the activate message (scene@1.0).
-func Activate() capabilities.Message {
-	return capabilities.Message{Namespace: Namespace, Name: MessageActivate, Version: Version, Body: models.SceneInterfaceActivateMessage{}}
+//
+// Recall a scene on the group or endpoint that offers it. Names the scene to recall.
+func Activate(body models.SceneInterfaceActivateMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageActivate, Version: Version, Body: body}
+}
+
+// CreateScene builds the create-scene message (scene@1.0).
+//
+// Save the current lighting state of the room or group as a new named scene, without changing it. Answers with a scene-created message carrying the new scene's ID.
+func CreateScene(body models.SceneInterfaceCreateSceneMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageCreateScene, Version: Version, Body: body}
 }
 
 // Deactivate builds the deactivate message (scene@1.0).
+//
+// Deactivate the scene that is currently active.
 func Deactivate() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageDeactivate, Version: Version, Body: models.SceneInterfaceDeactivateMessage{}}
+}
+
+// DeleteScene builds the delete-scene message (scene@1.0).
+//
+// Delete one saved scene offered by the selected group or endpoint. Use its exact available-scenes identifier. This does not delete a group or change its membership.
+func DeleteScene(body models.SceneInterfaceDeleteSceneMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageDeleteScene, Version: Version, Body: body}
+}
+
+// DecodeActiveScene decodes the value of the active-scene attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The scene currently active on this group or endpoint. sceneId is omitted when no scene is active.
+func DecodeActiveScene(value any) (models.SceneActiveSceneAttribute, error) {
+	return capabilities.Decode[models.SceneActiveSceneAttribute](value)
+}
+
+// DecodeAvailableScenes decodes the value of the available-scenes attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The scenes that can be activated on this group or endpoint
+func DecodeAvailableScenes(value any) (models.SceneAvailableScenesAttribute, error) {
+	return capabilities.Decode[models.SceneAvailableScenesAttribute](value)
 }

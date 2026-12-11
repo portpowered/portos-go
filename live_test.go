@@ -4,8 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
-	"net/http"
 	"os"
 	"testing"
 	"time"
@@ -43,7 +41,7 @@ func liveCtx(t *testing.T) context.Context {
 
 func TestLiveSignIn(t *testing.T) {
 	c := liveClient(t)
-	resp, err := c.Endpoints.Enumerate(liveCtx(t), &api.EnumerateEndpointsParams{MaxResults: Ptr[int64](1)})
+	resp, err := c.Endpoints.List(liveCtx(t), &api.ListEndpointsParams{MaxResults: Ptr[int64](1)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +51,7 @@ func TestLiveSignIn(t *testing.T) {
 func TestLivePaginatedList(t *testing.T) {
 	c := liveClient(t)
 	n := 0
-	for ep, err := range c.ListEndpoints(liveCtx(t), &api.EnumerateEndpointsParams{MaxResults: Ptr[int64](1)}) {
+	for ep, err := range c.ListEndpoints(liveCtx(t), &api.ListEndpointsParams{MaxResults: Ptr[int64](1)}) {
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -90,9 +88,9 @@ func TestLiveSimulatorControl(t *testing.T) {
 	var b [4]byte
 	_, _ = rand.Read(b[:])
 	name := "sdk-test-go-" + hex.EncodeToString(b[:])
-	sim, err := c.EndpointSimulators.Upsert(ctx, &models.UpsertSimulatorRequest{
+	sim, err := c.EndpointSimulators.Upsert(ctx, nil, &models.UpsertSimulatorRequest{
 		Name:       models.TypeValue{Type: "PLAIN", Value: name},
-		DeviceType: models.SimulatorSharedFieldsDeviceTypeLight,
+		DeviceType: models.UpsertSimulatorRequestDeviceTypeLight,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -100,7 +98,8 @@ func TestLiveSimulatorControl(t *testing.T) {
 	t.Cleanup(func() {
 		dctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
-		if err := deleteTestSimulator(dctx, c, sim.ID); err != nil {
+		// Read the current etag: the provider may have touched the simulator since creation.
+		if err := c.DeleteSimulator(dctx, sim.ID, ""); err != nil {
 			t.Errorf("delete simulator %s: %v", sim.ID, err)
 		} else {
 			t.Logf("deleted simulator %s", name)
@@ -112,58 +111,31 @@ func TestLiveSimulatorControl(t *testing.T) {
 	target := EndpointTarget(*sim.AssociatedEndpointID)
 	t.Logf("created simulator %s", name)
 	for _, m := range []capabilities.Message{power.TurnOn(), power.TurnOff()} {
-		if err := controlTestEndpoint(ctx, t, c, target, m); err != nil {
+		mr, err := c.Control(ctx, target, m)
+		if err != nil {
 			t.Fatalf("%s: %v", m, err)
 		}
-		t.Logf("sent %s", m)
+		t.Logf("sent %s: request status %s", m.Name, mr.Status)
+		mr, err = c.WaitForResult(ctx, mr.ID)
+		if err != nil {
+			t.Fatalf("wait %s: %v", m.Name, err)
+		}
+		if !IsFinal(mr.Status) {
+			t.Fatalf("%s: status %s is not final", m.Name, mr.Status)
+		}
+		if mr.Status != models.MessageRequestStatusSucceeded {
+			t.Errorf("%s: final status %s, errors %+v", m.Name, mr.Status, mr.Errors)
+		}
+		t.Logf("%s reached %s (%d result(s))", m.Name, mr.Status, len(mr.Results))
 	}
 	st, err := c.ReadAttribute(ctx, target.ID, power.Namespace, power.AttributePower)
 	if err != nil {
-		t.Logf("power attribute not readable yet: %v", err)
+		t.Logf("power attribute not readable: %v", err)
 		return
 	}
 	v, err := power.DecodePower(st.Value)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("power attribute after turn-off: %s", v.Value)
-}
-
-// deleteTestSimulator deletes a simulator this test created. It calls the contract's
-// deleteSimulator (DELETE /endpoint-simulators with a body) and, when production answers 404 or
-// 405 to that route, falls back to the route production serves: DELETE /endpoint-simulators/{id}
-// with If-Match set to the simulator's current ETag.
-func deleteTestSimulator(ctx context.Context, c *Client, id string) error {
-	err := c.EndpointSimulators.Delete(ctx, &models.DeleteSimulatorRequest{ID: id})
-	if err == nil || !(IsStatus(err, http.StatusNotFound) || IsStatus(err, http.StatusMethodNotAllowed)) {
-		return err
-	}
-	get := &api.Request{OperationID: "getSimulator", Method: http.MethodGet, Path: "/endpoint-simulators/" + id, Auth: true, Idempotent: true}
-	if err := c.Do(ctx, get, nil); err != nil {
-		return err
-	}
-	del := &api.Request{OperationID: "deleteSimulator", Method: http.MethodDelete, Path: "/endpoint-simulators/" + id, Auth: true, Idempotent: true,
-		Header: http.Header{"If-Match": {get.ResponseHeader.Get("ETag")}}}
-	return c.Do(ctx, del, nil)
-}
-
-// controlTestEndpoint sends msg with Client.Control (the contract's sendMessage, POST /messages).
-// Production answers that route with 403 today and serves the same body at POST
-// /message-requests, so on 403 or 404 the test resends there and says so.
-func controlTestEndpoint(ctx context.Context, t *testing.T, c *Client, target Target, msg capabilities.Message) error {
-	_, err := c.Control(ctx, target, msg)
-	if err == nil || !(IsStatus(err, http.StatusForbidden) || IsStatus(err, http.StatusNotFound)) {
-		return err
-	}
-	t.Logf("contract route POST /messages: %v; using production route POST /message-requests", err)
-	raw, err := json.Marshal(msg)
-	if err != nil {
-		return err
-	}
-	body := &models.CreateMessageRequest{
-		Message: models.CapabilityRequestMessageFromRaw(raw),
-		Target:  models.CreateMessageTarget{Type: models.CreateMessageTargetTypeEndpoint, ID: target.ID},
-	}
-	var out models.CreateMessageResponse
-	return c.Do(ctx, &api.Request{OperationID: "sendMessage", Method: http.MethodPost, Path: "/message-requests", Body: body, Auth: true}, &out)
+	t.Logf("power attribute after turn-off: %q (raw %v)", v.Value, st.Value)
 }

@@ -33,11 +33,15 @@ const (
 )
 
 // SetColor builds the set-color message (color@1.0).
+//
+// Set the color of the device.
 func SetColor(body models.ColorInterfaceSetColorMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetColor, Version: Version, Body: body}
 }
 
 // DecodeColor decodes the value of the color attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The color the device is showing.
 func DecodeColor(value any) (models.ColorColorAttribute, error) {
 	return capabilities.Decode[models.ColorColorAttribute](value)
 }

@@ -29,9 +29,12 @@ type Configuration = models.CameraConfiguration
 const (
 	MessageEventImageResponse = "event-image-response" // direction: out
 	MessageGetEventImage      = "get-event-image"      // direction: in
-	MessagePtzControl         = "ptz-control"          // direction: in
+	MessageMovePtz            = "move-ptz"             // direction: in
+	MessagePtzPosition        = "ptz-position"         // direction: out
 	MessageSetMotionDetection = "set-motion-detection" // direction: in
 	MessageStartStreaming     = "start-streaming"      // direction: in
+	MessageStepPtz            = "step-ptz"             // direction: in
+	MessageStopPtz            = "stop-ptz"             // direction: in
 	MessageStopStreaming      = "stop-streaming"       // direction: in
 )
 
@@ -41,31 +44,57 @@ const (
 )
 
 // GetEventImage builds the get-event-image message (camera@1.0).
+//
+// Retrieve the image captured for a camera event, identified by its event ID and timestamp.
 func GetEventImage(body models.CameraInterfaceGetEventImageMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageGetEventImage, Version: Version, Body: body}
 }
 
-// PtzControl builds the ptz-control message (camera@1.0).
-func PtzControl(body models.CameraInterfacePtzControlMessage) capabilities.Message {
-	return capabilities.Message{Namespace: Namespace, Name: MessagePtzControl, Version: Version, Body: body}
+// MovePtz builds the move-ptz message (camera@1.0).
+//
+// Start turning the camera left, right, up or down in an active camera session. It turns until stopped or at the end of its range, or after seconds when given. Answers with a ptz-position message.
+func MovePtz(body models.CameraInterfaceMovePtzMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageMovePtz, Version: Version, Body: body}
 }
 
 // SetMotionDetection builds the set-motion-detection message (camera@1.0).
+//
+// Turn motion detection on or off for the camera.
 func SetMotionDetection(body models.CameraInterfaceSetMotionDetectionMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetMotionDetection, Version: Version, Body: body}
 }
 
 // StartStreaming builds the start-streaming message (camera@1.0).
+//
+// Start a live video stream from the camera using the streaming protocol you choose.
 func StartStreaming(body models.CameraInterfaceStartStreamingMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStartStreaming, Version: Version, Body: body}
 }
 
+// StepPtz builds the step-ptz message (camera@1.0).
+//
+// Turn the camera left, right, up or down in an active camera session by one step or about the given degrees. Answers with a ptz-position message. It does not select an absolute position or zoom.
+func StepPtz(body models.CameraInterfaceStepPtzMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageStepPtz, Version: Version, Body: body}
+}
+
+// StopPtz builds the stop-ptz message (camera@1.0).
+//
+// Stop a turn that move-ptz started in an active camera session. Answers with a ptz-position message saying where the camera stopped.
+func StopPtz(body models.CameraInterfaceStopPtzMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageStopPtz, Version: Version, Body: body}
+}
+
 // StopStreaming builds the stop-streaming message (camera@1.0).
+//
+// Stop the camera's live video stream.
 func StopStreaming() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStopStreaming, Version: Version, Body: models.CameraInterfaceStopStreamingMessage{}}
 }
 
 // DecodeMotionDetectionEnabled decodes the value of the motion-detection-enabled attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether motion detection is turned on for the camera.
 func DecodeMotionDetectionEnabled(value any) (models.CameraMotionDetectionEnabledAttribute, error) {
 	return capabilities.Decode[models.CameraMotionDetectionEnabledAttribute](value)
 }

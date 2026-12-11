@@ -22,6 +22,9 @@ const (
 // Interface identifies this interface version.
 var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: Namespace}
 
+// Configuration is the interface configuration an endpoint publishes.
+type Configuration = models.NotificationConfiguration
+
 // Message names.
 const (
 	MessageNotification         = "notification"          // direction: out
@@ -30,11 +33,15 @@ const (
 )
 
 // NotificationSchedule builds the notification-schedule message (notification@1.0).
+//
+// Schedule recurring or future push notifications.
 func NotificationSchedule(body models.NotificationInterfaceNotificationScheduleMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageNotificationSchedule, Version: Version, Body: body}
 }
 
 // NotificationTrigger builds the notification-trigger message (notification@1.0).
+//
+// Trigger a push notification immediately or when conditions are met.
 func NotificationTrigger(body models.NotificationInterfaceNotificationTriggerMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageNotificationTrigger, Version: Version, Body: body}
 }

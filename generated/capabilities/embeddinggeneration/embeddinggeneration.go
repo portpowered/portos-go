@@ -29,6 +29,8 @@ const (
 )
 
 // GenerateEmbedding builds the generate-embedding message (embedding-generation@1.0).
+//
+// Generate an embedding from an audio sample, optionally with reference text for the audio.
 func GenerateEmbedding(body models.EmbeddingGenerationInterfaceGenerateEmbeddingMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageGenerateEmbedding, Version: Version, Body: body}
 }

@@ -36,6 +36,8 @@ const (
 )
 
 // DecodeHumanPresenceDetectionState decodes the value of the human-presence-detection-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the device detects a person, and the methods (audio or video) used to detect them.
 func DecodeHumanPresenceDetectionState(value any) (models.EventDetectionSensorHumanPresenceDetectionStateAttribute, error) {
 	return capabilities.Decode[models.EventDetectionSensorHumanPresenceDetectionStateAttribute](value)
 }

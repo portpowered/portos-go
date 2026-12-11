@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeOperationalState decodes the value of the operational-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The current operational state of the cooktop.
 func DecodeOperationalState(value any) (models.CooktopOperationalStateAttribute, error) {
 	return capabilities.Decode[models.CooktopOperationalStateAttribute](value)
 }

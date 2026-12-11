@@ -49,7 +49,7 @@ func DeleteFile(body models.FilesystemProviderInterfaceDeleteFileMessage) capabi
 
 // DownloadFile builds the download-file message (filesystem-provider@1.0).
 //
-// Download file.
+// Download file. For photos, set variant to MEDIUM to get a screen-sized copy instead of the full-size original.
 func DownloadFile(body models.FilesystemProviderInterfaceDownloadFileMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageDownloadFile, Version: Version, Body: body}
 }
@@ -63,7 +63,7 @@ func ListAlbums(body models.FilesystemProviderInterfaceListAlbumsMessage) capabi
 
 // ListFolder builds the list-folder message (filesystem-provider@1.0).
 //
-// Request to list files and folders from a filesystem provider
+// List files and folders from a filesystem provider. Photo libraries list newest first; each item reports createdAt, size and mimeType.
 func ListFolder(body models.FilesystemProviderInterfaceListFolderMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageListFolder, Version: Version, Body: body}
 }

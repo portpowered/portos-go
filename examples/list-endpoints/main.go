@@ -17,7 +17,7 @@ func main() {
 		log.Fatal(err)
 	}
 	n := 0
-	for ep, err := range client.ListEndpoints(ctx, &api.EnumerateEndpointsParams{MaxResults: portos.Ptr[int64](50)}) {
+	for ep, err := range client.ListEndpoints(ctx, &api.ListEndpointsParams{MaxResults: portos.Ptr[int64](50)}) {
 		if err != nil {
 			log.Fatal(err)
 		}

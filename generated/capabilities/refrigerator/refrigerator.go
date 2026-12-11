@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeTemperature decodes the value of the temperature attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The refrigerator compartment's temperature, in the scale the device reports (Celsius or Fahrenheit).
 func DecodeTemperature(value any) (models.RefrigeratorTemperatureAttribute, error) {
 	return capabilities.Decode[models.RefrigeratorTemperatureAttribute](value)
 }

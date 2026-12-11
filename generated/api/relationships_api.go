@@ -15,8 +15,8 @@ type RelationshipsService struct {
 	doer Doer
 }
 
-// EnumerateRelationshipsParams holds the parameters of enumerateRelationships.
-type EnumerateRelationshipsParams struct {
+// ListRelationshipsParams holds the parameters of listRelationships.
+type ListRelationshipsParams struct {
 	// Filter the results by the owner of the resource.
 	//
 	// Defaults to the authenticated caller's resources when omitted. Use '~caller'
@@ -61,7 +61,7 @@ type EnumerateRelationshipsParams struct {
 	NextToken *string
 	// Maximum number of results to return in one page.
 	//
-	// Defaults to 10. Values from 1 through 100 are accepted.
+	// Defaults to 100. Values from 1 through 100 are accepted.
 	//
 	//
 	// Query parameter "maxResults".
@@ -76,17 +76,17 @@ type EnumerateRelationshipsParams struct {
 	Expand []string
 }
 
-// Enumerate calls enumerateRelationships: GET /relationships.
+// List calls listRelationships: GET /relationships.
 //
 // # List relationships
 //
 // OAuth scopes: group:read.
-func (s *RelationshipsService) Enumerate(ctx context.Context, params *EnumerateRelationshipsParams) (*models.EnumerateRelationshipsResponse, error) {
+func (s *RelationshipsService) List(ctx context.Context, params *ListRelationshipsParams) (*models.EnumerateRelationshipsResponse, error) {
 	var out models.EnumerateRelationshipsResponse
 	if params == nil {
-		params = &EnumerateRelationshipsParams{}
+		params = &ListRelationshipsParams{}
 	}
-	req := &Request{OperationID: "enumerateRelationships", Method: "GET", PathTemplate: "/relationships", Auth: true, Idempotent: true}
+	req := &Request{OperationID: "listRelationships", Method: "GET", PathTemplate: "/relationships", Auth: true, Idempotent: true}
 	req.Path = "/relationships"
 	req.Query = url.Values{}
 	if params.Owner != nil {
@@ -125,17 +125,17 @@ func (s *RelationshipsService) Enumerate(ctx context.Context, params *EnumerateR
 	return &out, nil
 }
 
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *RelationshipsService) EnumerateAll(ctx context.Context, params *EnumerateRelationshipsParams) iter.Seq2[models.Relationship, error] {
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *RelationshipsService) ListAll(ctx context.Context, params *ListRelationshipsParams) iter.Seq2[models.Relationship, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateRelationshipsResponse, error) {
-		var p EnumerateRelationshipsParams
+		var p ListRelationshipsParams
 		if params != nil {
 			p = *params
 		}
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.Enumerate(ctx, &p)
+		return s.List(ctx, &p)
 	}, func(r *models.EnumerateRelationshipsResponse) (items []models.Relationship, next string) {
 		items = []models.Relationship(r.Results)
 		if v1 := r.PaginationContext; v1 != nil {

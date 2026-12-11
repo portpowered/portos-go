@@ -96,7 +96,7 @@ func TestRequestShapeAndPagination(t *testing.T) {
 	}}
 	c, _ := newTestClient(t, ft, WithUserAgent("test/1"))
 	var ids []string
-	for ep, err := range c.ListEndpoints(context.Background(), &api.EnumerateEndpointsParams{MaxResults: Ptr[int64](1), Type: Ptr("LIGHT")}) {
+	for ep, err := range c.ListEndpoints(context.Background(), &api.ListEndpointsParams{MaxResults: Ptr[int64](1), Type: Ptr("LIGHT")}) {
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -128,7 +128,7 @@ func TestRetryAfterOnIdempotent429(t *testing.T) {
 		respond(200, `{"results":[]}`),
 	}}
 	c, clk := newTestClient(t, ft)
-	if _, err := c.Endpoints.Enumerate(context.Background(), nil); err != nil {
+	if _, err := c.Endpoints.List(context.Background(), nil); err != nil {
 		t.Fatal(err)
 	}
 	// Retry-After 7s, then backoff 500ms<<1 and 500ms<<2 with zero jitter (half of each).
@@ -144,11 +144,14 @@ func TestRetryAfterOnIdempotent429(t *testing.T) {
 }
 
 func TestNonIdempotentRetriesOnlyWithRetryAfter(t *testing.T) {
+	post := func() *api.Request {
+		return &api.Request{OperationID: "op", Method: "POST", Path: "/x", Body: map[string]int{"a": 1}, Auth: true}
+	}
 	ft := &fakeTransport{responses: []func(*http.Request) (*http.Response, error){
 		respond(503, `{"code":"PROVIDER_SERVICE_UNAVAILABLE","family":"PROVIDER_UNAVAILABLE","message":"down"}`),
 	}}
 	c, clk := newTestClient(t, ft)
-	_, err := c.Control(context.Background(), EndpointTarget("port1/principals/p/endpoints/e"), power.TurnOn())
+	err := c.Do(context.Background(), post(), nil)
 	var ae *APIError
 	if !errors.As(err, &ae) || ae.StatusCode != 503 || ae.Family != "PROVIDER_UNAVAILABLE" || ae.Code != "PROVIDER_SERVICE_UNAVAILABLE" || ae.Message != "down" {
 		t.Fatalf("err = %#v", err)
@@ -157,45 +160,93 @@ func TestNonIdempotentRetriesOnlyWithRetryAfter(t *testing.T) {
 		t.Fatalf("POST without Retry-After was retried: %d requests", len(ft.requests))
 	}
 
-	ft = &fakeTransport{responses: []func(*http.Request) (*http.Response, error){
-		respond(429, ``, "Retry-After", "2"),
-		respond(200, `{"messageId":""}`),
-	}}
+	ft = &fakeTransport{responses: []func(*http.Request) (*http.Response, error){respond(429, ``, "Retry-After", "2"), respond(200, `{}`)}}
 	c, clk = newTestClient(t, ft)
+	if err := c.Do(context.Background(), post(), nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(clk.sleeps) != 1 || clk.sleeps[0] != 2*time.Second || ft.bodies[0] != ft.bodies[1] {
+		t.Fatalf("sleeps = %v, bodies %q", clk.sleeps, ft.bodies)
+	}
+}
+
+func TestIdempotencyKey(t *testing.T) {
+	// Control (upsertMessageRequest declares Idempotency-Key) retries a 503 with the same key.
+	ft := &fakeTransport{responses: []func(*http.Request) (*http.Response, error){respond(503, `{}`), respond(200, `{"id":"m","status":"QUEUED"}`)}}
+	c, _ := newTestClient(t, ft)
 	if _, err := c.Control(context.Background(), EndpointTarget("x"), power.TurnOn()); err != nil {
 		t.Fatal(err)
 	}
-	if len(clk.sleeps) != 1 || clk.sleeps[0] != 2*time.Second {
-		t.Fatalf("sleeps = %v", clk.sleeps)
-	}
-	if ft.bodies[0] != ft.bodies[1] || ft.bodies[1] == "" {
-		t.Fatalf("retried body differs: %q vs %q", ft.bodies[0], ft.bodies[1])
-	}
 	k0, k1 := ft.requests[0].Header.Get("Idempotency-Key"), ft.requests[1].Header.Get("Idempotency-Key")
-	if len(k0) != 36 || k0 != k1 {
-		t.Fatalf("Idempotency-Key not reused across retries: %q, %q", k0, k1)
+	if len(k0) != 36 || k0 != k1 || ft.bodies[0] != ft.bodies[1] {
+		t.Fatalf("retry changed key or body: %q, %q", k0, k1)
 	}
 
-	ft = &fakeTransport{responses: []func(*http.Request) (*http.Response, error){respond(200, `{"messageId":""}`), respond(200, `{"results":[]}`)}}
+	// The context key beats the generated one, the params key beats both, GETs carry none.
+	ft = &fakeTransport{responses: []func(*http.Request) (*http.Response, error){
+		respond(200, `{"id":"m"}`), respond(200, `{"id":"m"}`), respond(200, `{"results":[]}`),
+	}}
 	c, _ = newTestClient(t, ft)
-	if _, err := c.Control(WithIdempotencyKey(context.Background(), "mine"), EndpointTarget("x"), power.TurnOn()); err != nil {
+	ctx := WithIdempotencyKey(context.Background(), "mine")
+	if _, err := c.Control(ctx, EndpointTarget("x"), power.TurnOn()); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.Endpoints.Enumerate(context.Background(), nil); err != nil {
+	key := models.IdempotencyKeyValue("param")
+	body := &models.CreateMessageRequest{Target: models.CreateMessageTarget{ID: Ptr("x")}}
+	if _, err := c.Messages.UpsertRequest(ctx, &api.UpsertMessageRequestParams{IdempotencyKey: &key}, body); err != nil {
 		t.Fatal(err)
 	}
-	if got := ft.requests[0].Header.Get("Idempotency-Key"); got != "mine" {
-		t.Errorf("caller key = %q", got)
+	if _, err := c.Endpoints.List(ctx, nil); err != nil {
+		t.Fatal(err)
 	}
-	if got := ft.requests[1].Header.Get("Idempotency-Key"); got != "" {
-		t.Errorf("GET carried Idempotency-Key %q", got)
+	for i, want := range []string{"mine", "param", ""} {
+		if got := ft.requests[i].Header.Get("Idempotency-Key"); got != want {
+			t.Errorf("request %d Idempotency-Key = %q, want %q", i, got, want)
+		}
+	}
+}
+
+func TestWaitForResult(t *testing.T) {
+	ft := &fakeTransport{responses: []func(*http.Request) (*http.Response, error){
+		respond(200, `{"id":"m1","status":"QUEUED"}`, "ETag", `"v1"`),
+		respond(304, ``, "ETag", `"v1"`),
+		respond(200, `{"id":"m1","status":"IN_PROGRESS"}`, "ETag", `"v2"`),
+		respond(200, `{"id":"m1","status":"SUCCEEDED","results":[{"targetId":"x","routeId":"r"}]}`, "ETag", `"v3"`),
+	}}
+	c, clk := newTestClient(t, ft)
+	mr, err := c.WaitForResult(context.Background(), "port1/p/x/message-requests/m 1")
+	if err != nil || mr.Status != models.MessageRequestStatusSucceeded || len(mr.Results) != 1 {
+		t.Fatalf("mr = %+v, err = %v", mr, err)
+	}
+	want := []struct{ inm, prefer string }{{"", ""}, {`"v1"`, "wait=25"}, {`"v1"`, "wait=25"}, {`"v2"`, "wait=25"}}
+	for i, r := range ft.requests {
+		if r.URL.EscapedPath() != "/message-requests/port1%2Fp%2Fx%2Fmessage-requests%2Fm%201" && r.URL.EscapedPath() != "/message-requests/port1/p/x/message-requests/m%201" {
+			t.Errorf("request %d path %s", i, r.URL.EscapedPath())
+		}
+		if r.Header.Get("If-None-Match") != want[i].inm || r.Header.Get("Prefer") != want[i].prefer {
+			t.Errorf("request %d: If-None-Match %q Prefer %q", i, r.Header.Get("If-None-Match"), r.Header.Get("Prefer"))
+		}
+	}
+	// The 304 came back at once on the fake clock, so the loop paused once instead of spinning.
+	if len(clk.sleeps) != 1 || clk.sleeps[0] != time.Second {
+		t.Errorf("sleeps = %v", clk.sleeps)
+	}
+
+	// A final status returns without long polling; a failure is returned, not retried.
+	ft = &fakeTransport{responses: []func(*http.Request) (*http.Response, error){respond(200, `{"id":"m","status":"FAILED"}`)}}
+	c, _ = newTestClient(t, ft)
+	if mr, err := c.WaitForResult(context.Background(), "m"); err != nil || mr.Status != "FAILED" || len(ft.requests) != 1 {
+		t.Errorf("final: %+v %v", mr, err)
+	}
+	if !IsFinal("SOME_NEW_STATUS") || IsFinal(models.MessageRequestStatusInProgress) {
+		t.Error("IsFinal")
 	}
 }
 
 func TestRetryAfterTooLongIsNotWaited(t *testing.T) {
 	ft := &fakeTransport{responses: []func(*http.Request) (*http.Response, error){respond(429, `{}`, "Retry-After", "3600")}}
 	c, clk := newTestClient(t, ft)
-	_, err := c.Endpoints.Enumerate(context.Background(), nil)
+	_, err := c.Endpoints.List(context.Background(), nil)
 	var ae *APIError
 	if !errors.As(err, &ae) || ae.RetryAfter != time.Hour || len(clk.sleeps) != 0 {
 		t.Fatalf("err = %v, sleeps = %v", err, clk.sleeps)
@@ -203,16 +254,16 @@ func TestRetryAfterTooLongIsNotWaited(t *testing.T) {
 }
 
 func TestControlBody(t *testing.T) {
-	ft := &fakeTransport{responses: []func(*http.Request) (*http.Response, error){respond(200, `{"messageId":"m1"}`)}}
+	ft := &fakeTransport{responses: []func(*http.Request) (*http.Response, error){respond(200, `{"id":"m1","status":"QUEUED"}`)}}
 	c, _ := newTestClient(t, ft)
 	resp, err := c.Control(context.Background(), EndpointTarget("port1/principals/p/endpoints/e"),
 		brightness.SetBrightness(models.BrightnessInterfaceSetBrightnessMessage{Brightness: 40}),
 		WithResponseType(models.CreateMessageRequestResponseTypeSync))
-	if err != nil || resp.MessageID != "m1" {
+	if err != nil || resp.ID != "m1" || resp.Status != models.MessageRequestStatusQueued {
 		t.Fatalf("resp = %+v, err = %v", resp, err)
 	}
 	r := ft.requests[0]
-	if r.Method != "POST" || r.URL.Path != "/messages" || r.Header.Get("Content-Type") != "application/json" {
+	if r.Method != "POST" || r.URL.Path != "/message-requests" || r.Header.Get("Content-Type") != "application/json" {
 		t.Errorf("request: %s %s %s", r.Method, r.URL, r.Header.Get("Content-Type"))
 	}
 	want := `{"message":{"header":{"namespace":"port1/systems/zero/capability-interfaces/brightness","name":"set-brightness","version":"1.0"},"body":{"brightness":40}},"responseType":"SYNC","target":{"id":"port1/principals/p/endpoints/e","type":"ENDPOINT"}}`
@@ -252,7 +303,7 @@ func TestRefreshTokenAndRetryOn401(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.Endpoints.Enumerate(context.Background(), nil); err != nil {
+	if _, err := c.Endpoints.List(context.Background(), nil); err != nil {
 		t.Fatal(err)
 	}
 	if got := ft.requests[3].Header.Get("Authorization"); got != "Bearer a2" {
@@ -263,14 +314,14 @@ func TestRefreshTokenAndRetryOn401(t *testing.T) {
 	}
 	// Cached until a minute before expiry.
 	clk.now = clk.now.Add(58 * time.Minute)
-	if _, err := c.Endpoints.Enumerate(context.Background(), nil); err != nil {
+	if _, err := c.Endpoints.List(context.Background(), nil); err != nil {
 		t.Fatal(err)
 	}
 	if tokenCalls != 2 || ft.requests[4].Header.Get("Authorization") != "Bearer a2" {
 		t.Errorf("token calls = %d", tokenCalls)
 	}
 	clk.now = clk.now.Add(time.Minute + time.Second)
-	if _, err := c.Endpoints.Enumerate(context.Background(), nil); err == nil || !strings.Contains(err.Error(), "no scripted response") {
+	if _, err := c.Endpoints.List(context.Background(), nil); err == nil || !strings.Contains(err.Error(), "no scripted response") {
 		t.Errorf("expired token was not refreshed: %v", err)
 	}
 }
@@ -290,11 +341,11 @@ func TestTokenEndpointError(t *testing.T) {
 func TestPathParamsAndMissing(t *testing.T) {
 	ft := &fakeTransport{responses: []func(*http.Request) (*http.Response, error){respond(204, ``)}}
 	c, _ := newTestClient(t, ft)
-	if err := c.DeleteSubscription(context.Background(), "port1/principals/p 1/subscriptions/s"); err != nil {
+	if err := c.DeleteSubscription(context.Background(), "port1/principals/p 1/subscriptions/s", `"e1"`); err != nil {
 		t.Fatal(err)
 	}
-	if got := ft.requests[0].URL.EscapedPath(); got != "/port1/principals/p%201/subscriptions/s" {
-		t.Errorf("path = %s", got)
+	if got := ft.requests[0].URL.EscapedPath(); got != "/port1/principals/p%201/subscriptions/s" || ft.requests[0].Header.Get("If-Match") != `"e1"` {
+		t.Errorf("path = %s, If-Match = %q", got, ft.requests[0].Header.Get("If-Match"))
 	}
 	err := c.Subscriptions.Delete(context.Background(), &api.DeleteSubscriptionParams{Namespace: "port1"})
 	if !errors.Is(err, api.ErrMissingParameter) {
@@ -332,13 +383,13 @@ func TestQueryEndpointsFollowsBodyToken(t *testing.T) {
 
 func TestOpenEnumsUnionsAndOpt(t *testing.T) {
 	// An unknown enum value and an unknown union variant survive a decode/encode round trip.
-	in := `{"messageId":"m","message":{"header":{"namespace":"future/ns","name":"new-thing","version":"9.0"},"body":{"x":1}}}`
-	var r models.CreateMessageResponse
+	in := `{"target":{"id":"x"},"message":{"header":{"namespace":"future/ns","name":"new-thing","version":"9.0"},"body":{"x":1}}}`
+	var r models.CreateMessageRequest
 	if err := json.Unmarshal([]byte(in), &r); err != nil {
 		t.Fatal(err)
 	}
 	out, _ := json.Marshal(r)
-	if string(out) != `{"message":{"header":{"namespace":"future/ns","name":"new-thing","version":"9.0"},"body":{"x":1}},"messageId":"m"}` {
+	if string(out) != `{"message":{"header":{"namespace":"future/ns","name":"new-thing","version":"9.0"},"body":{"x":1}},"target":{"id":"x"}}` {
 		t.Errorf("union round trip: %s", out)
 	}
 	var fam models.ErrorFamily
@@ -372,7 +423,7 @@ func TestContextCancelStopsRetries(t *testing.T) {
 	c, _ := newTestClient(t, ft)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := c.Endpoints.Enumerate(ctx, nil); !errors.Is(err, context.Canceled) {
+	if _, err := c.Endpoints.List(ctx, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("err = %v", err)
 	}
 }

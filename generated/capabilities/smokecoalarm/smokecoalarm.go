@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeAlarmState decodes the value of the alarm-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The alarm state the smoke and carbon monoxide alarm reports.
 func DecodeAlarmState(value any) (models.SmokeCoAlarmAlarmStateAttribute, error) {
 	return capabilities.Decode[models.SmokeCoAlarmAlarmStateAttribute](value)
 }

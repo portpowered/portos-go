@@ -38,10 +38,18 @@ type DeleteAccessControlRuleParams struct {
 	//
 	// Query parameter "reason".
 	Reason *string
-	// Optional quoted etag of the rule as last read (its `etag` field). When present the deletion applies only if it still matches the rule's current etag, otherwise 412 PRECONDITION_FAILED; `*` requires the rule to exist. Omitted, the deletion is unconditional.
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
 	//
-	// Header parameter "If-Match".
-	IfMatch *string
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
 }
 
 // DeleteRule calls deleteAccessControlRule: DELETE /{namespace}/{principalType}/{principalId}/access-control-rules/{ruleId}.
@@ -70,9 +78,10 @@ func (s *AccessControlService) DeleteRule(ctx context.Context, params *DeleteAcc
 		addQuery(req.Query, "reason", *params.Reason, false)
 	}
 	req.Header = http.Header{}
-	if params.IfMatch != nil {
-		setHeader(req.Header, "If-Match", *params.IfMatch)
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
 	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
 	return s.doer.Do(ctx, req, nil)
 }
 
@@ -134,7 +143,7 @@ type GetAccessControlRuleAuditParams struct {
 	MaxResults *int64
 }
 
-// GetRuleAudit calls getAccessControlRuleAudit: GET /access-control-rules/audit.
+// GetRuleAudit calls getAccessControlRuleAudit: GET /access-control-rule-audit-entries.
 //
 // Get Access Control Rule Audit
 func (s *AccessControlService) GetRuleAudit(ctx context.Context, params *GetAccessControlRuleAuditParams) (*models.GetAccessControlRuleAuditResponse, error) {
@@ -142,8 +151,8 @@ func (s *AccessControlService) GetRuleAudit(ctx context.Context, params *GetAcce
 	if params == nil {
 		params = &GetAccessControlRuleAuditParams{}
 	}
-	req := &Request{OperationID: "getAccessControlRuleAudit", Method: "GET", PathTemplate: "/access-control-rules/audit", Auth: true, Idempotent: true}
-	req.Path = "/access-control-rules/audit"
+	req := &Request{OperationID: "getAccessControlRuleAudit", Method: "GET", PathTemplate: "/access-control-rule-audit-entries", Auth: true, Idempotent: true}
+	req.Path = "/access-control-rule-audit-entries"
 	req.Query = url.Values{}
 	if params.RuleID != nil {
 		addQuery(req.Query, "ruleId", *params.RuleID, false)
@@ -229,7 +238,7 @@ type GetAccessControlRulesParams struct {
 	NextToken *string
 	// Maximum number of results to return in one page.
 	//
-	// Defaults to 10. Values from 1 through 100 are accepted.
+	// Defaults to 100. Values from 1 through 100 are accepted.
 	//
 	//
 	// Query parameter "maxResults".
@@ -309,26 +318,36 @@ func (s *AccessControlService) GetRulesAll(ctx context.Context, params *GetAcces
 
 // UpsertAccessControlRuleParams holds the parameters of upsertAccessControlRule.
 type UpsertAccessControlRuleParams struct {
-	// Optional quoted etag of the rule as last read (its `etag` field). When present the upsert applies only if it still matches the rule's current etag, otherwise 412 PRECONDITION_FAILED; `*` requires the rule to exist. Omitted, the upsert is unconditional.
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
 	//
 	// Header parameter "If-Match".
-	IfMatch *string
+	IfMatch *models.EntityTagCondition
 }
 
 // UpsertRule calls upsertAccessControlRule: POST /access-control-rules.
 //
 // Upsert Access Control Rule
-func (s *AccessControlService) UpsertRule(ctx context.Context, params *UpsertAccessControlRuleParams, body *models.UpsertAccessControlRuleRequest) (*models.UpsertAccessControlRuleResponse, error) {
-	var out models.UpsertAccessControlRuleResponse
+func (s *AccessControlService) UpsertRule(ctx context.Context, params *UpsertAccessControlRuleParams, body *models.UpsertAccessControlRuleRequest) (*models.AccessControlRule, error) {
+	var out models.AccessControlRule
 	if params == nil {
 		params = &UpsertAccessControlRuleParams{}
 	}
 	if body == nil {
 		return nil, missing("upsertAccessControlRule", "body")
 	}
-	req := &Request{OperationID: "upsertAccessControlRule", Method: "POST", PathTemplate: "/access-control-rules", Auth: true, Idempotent: false}
+	req := &Request{OperationID: "upsertAccessControlRule", Method: "POST", PathTemplate: "/access-control-rules", Auth: true, Idempotent: true}
 	req.Path = "/access-control-rules"
 	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
 	if params.IfMatch != nil {
 		setHeader(req.Header, "If-Match", *params.IfMatch)
 	}

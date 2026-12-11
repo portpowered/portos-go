@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeDetectionState decodes the value of the detection-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the contact sensor detects an opening. DETECTED means open (contact broken, such as an open door or window); NOT_DETECTED means closed.
 func DecodeDetectionState(value any) (models.ContactSensorDetectionStateAttribute, error) {
 	return capabilities.Decode[models.ContactSensorDetectionStateAttribute](value)
 }

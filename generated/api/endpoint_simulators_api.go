@@ -5,6 +5,7 @@ package api
 import (
 	"context"
 	"iter"
+	"net/http"
 	"net/url"
 
 	"github.com/portpowered/portos-go/generated/models"
@@ -15,22 +16,75 @@ type EndpointSimulatorsService struct {
 	doer Doer
 }
 
-// Delete calls deleteSimulator: DELETE /endpoint-simulators.
+// DeleteSimulatorParams holds the parameters of deleteSimulator.
+type DeleteSimulatorParams struct {
+	// URL-encoded complete simulator identifier. A retained legacy identifier addresses only its exact stored simulator row.
+	//
+	// Path parameter "id", required.
+	ID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
+}
+
+// Delete calls deleteSimulator: DELETE /endpoint-simulators/{id}.
 //
-// Delete a simulator
-func (s *EndpointSimulatorsService) Delete(ctx context.Context, body *models.DeleteSimulatorRequest) error {
-	if body == nil {
-		return missing("deleteSimulator", "body")
+// Delete Simulator
+func (s *EndpointSimulatorsService) Delete(ctx context.Context, params *DeleteSimulatorParams) error {
+	if params == nil {
+		return missing("deleteSimulator", "params")
 	}
-	req := &Request{OperationID: "deleteSimulator", Method: "DELETE", PathTemplate: "/endpoint-simulators", Auth: true, Idempotent: true}
-	req.Path = "/endpoint-simulators"
-	req.Body = body
-	req.ContentType = "application/json"
+	if params.ID == "" {
+		return missing("deleteSimulator", "id")
+	}
+	req := &Request{OperationID: "deleteSimulator", Method: "DELETE", PathTemplate: "/endpoint-simulators/{id}", Auth: true, Idempotent: true}
+	req.Path = "/endpoint-simulators/" + pathParam(params.ID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
 	return s.doer.Do(ctx, req, nil)
 }
 
-// EnumerateSimulatorsParams holds the parameters of enumerateSimulators.
-type EnumerateSimulatorsParams struct {
+// GetSimulatorParams holds the parameters of getSimulator.
+type GetSimulatorParams struct {
+	// URL-encoded complete simulator identifier. A retained legacy identifier addresses only its exact stored simulator row.
+	//
+	// Path parameter "id", required.
+	ID string
+}
+
+// Get calls getSimulator: GET /endpoint-simulators/{id}.
+//
+// Get Simulator
+func (s *EndpointSimulatorsService) Get(ctx context.Context, params *GetSimulatorParams) (*models.Simulator, error) {
+	var out models.Simulator
+	if params == nil {
+		return nil, missing("getSimulator", "params")
+	}
+	if params.ID == "" {
+		return nil, missing("getSimulator", "id")
+	}
+	req := &Request{OperationID: "getSimulator", Method: "GET", PathTemplate: "/endpoint-simulators/{id}", Auth: true, Idempotent: true}
+	req.Path = "/endpoint-simulators/" + pathParam(params.ID)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListSimulatorsParams holds the parameters of listSimulators.
+type ListSimulatorsParams struct {
 	// Filter the results by the owner of the resource.
 	//
 	// Defaults to the authenticated caller's resources when omitted. Use '~caller'
@@ -63,15 +117,15 @@ type EnumerateSimulatorsParams struct {
 	Expand []string
 }
 
-// Enumerate calls enumerateSimulators: GET /endpoint-simulators.
+// List calls listSimulators: GET /endpoint-simulators.
 //
 // List all simulators
-func (s *EndpointSimulatorsService) Enumerate(ctx context.Context, params *EnumerateSimulatorsParams) (*models.SimulatorQueryResponse, error) {
+func (s *EndpointSimulatorsService) List(ctx context.Context, params *ListSimulatorsParams) (*models.SimulatorQueryResponse, error) {
 	var out models.SimulatorQueryResponse
 	if params == nil {
-		params = &EnumerateSimulatorsParams{}
+		params = &ListSimulatorsParams{}
 	}
-	req := &Request{OperationID: "enumerateSimulators", Method: "GET", PathTemplate: "/endpoint-simulators", Auth: true, Idempotent: true}
+	req := &Request{OperationID: "listSimulators", Method: "GET", PathTemplate: "/endpoint-simulators", Auth: true, Idempotent: true}
 	req.Path = "/endpoint-simulators"
 	req.Query = url.Values{}
 	if params.Owner != nil {
@@ -92,17 +146,17 @@ func (s *EndpointSimulatorsService) Enumerate(ctx context.Context, params *Enume
 	return &out, nil
 }
 
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *EndpointSimulatorsService) EnumerateAll(ctx context.Context, params *EnumerateSimulatorsParams) iter.Seq2[models.Simulator, error] {
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *EndpointSimulatorsService) ListAll(ctx context.Context, params *ListSimulatorsParams) iter.Seq2[models.Simulator, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.SimulatorQueryResponse, error) {
-		var p EnumerateSimulatorsParams
+		var p ListSimulatorsParams
 		if params != nil {
 			p = *params
 		}
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.Enumerate(ctx, &p)
+		return s.List(ctx, &p)
 	}, func(r *models.SimulatorQueryResponse) (items []models.Simulator, next string) {
 		items = []models.Simulator(r.Results)
 		if v1 := r.PaginationContext; v1 != nil {
@@ -114,16 +168,41 @@ func (s *EndpointSimulatorsService) EnumerateAll(ctx context.Context, params *En
 	})
 }
 
+// UpsertSimulatorParams holds the parameters of upsertSimulator.
+type UpsertSimulatorParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
+}
+
 // Upsert calls upsertSimulator: POST /endpoint-simulators.
 //
 // Create or update a simulator
-func (s *EndpointSimulatorsService) Upsert(ctx context.Context, body *models.UpsertSimulatorRequest) (*models.Simulator, error) {
+func (s *EndpointSimulatorsService) Upsert(ctx context.Context, params *UpsertSimulatorParams, body *models.UpsertSimulatorRequest) (*models.Simulator, error) {
 	var out models.Simulator
+	if params == nil {
+		params = &UpsertSimulatorParams{}
+	}
 	if body == nil {
 		return nil, missing("upsertSimulator", "body")
 	}
-	req := &Request{OperationID: "upsertSimulator", Method: "POST", PathTemplate: "/endpoint-simulators", Auth: true, Idempotent: false}
+	req := &Request{OperationID: "upsertSimulator", Method: "POST", PathTemplate: "/endpoint-simulators", Auth: true, Idempotent: true}
 	req.Path = "/endpoint-simulators"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {

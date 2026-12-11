@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeMeasuredValue decodes the value of the measured-value attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The pH the sensor measures, with its unit.
 func DecodeMeasuredValue(value any) (models.PhSensorMeasuredValueAttribute, error) {
 	return capabilities.Decode[models.PhSensorMeasuredValueAttribute](value)
 }

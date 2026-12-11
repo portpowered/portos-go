@@ -30,16 +30,22 @@ const (
 )
 
 // DecodeNetworkThroughput decodes the value of the network-throughput attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The quality of the device's network connection and its throughput in bits per second.
 func DecodeNetworkThroughput(value any) (models.ConnectivityNetworkThroughputAttribute, error) {
 	return capabilities.Decode[models.ConnectivityNetworkThroughputAttribute](value)
 }
 
 // DecodeRadioDiagnostics decodes the value of the radio-diagnostics attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Signal measurements from the device's radios, such as signal strength (RSSI) and signal-to-noise ratio.
 func DecodeRadioDiagnostics(value any) (models.ConnectivityRadioDiagnosticsAttribute, error) {
 	return capabilities.Decode[models.ConnectivityRadioDiagnosticsAttribute](value)
 }
 
 // DecodeReachability decodes the value of the reachability attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether Port OS can currently reach the device (OK or UNREACHABLE).
 func DecodeReachability(value any) (models.ConnectivityReachabilityAttribute, error) {
 	return capabilities.Decode[models.ConnectivityReachabilityAttribute](value)
 }

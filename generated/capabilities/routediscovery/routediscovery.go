@@ -33,7 +33,7 @@ const (
 
 // AddGroupRouteMembers builds the add-group-route-members message (route-discovery@1.0).
 //
-// Request to add members to a group route
+// Add members to a provider group route. Reply with control-route-groups-provider/group-routes-changed after reading back every affected route, including other groups changed by exclusive membership.
 func AddGroupRouteMembers(body models.RouteDiscoveryInterfaceAddGroupRouteMembersMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageAddGroupRouteMembers, Version: Version, Body: body}
 }
@@ -47,14 +47,14 @@ func DiscoverRoutes() capabilities.Message {
 
 // RemoveGroupRouteMembers builds the remove-group-route-members message (route-discovery@1.0).
 //
-// Request to remove members from a group route
+// Remove members from a provider group route. Reply with control-route-groups-provider/group-routes-changed after reading back every affected route and confirming any routes that retired.
 func RemoveGroupRouteMembers(body models.RouteDiscoveryInterfaceRemoveGroupRouteMembersMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageRemoveGroupRouteMembers, Version: Version, Body: body}
 }
 
 // SetGroupRouteName builds the set-group-route-name message (route-discovery@1.0).
 //
-// Request to set the name of a group route
+// Rename a provider group route. Reply with group-routes-changed after reading back its current state, reporting a changed native identity as retired.
 func SetGroupRouteName(body models.RouteDiscoveryInterfaceSetGroupRouteNameMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetGroupRouteName, Version: Version, Body: body}
 }

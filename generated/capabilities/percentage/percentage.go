@@ -34,16 +34,22 @@ const (
 )
 
 // AdjustPercentage builds the adjust-percentage message (percentage@1.0).
+//
+// Raise or lower the percentage by an amount relative to its current value.
 func AdjustPercentage(body models.PercentageInterfaceAdjustPercentageMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageAdjustPercentage, Version: Version, Body: body}
 }
 
 // SetPercentage builds the set-percentage message (percentage@1.0).
+//
+// Set the percentage to a specific value.
 func SetPercentage(body models.PercentageInterfaceSetPercentageMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetPercentage, Version: Version, Body: body}
 }
 
 // DecodePercentage decodes the value of the percentage attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The percentage the device is set to.
 func DecodePercentage(value any) (models.PercentagePercentageAttribute, error) {
 	return capabilities.Decode[models.PercentagePercentageAttribute](value)
 }

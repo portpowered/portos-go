@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeFanSpeed decodes the value of the fan-speed attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The extractor hood fan speed, as a percentage from 0 to 100.
 func DecodeFanSpeed(value any) (models.ExtractorHoodFanSpeedAttribute, error) {
 	return capabilities.Decode[models.ExtractorHoodFanSpeedAttribute](value)
 }

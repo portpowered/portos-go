@@ -29,11 +29,15 @@ const (
 )
 
 // DecodeOperationMode decodes the value of the operation-mode attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The operation mode the temperature sensor reports.
 func DecodeOperationMode(value any) (models.TemperatureSensorOperationModeAttribute, error) {
 	return capabilities.Decode[models.TemperatureSensorOperationModeAttribute](value)
 }
 
 // DecodeTemperature decodes the value of the temperature attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The temperature the sensor measures, with its scale.
 func DecodeTemperature(value any) (models.TemperatureSensorTemperatureAttribute, error) {
 	return capabilities.Decode[models.TemperatureSensorTemperatureAttribute](value)
 }

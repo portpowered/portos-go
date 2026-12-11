@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeMeasuredValue decodes the value of the measured-value attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The PM10 particle concentration the sensor measures, with its unit.
 func DecodeMeasuredValue(value any) (models.Pm10ConcentrationSensorMeasuredValueAttribute, error) {
 	return capabilities.Decode[models.Pm10ConcentrationSensorMeasuredValueAttribute](value)
 }

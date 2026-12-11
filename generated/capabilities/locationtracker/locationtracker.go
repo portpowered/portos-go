@@ -33,11 +33,15 @@ const (
 )
 
 // StartLocator builds the start-locator message (location-tracker@1.0).
+//
+// Start the tracker's locator signal so you can find it.
 func StartLocator() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStartLocator, Version: Version, Body: models.LocationTrackerInterfaceStartLocatorMessage{}}
 }
 
 // DecodeLocatorSignal decodes the value of the locator-signal attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the tracker's locator signal, such as a beep or light, is on or off.
 func DecodeLocatorSignal(value any) (models.LocationTrackerLocatorSignalAttribute, error) {
 	return capabilities.Decode[models.LocationTrackerLocatorSignalAttribute](value)
 }

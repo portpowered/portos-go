@@ -58,14 +58,14 @@ func DeletePin(body models.SecurityPinInterfaceDeletePinMessage) capabilities.Me
 
 // QueryOperation builds the query-operation message (security-pin@1.0).
 //
-// Retrieve an endpoint-scoped PIN operation result by its original correlation token. Enforce caller and endpoint ownership. Return pin-operation-result, preserving the original operation correlation token in its payload and using this query's correlation token in the response header.
+// Retrieve the result of a PIN operation by its original correlation token. Replies with pin-operation-result; only the owning caller and endpoint can read it.
 func QueryOperation(body models.SecurityPinInterfaceQueryOperationMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageQueryOperation, Version: Version, Body: body}
 }
 
 // QueryPins builds the query-pins message (security-pin@1.0).
 //
-// Query a bounded endpoint-scoped PIN record page. Requires message-send permission. Continuations bind caller, endpoint and page size; return pin-records-report with the request correlation token in its header.
+// Query a bounded page of the endpoint's PIN records. Requires message-send permission. Replies with pin-records-report.
 func QueryPins(body models.SecurityPinInterfaceQueryPinsMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageQueryPins, Version: Version, Body: body}
 }

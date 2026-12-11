@@ -24,32 +24,56 @@ var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: 
 
 // Message names.
 const (
-	MessageDecreaseColorTemperature = "decrease-color-temperature" // direction: in
-	MessageIncreaseColorTemperature = "increase-color-temperature" // direction: in
-	MessageSetColorTemperature      = "set-color-temperature"      // direction: in
+	MessageDecreaseColorTemperature    = "decrease-color-temperature"     // direction: in
+	MessageIncreaseColorTemperature    = "increase-color-temperature"     // direction: in
+	MessageSetColorTemperature         = "set-color-temperature"          // direction: in
+	MessageSetRelativeColorTemperature = "set-relative-color-temperature" // direction: in
 )
 
 // Attribute names.
 const (
 	AttributeColorTemperatureInKelvin = "color-temperature-in-kelvin"
+	AttributeRelativeColorTemperature = "relative-color-temperature"
 )
 
 // DecreaseColorTemperature builds the decrease-color-temperature message (color-temperature@1.0).
+//
+// Lower the color temperature of the light by one step, for a warmer tone.
 func DecreaseColorTemperature() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageDecreaseColorTemperature, Version: Version, Body: models.ColorTemperatureInterfaceDecreaseColorTemperatureMessage{}}
 }
 
 // IncreaseColorTemperature builds the increase-color-temperature message (color-temperature@1.0).
+//
+// Raise the color temperature of the light by one step, for a cooler tone.
 func IncreaseColorTemperature() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageIncreaseColorTemperature, Version: Version, Body: models.ColorTemperatureInterfaceIncreaseColorTemperatureMessage{}}
 }
 
 // SetColorTemperature builds the set-color-temperature message (color-temperature@1.0).
+//
+// Set the color temperature of the light, in degrees Kelvin.
 func SetColorTemperature(body models.ColorTemperatureInterfaceSetColorTemperatureMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetColorTemperature, Version: Version, Body: body}
 }
 
+// SetRelativeColorTemperature builds the set-relative-color-temperature message (color-temperature@1.0).
+//
+// Set white color temperature within the device's physical range. Zero selects its warmest setting and 100 its coolest. Use set-color-temperature only when the target advertises absolute Kelvin control.
+func SetRelativeColorTemperature(body models.ColorTemperatureInterfaceSetRelativeColorTemperatureMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageSetRelativeColorTemperature, Version: Version, Body: body}
+}
+
 // DecodeColorTemperatureInKelvin decodes the value of the color-temperature-in-kelvin attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The color temperature of the light, in degrees Kelvin.
 func DecodeColorTemperatureInKelvin(value any) (models.ColorTemperatureColorTemperatureInKelvinAttribute, error) {
 	return capabilities.Decode[models.ColorTemperatureColorTemperatureInKelvinAttribute](value)
+}
+
+// DecodeRelativeColorTemperature decodes the value of the relative-color-temperature attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// White-temperature setting relative to the device's physical range, from 0 (warmest) to 100 (coolest). It is not an absolute Kelvin value.
+func DecodeRelativeColorTemperature(value any) (models.ColorTemperatureRelativeColorTemperatureAttribute, error) {
+	return capabilities.Decode[models.ColorTemperatureRelativeColorTemperatureAttribute](value)
 }

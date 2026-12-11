@@ -16,90 +16,121 @@ type PluginsService struct {
 	doer Doer
 }
 
-// BeginPluginOAuthAuthorizationParams holds the parameters of beginPluginOAuthAuthorization.
-type BeginPluginOAuthAuthorizationParams struct {
-	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Failed (rolled-back) requests do not consume the key.
+// DeletePluginParams holds the parameters of deletePlugin.
+type DeletePluginParams struct {
+	// Resource namespace
+	//
+	// Path parameter "namespace", required.
+	Namespace string
+	// Principal type
+	//
+	// Path parameter "principalType", required.
+	PrincipalType string
+	// Principal identifier
+	//
+	// Path parameter "principalId", required.
+	PrincipalID string
+	// Plugin resource identifier
+	//
+	// Path parameter "pluginId", required.
+	PluginID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
 	//
 	//
-	// Header parameter "Idempotency-Key", required.
-	IdempotencyKey string
-}
-
-// BeginOAuthAuthorization calls beginPluginOAuthAuthorization: POST /plugin-oauth-authorizations.
-//
-// Begin plugin OAuth authorization
-func (s *PluginsService) BeginOAuthAuthorization(ctx context.Context, params *BeginPluginOAuthAuthorizationParams, body *models.PluginOAuthAuthorizationRequest) (*models.PluginOAuthAuthorizationResponse, error) {
-	var out models.PluginOAuthAuthorizationResponse
-	if params == nil {
-		return nil, missing("beginPluginOAuthAuthorization", "params")
-	}
-	if body == nil {
-		return nil, missing("beginPluginOAuthAuthorization", "body")
-	}
-	req := &Request{OperationID: "beginPluginOAuthAuthorization", Method: "POST", PathTemplate: "/plugin-oauth-authorizations", Auth: true, Idempotent: true}
-	req.Path = "/plugin-oauth-authorizations"
-	req.Header = http.Header{}
-	setHeader(req.Header, "Idempotency-Key", params.IdempotencyKey)
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CompletePluginOAuthAuthorizationParams holds the parameters of completePluginOAuthAuthorization.
-type CompletePluginOAuthAuthorizationParams struct {
-	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Failed (rolled-back) requests do not consume the key.
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
 	//
 	//
-	// Header parameter "Idempotency-Key", required.
-	IdempotencyKey string
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
 }
 
-// CompleteOAuthAuthorization calls completePluginOAuthAuthorization: POST /plugin-oauth-authorization-completions.
-//
-// Complete plugin OAuth authorization
-func (s *PluginsService) CompleteOAuthAuthorization(ctx context.Context, params *CompletePluginOAuthAuthorizationParams, body *models.PluginOAuthCompletionRequest) (*models.PluginOAuthCompletionResponse, error) {
-	var out models.PluginOAuthCompletionResponse
-	if params == nil {
-		return nil, missing("completePluginOAuthAuthorization", "params")
-	}
-	if body == nil {
-		return nil, missing("completePluginOAuthAuthorization", "body")
-	}
-	req := &Request{OperationID: "completePluginOAuthAuthorization", Method: "POST", PathTemplate: "/plugin-oauth-authorization-completions", Auth: true, Idempotent: true}
-	req.Path = "/plugin-oauth-authorization-completions"
-	req.Header = http.Header{}
-	setHeader(req.Header, "Idempotency-Key", params.IdempotencyKey)
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Delete calls deletePlugin: DELETE /plugins.
+// Delete calls deletePlugin: DELETE /{namespace}/{principalType}/{principalId}/plugins/{pluginId}.
 //
 // Delete Plugin
-func (s *PluginsService) Delete(ctx context.Context, body *models.DeletePluginRequest) error {
-	if body == nil {
-		return missing("deletePlugin", "body")
+func (s *PluginsService) Delete(ctx context.Context, params *DeletePluginParams) error {
+	if params == nil {
+		return missing("deletePlugin", "params")
 	}
-	req := &Request{OperationID: "deletePlugin", Method: "DELETE", PathTemplate: "/plugins", Auth: true, Idempotent: true}
-	req.Path = "/plugins"
-	req.Body = body
-	req.ContentType = "application/json"
+	if params.Namespace == "" {
+		return missing("deletePlugin", "namespace")
+	}
+	if params.PrincipalType == "" {
+		return missing("deletePlugin", "principalType")
+	}
+	if params.PrincipalID == "" {
+		return missing("deletePlugin", "principalId")
+	}
+	if params.PluginID == "" {
+		return missing("deletePlugin", "pluginId")
+	}
+	req := &Request{OperationID: "deletePlugin", Method: "DELETE", PathTemplate: "/{namespace}/{principalType}/{principalId}/plugins/{pluginId}", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/plugins/" + pathParam(params.PluginID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
 	return s.doer.Do(ctx, req, nil)
 }
 
-// EnumeratePluginsParams holds the parameters of enumeratePlugins.
-type EnumeratePluginsParams struct {
-	// Space-delimited list of fields to expand (metadata)
+// GetPluginParams holds the parameters of getPlugin.
+type GetPluginParams struct {
+	// Resource namespace
+	//
+	// Path parameter "namespace", required.
+	Namespace string
+	// Principal type
+	//
+	// Path parameter "principalType", required.
+	PrincipalType string
+	// Principal identifier
+	//
+	// Path parameter "principalId", required.
+	PrincipalID string
+	// Plugin resource identifier
+	//
+	// Path parameter "pluginId", required.
+	PluginID string
+}
+
+// Get calls getPlugin: GET /{namespace}/{principalType}/{principalId}/plugins/{pluginId}.
+//
+// Get Plugin
+func (s *PluginsService) Get(ctx context.Context, params *GetPluginParams) (*models.Plugin, error) {
+	var out models.Plugin
+	if params == nil {
+		return nil, missing("getPlugin", "params")
+	}
+	if params.Namespace == "" {
+		return nil, missing("getPlugin", "namespace")
+	}
+	if params.PrincipalType == "" {
+		return nil, missing("getPlugin", "principalType")
+	}
+	if params.PrincipalID == "" {
+		return nil, missing("getPlugin", "principalId")
+	}
+	if params.PluginID == "" {
+		return nil, missing("getPlugin", "pluginId")
+	}
+	req := &Request{OperationID: "getPlugin", Method: "GET", PathTemplate: "/{namespace}/{principalType}/{principalId}/plugins/{pluginId}", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/plugins/" + pathParam(params.PluginID)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPluginsParams holds the parameters of listPlugins.
+type ListPluginsParams struct {
+	// Space-delimited unique projection tokens. metadata expands the public provider declaration; oauth.clientSecret requests the protected OAuth credential projection under its existing authorization rules. Omit this parameter for the default catalog representation.
 	//
 	// Query parameter "expand".
-	Expand []string
+	Expand []models.PluginExpansion
 	// Full path ID of a specific plugin to retrieve (e.g. port1/systems/zero/plugins/{uuid})
 	//
 	// Query parameter "id".
@@ -118,15 +149,15 @@ type EnumeratePluginsParams struct {
 	MaxResults *int64
 }
 
-// Enumerate calls enumeratePlugins: GET /plugins.
+// List calls listPlugins: GET /plugins.
 //
-// Enumerate Plugins
-func (s *PluginsService) Enumerate(ctx context.Context, params *EnumeratePluginsParams) (*models.EnumeratePluginsResponse, error) {
+// List Plugins
+func (s *PluginsService) List(ctx context.Context, params *ListPluginsParams) (*models.EnumeratePluginsResponse, error) {
 	var out models.EnumeratePluginsResponse
 	if params == nil {
-		params = &EnumeratePluginsParams{}
+		params = &ListPluginsParams{}
 	}
-	req := &Request{OperationID: "enumeratePlugins", Method: "GET", PathTemplate: "/plugins", Auth: true, Idempotent: true}
+	req := &Request{OperationID: "listPlugins", Method: "GET", PathTemplate: "/plugins", Auth: true, Idempotent: true}
 	req.Path = "/plugins"
 	req.Query = url.Values{}
 	if params.Expand != nil {
@@ -147,17 +178,17 @@ func (s *PluginsService) Enumerate(ctx context.Context, params *EnumeratePlugins
 	return &out, nil
 }
 
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *PluginsService) EnumerateAll(ctx context.Context, params *EnumeratePluginsParams) iter.Seq2[models.Plugin, error] {
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *PluginsService) ListAll(ctx context.Context, params *ListPluginsParams) iter.Seq2[models.Plugin, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumeratePluginsResponse, error) {
-		var p EnumeratePluginsParams
+		var p ListPluginsParams
 		if params != nil {
 			p = *params
 		}
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.Enumerate(ctx, &p)
+		return s.List(ctx, &p)
 	}, func(r *models.EnumeratePluginsResponse) (items []models.Plugin, next string) {
 		items = []models.Plugin(r.Results)
 		if v1 := r.PaginationContext; v1 != nil {
@@ -169,102 +200,79 @@ func (s *PluginsService) EnumerateAll(ctx context.Context, params *EnumeratePlug
 	})
 }
 
-// Establish calls establishPlugin: POST /plugins/establish.
-//
-// Establish or update a plugin registration
-func (s *PluginsService) Establish(ctx context.Context, body *models.EstablishPluginRequest) (*models.EstablishPluginResponse, error) {
-	var out models.EstablishPluginResponse
-	if body == nil {
-		return nil, missing("establishPlugin", "body")
-	}
-	req := &Request{OperationID: "establishPlugin", Method: "POST", PathTemplate: "/plugins/establish", Auth: true, Idempotent: false}
-	req.Path = "/plugins/establish"
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+// UpsertPluginParams holds the parameters of upsertPlugin.
+type UpsertPluginParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
 }
 
-// AuthCodeExchange calls pluginAuthCodeExchange: POST /plugin-auth-code-exchange.
+// Upsert calls upsertPlugin: POST /plugins.
 //
-// Plugin Auth Code Exchange
-func (s *PluginsService) AuthCodeExchange(ctx context.Context, body *models.PluginAuthCodeExchangeRequest) (*models.PluginOAuthCompletionResponse, error) {
-	var out models.PluginOAuthCompletionResponse
-	if body == nil {
-		return nil, missing("pluginAuthCodeExchange", "body")
-	}
-	req := &Request{OperationID: "pluginAuthCodeExchange", Method: "POST", PathTemplate: "/plugin-auth-code-exchange", Auth: true, Idempotent: false}
-	req.Path = "/plugin-auth-code-exchange"
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// AuthCodeLink calls pluginAuthCodeLink: POST /plugin-auth-code-link.
-//
-// Plugin Auth Code Link
-func (s *PluginsService) AuthCodeLink(ctx context.Context, body *models.PluginAuthCodeLinkRequest) (*models.PluginAuthCodeLinkResponse, error) {
-	var out models.PluginAuthCodeLinkResponse
-	if body == nil {
-		return nil, missing("pluginAuthCodeLink", "body")
-	}
-	req := &Request{OperationID: "pluginAuthCodeLink", Method: "POST", PathTemplate: "/plugin-auth-code-link", Auth: true, Idempotent: false}
-	req.Path = "/plugin-auth-code-link"
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// AuthMultifactorExchange calls pluginAuthMultifactorExchange: POST /plugin-auth-multifactor-exchange.
-//
-// Plugin Auth Multifactor Exchange
-func (s *PluginsService) AuthMultifactorExchange(ctx context.Context, body *models.PluginAuthMultifactorExchangeRequest) error {
-	if body == nil {
-		return missing("pluginAuthMultifactorExchange", "body")
-	}
-	req := &Request{OperationID: "pluginAuthMultifactorExchange", Method: "POST", PathTemplate: "/plugin-auth-multifactor-exchange", Auth: true, Idempotent: false}
-	req.Path = "/plugin-auth-multifactor-exchange"
-	req.Body = body
-	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
-}
-
-// RequestFutureIntegration calls requestFutureIntegration: POST /integration-requests.
-//
-// Join a future integration waitlist
-func (s *PluginsService) RequestFutureIntegration(ctx context.Context, body *models.IntegrationRequest) (*models.RequestFutureIntegrationResponse, error) {
-	var out models.RequestFutureIntegrationResponse
-	if body == nil {
-		return nil, missing("requestFutureIntegration", "body")
-	}
-	req := &Request{OperationID: "requestFutureIntegration", Method: "POST", PathTemplate: "/integration-requests", Auth: false, Idempotent: false}
-	req.Path = "/integration-requests"
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpsertRequest calls upsertPluginRequest: POST /plugins.
-//
-// Upsert Plugin Request
-func (s *PluginsService) UpsertRequest(ctx context.Context, body *models.UpsertPluginRequest) (*models.UpsertPluginResponse, error) {
+// Upsert Plugin
+func (s *PluginsService) Upsert(ctx context.Context, params *UpsertPluginParams, body *models.UpsertPluginRequest) (*models.UpsertPluginResponse, error) {
 	var out models.UpsertPluginResponse
-	if body == nil {
-		return nil, missing("upsertPluginRequest", "body")
+	if params == nil {
+		params = &UpsertPluginParams{}
 	}
-	req := &Request{OperationID: "upsertPluginRequest", Method: "POST", PathTemplate: "/plugins", Auth: true, Idempotent: false}
+	if body == nil {
+		return nil, missing("upsertPlugin", "body")
+	}
+	req := &Request{OperationID: "upsertPlugin", Method: "POST", PathTemplate: "/plugins", Auth: true, Idempotent: true}
 	req.Path = "/plugins"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
+	req.Body = body
+	req.ContentType = "application/json"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpsertPluginAuthCodeExchangeParams holds the parameters of upsertPluginAuthCodeExchange.
+type UpsertPluginAuthCodeExchangeParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+}
+
+// UpsertAuthCodeExchange calls upsertPluginAuthCodeExchange: POST /plugin-auth-code-exchanges.
+//
+// # Create Plugin Auth Code Exchanges Request
+//
+// OAuth scopes: endpoint:write.
+func (s *PluginsService) UpsertAuthCodeExchange(ctx context.Context, params *UpsertPluginAuthCodeExchangeParams, body *models.PluginAuthCodeExchangeRequest) (*models.PluginOAuthCompletionResponse, error) {
+	var out models.PluginOAuthCompletionResponse
+	if params == nil {
+		params = &UpsertPluginAuthCodeExchangeParams{}
+	}
+	if body == nil {
+		return nil, missing("upsertPluginAuthCodeExchange", "body")
+	}
+	req := &Request{OperationID: "upsertPluginAuthCodeExchange", Method: "POST", PathTemplate: "/plugin-auth-code-exchanges", Auth: true, Idempotent: true}
+	req.Path = "/plugin-auth-code-exchanges"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {

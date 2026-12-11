@@ -5,6 +5,7 @@ package api
 import (
 	"context"
 	"iter"
+	"net/http"
 	"net/url"
 
 	"github.com/portpowered/portos-go/generated/models"
@@ -15,20 +16,75 @@ type RoutesService struct {
 	doer Doer
 }
 
-// Delete calls deleteRoute: DELETE /routes.
+// DeleteRouteParams holds the parameters of deleteRoute.
+type DeleteRouteParams struct {
+	// URL-encoded complete route identifier.
+	//
+	// Path parameter "id", required.
+	ID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
+}
+
+// Delete calls deleteRoute: DELETE /routes/{id}.
 //
 // # Delete Route
 //
 // OAuth scopes: endpoint:write.
-func (s *RoutesService) Delete(ctx context.Context, body *models.DeleteRouteRequest) error {
-	if body == nil {
-		return missing("deleteRoute", "body")
+func (s *RoutesService) Delete(ctx context.Context, params *DeleteRouteParams) error {
+	if params == nil {
+		return missing("deleteRoute", "params")
 	}
-	req := &Request{OperationID: "deleteRoute", Method: "DELETE", PathTemplate: "/routes", Auth: true, Idempotent: true}
-	req.Path = "/routes"
-	req.Body = body
-	req.ContentType = "application/json"
+	if params.ID == "" {
+		return missing("deleteRoute", "id")
+	}
+	req := &Request{OperationID: "deleteRoute", Method: "DELETE", PathTemplate: "/routes/{id}", Auth: true, Idempotent: true}
+	req.Path = "/routes/" + pathParam(params.ID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
 	return s.doer.Do(ctx, req, nil)
+}
+
+// GetRouteParams holds the parameters of getRoute.
+type GetRouteParams struct {
+	// URL-encoded complete route identifier.
+	//
+	// Path parameter "id", required.
+	ID string
+}
+
+// GetRoute calls getRoute: GET /routes/{id}.
+//
+// # Get Route
+//
+// OAuth scopes: endpoint:read.
+func (s *RoutesService) GetRoute(ctx context.Context, params *GetRouteParams) (*models.Route, error) {
+	var out models.Route
+	if params == nil {
+		return nil, missing("getRoute", "params")
+	}
+	if params.ID == "" {
+		return nil, missing("getRoute", "id")
+	}
+	req := &Request{OperationID: "getRoute", Method: "GET", PathTemplate: "/routes/{id}", Auth: true, Idempotent: true}
+	req.Path = "/routes/" + pathParam(params.ID)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // GetRoutesParams holds the parameters of getRoutes.
@@ -55,19 +111,19 @@ type GetRoutesParams struct {
 	NextToken *string
 	// Maximum number of results to return in one page.
 	//
-	// Defaults to 10. Values from 1 through 100 are accepted.
+	// Defaults to 100. Values from 1 through 100 are accepted.
 	//
 	//
 	// Query parameter "maxResults".
 	MaxResults *int64
 }
 
-// Get calls getRoutes: GET /routes.
+// GetRoutes calls getRoutes: GET /routes.
 //
 // # Get Routes
 //
 // OAuth scopes: endpoint:read.
-func (s *RoutesService) Get(ctx context.Context, params *GetRoutesParams) (*models.EnumerateRoutesResponse, error) {
+func (s *RoutesService) GetRoutes(ctx context.Context, params *GetRoutesParams) (*models.EnumerateRoutesResponse, error) {
 	var out models.EnumerateRoutesResponse
 	if params == nil {
 		params = &GetRoutesParams{}
@@ -93,8 +149,8 @@ func (s *RoutesService) Get(ctx context.Context, params *GetRoutesParams) (*mode
 	return &out, nil
 }
 
-// GetAll iterates over the results of every page of Get, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *RoutesService) GetAll(ctx context.Context, params *GetRoutesParams) iter.Seq2[models.Route, error] {
+// GetRoutesAll iterates over the results of every page of GetRoutes, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *RoutesService) GetRoutesAll(ctx context.Context, params *GetRoutesParams) iter.Seq2[models.Route, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateRoutesResponse, error) {
 		var p GetRoutesParams
 		if params != nil {
@@ -103,7 +159,7 @@ func (s *RoutesService) GetAll(ctx context.Context, params *GetRoutesParams) ite
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.Get(ctx, &p)
+		return s.GetRoutes(ctx, &p)
 	}, func(r *models.EnumerateRoutesResponse) (items []models.Route, next string) {
 		items = []models.Route(r.Results)
 		if v1 := r.PaginationContext; v1 != nil {
@@ -115,18 +171,19 @@ func (s *RoutesService) GetAll(ctx context.Context, params *GetRoutesParams) ite
 	})
 }
 
-// Synchronize calls synchronizeRoutes: POST /discovery.
-//
-// Synchronize Plugin Routes via Discovery
-func (s *RoutesService) Synchronize(ctx context.Context, body *models.SynchronizationRequest) error {
-	if body == nil {
-		return missing("synchronizeRoutes", "body")
-	}
-	req := &Request{OperationID: "synchronizeRoutes", Method: "POST", PathTemplate: "/discovery", Auth: true, Idempotent: false}
-	req.Path = "/discovery"
-	req.Body = body
-	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
+// UpsertRouteParams holds the parameters of upsertRoute.
+type UpsertRouteParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
 }
 
 // Upsert calls upsertRoute: POST /routes.
@@ -134,13 +191,63 @@ func (s *RoutesService) Synchronize(ctx context.Context, body *models.Synchroniz
 // # Upsert Route
 //
 // OAuth scopes: endpoint:write.
-func (s *RoutesService) Upsert(ctx context.Context, body *models.UpsertRouteRequest) error {
-	if body == nil {
-		return missing("upsertRoute", "body")
+func (s *RoutesService) Upsert(ctx context.Context, params *UpsertRouteParams, body *models.UpsertRouteRequest) (*models.Route, error) {
+	var out models.Route
+	if params == nil {
+		params = &UpsertRouteParams{}
 	}
-	req := &Request{OperationID: "upsertRoute", Method: "POST", PathTemplate: "/routes", Auth: true, Idempotent: false}
+	if body == nil {
+		return nil, missing("upsertRoute", "body")
+	}
+	req := &Request{OperationID: "upsertRoute", Method: "POST", PathTemplate: "/routes", Auth: true, Idempotent: true}
 	req.Path = "/routes"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpsertRoutesBatchParams holds the parameters of upsertRoutesBatch.
+type UpsertRoutesBatchParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+}
+
+// UpsertBatch calls upsertRoutesBatch: POST /routes-manage.
+//
+// Manage Provider Routes
+func (s *RoutesService) UpsertBatch(ctx context.Context, params *UpsertRoutesBatchParams, body *models.RoutesManageRequest) (*models.RoutesManageResponse, error) {
+	var out models.RoutesManageResponse
+	if params == nil {
+		params = &UpsertRoutesBatchParams{}
+	}
+	if body == nil {
+		return nil, missing("upsertRoutesBatch", "body")
+	}
+	req := &Request{OperationID: "upsertRoutesBatch", Method: "POST", PathTemplate: "/routes-manage", Auth: true, Idempotent: true}
+	req.Path = "/routes-manage"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	req.Body = body
+	req.ContentType = "application/json"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }

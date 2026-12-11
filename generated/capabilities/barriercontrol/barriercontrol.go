@@ -36,26 +36,36 @@ const (
 )
 
 // Close builds the close message (barrier-control@1.0).
+//
+// Close the barrier.
 func Close() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageClose, Version: Version, Body: models.BarrierControlInterfaceCloseMessage{}}
 }
 
 // GoToPosition builds the go-to-position message (barrier-control@1.0).
+//
+// Move the barrier to a position, as a percentage from 0 to 100.
 func GoToPosition(body models.BarrierControlInterfaceGoToPositionMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageGoToPosition, Version: Version, Body: body}
 }
 
 // Open builds the open message (barrier-control@1.0).
+//
+// Open the barrier.
 func Open() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageOpen, Version: Version, Body: models.BarrierControlInterfaceOpenMessage{}}
 }
 
 // DecodeBarrierPosition decodes the value of the barrier-position attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// How far a barrier, such as a garage door or gate, is open, as a percentage from 0 to 100.
 func DecodeBarrierPosition(value any) (models.BarrierControlBarrierPositionAttribute, error) {
 	return capabilities.Decode[models.BarrierControlBarrierPositionAttribute](value)
 }
 
 // DecodeBarrierState decodes the value of the barrier-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the barrier is open, closed, opening, closing or stopped.
 func DecodeBarrierState(value any) (models.BarrierControlBarrierStateAttribute, error) {
 	return capabilities.Decode[models.BarrierControlBarrierStateAttribute](value)
 }

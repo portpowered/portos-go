@@ -5,6 +5,7 @@ package api
 import (
 	"context"
 	"iter"
+	"net/http"
 	"net/url"
 
 	"github.com/portpowered/portos-go/generated/models"
@@ -17,44 +18,74 @@ type PrincipalsService struct {
 
 // DeletePrincipalParams holds the parameters of deletePrincipal.
 type DeletePrincipalParams struct {
-	// The namespace of the principal that the flow belongs to.
-	//
-	// Path parameter "namespace", required.
-	Namespace string
-	// The type of principal that the flow belongs to.
-	//
-	// Path parameter "principalType", required.
-	PrincipalType string
-	// The ID of the principal that the flow belongs to.
+	// Server-assigned principal identifier or its final ID segment.
 	//
 	// Path parameter "principalId", required.
 	PrincipalID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
 }
 
-// Delete calls deletePrincipal: DELETE /{namespace}/{principalType}/{principalId}.
+// Delete calls deletePrincipal: DELETE /principals/{principalId}.
 //
 // Delete Principal
 func (s *PrincipalsService) Delete(ctx context.Context, params *DeletePrincipalParams) error {
 	if params == nil {
 		return missing("deletePrincipal", "params")
 	}
-	if params.Namespace == "" {
-		return missing("deletePrincipal", "namespace")
-	}
-	if params.PrincipalType == "" {
-		return missing("deletePrincipal", "principalType")
-	}
 	if params.PrincipalID == "" {
 		return missing("deletePrincipal", "principalId")
 	}
-	req := &Request{OperationID: "deletePrincipal", Method: "DELETE", PathTemplate: "/{namespace}/{principalType}/{principalId}", Auth: true, Idempotent: true}
-	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID)
+	req := &Request{OperationID: "deletePrincipal", Method: "DELETE", PathTemplate: "/principals/{principalId}", Auth: true, Idempotent: true}
+	req.Path = "/principals/" + pathParam(params.PrincipalID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
 	return s.doer.Do(ctx, req, nil)
 }
 
-// EnumeratePrincipalsParams holds the parameters of enumeratePrincipals.
-type EnumeratePrincipalsParams struct {
-	// Owner whose principals to list. Defaults to the authenticated caller when ID is not supplied. A different owner requires principal-read permission for each returned principal.
+// GetPrincipalParams holds the parameters of getPrincipal.
+type GetPrincipalParams struct {
+	// Server-assigned principal identifier or its final ID segment.
+	//
+	// Path parameter "principalId", required.
+	PrincipalID string
+}
+
+// Get calls getPrincipal: GET /principals/{principalId}.
+//
+// Get Principal
+func (s *PrincipalsService) Get(ctx context.Context, params *GetPrincipalParams) (*models.Principal, error) {
+	var out models.Principal
+	if params == nil {
+		return nil, missing("getPrincipal", "params")
+	}
+	if params.PrincipalID == "" {
+		return nil, missing("getPrincipal", "principalId")
+	}
+	req := &Request{OperationID: "getPrincipal", Method: "GET", PathTemplate: "/principals/{principalId}", Auth: true, Idempotent: true}
+	req.Path = "/principals/" + pathParam(params.PrincipalID)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPrincipalsParams holds the parameters of listPrincipals.
+type ListPrincipalsParams struct {
+	// Owner whose principals to list. Defaults to the authenticated caller when ID is not supplied. A different owner requires principal-read permission for each returned principal. `~any` selects every customer owner and requires principal-read on `port1/principals/*/principals/*`.
 	//
 	// Query parameter "owner".
 	Owner *string
@@ -80,22 +111,22 @@ type EnumeratePrincipalsParams struct {
 	NextToken *string
 	// Maximum number of results to return in one page.
 	//
-	// Defaults to 10. Values from 1 through 100 are accepted.
+	// Defaults to 100. Values from 1 through 100 are accepted.
 	//
 	//
 	// Query parameter "maxResults".
 	MaxResults *int64
 }
 
-// Enumerate calls enumeratePrincipals: GET /principals.
+// List calls listPrincipals: GET /principals.
 //
 // Enumerate Principals
-func (s *PrincipalsService) Enumerate(ctx context.Context, params *EnumeratePrincipalsParams) (*models.EnumeratePrincipalsResponse, error) {
+func (s *PrincipalsService) List(ctx context.Context, params *ListPrincipalsParams) (*models.EnumeratePrincipalsResponse, error) {
 	var out models.EnumeratePrincipalsResponse
 	if params == nil {
-		params = &EnumeratePrincipalsParams{}
+		params = &ListPrincipalsParams{}
 	}
-	req := &Request{OperationID: "enumeratePrincipals", Method: "GET", PathTemplate: "/principals", Auth: true, Idempotent: true}
+	req := &Request{OperationID: "listPrincipals", Method: "GET", PathTemplate: "/principals", Auth: true, Idempotent: true}
 	req.Path = "/principals"
 	req.Query = url.Values{}
 	if params.Owner != nil {
@@ -119,17 +150,17 @@ func (s *PrincipalsService) Enumerate(ctx context.Context, params *EnumeratePrin
 	return &out, nil
 }
 
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *PrincipalsService) EnumerateAll(ctx context.Context, params *EnumeratePrincipalsParams) iter.Seq2[models.Principal, error] {
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *PrincipalsService) ListAll(ctx context.Context, params *ListPrincipalsParams) iter.Seq2[models.Principal, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumeratePrincipalsResponse, error) {
-		var p EnumeratePrincipalsParams
+		var p ListPrincipalsParams
 		if params != nil {
 			p = *params
 		}
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.Enumerate(ctx, &p)
+		return s.List(ctx, &p)
 	}, func(r *models.EnumeratePrincipalsResponse) (items []models.Principal, next string) {
 		items = []models.Principal(r.Results)
 		if v1 := r.PaginationContext; v1 != nil {
@@ -141,34 +172,41 @@ func (s *PrincipalsService) EnumerateAll(ctx context.Context, params *EnumerateP
 	})
 }
 
-// RaiseAnonymous calls raiseAnonymousPrincipal: POST /auth/raise.
-//
-// Merge anonymous principal into real identity
-func (s *PrincipalsService) RaiseAnonymous(ctx context.Context, body *models.RaiseAnonymousPrincipalRequest) (*models.GenerateTokenResponse, error) {
-	var out models.GenerateTokenResponse
-	if body == nil {
-		return nil, missing("raiseAnonymousPrincipal", "body")
-	}
-	req := &Request{OperationID: "raiseAnonymousPrincipal", Method: "POST", PathTemplate: "/auth/raise", Auth: false, Idempotent: false}
-	req.Path = "/auth/raise"
-	req.Body = body
-	req.ContentType = "application/x-www-form-urlencoded"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+// UpsertPrincipalParams holds the parameters of upsertPrincipal.
+type UpsertPrincipalParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
 }
 
 // Upsert calls upsertPrincipal: POST /principals.
 //
 // Upsert Principal
-func (s *PrincipalsService) Upsert(ctx context.Context, body *models.UpsertPrincipalRequest) (*models.UpsertPrincipalResponse, error) {
+func (s *PrincipalsService) Upsert(ctx context.Context, params *UpsertPrincipalParams, body *models.UpsertPrincipalRequest) (*models.UpsertPrincipalResponse, error) {
 	var out models.UpsertPrincipalResponse
+	if params == nil {
+		params = &UpsertPrincipalParams{}
+	}
 	if body == nil {
 		return nil, missing("upsertPrincipal", "body")
 	}
-	req := &Request{OperationID: "upsertPrincipal", Method: "POST", PathTemplate: "/principals", Auth: true, Idempotent: false}
+	req := &Request{OperationID: "upsertPrincipal", Method: "POST", PathTemplate: "/principals", Auth: true, Idempotent: true}
 	req.Path = "/principals"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {

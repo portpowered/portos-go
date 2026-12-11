@@ -51,12 +51,12 @@ type AccessControlRule struct {
 	// The quoted strong entity tag of the access control rule, for If-Match
 	//
 	// Read-only: set by the server.
-	Etag *string `json:"etag,omitempty"`
+	Etag string `json:"etag"`
 	// The ID of the access control rule
-	ID *string `json:"id,omitempty"`
+	ID string `json:"id"`
 	// The identity permissions are granted to
 	Identity string `json:"identity"`
-	// The operation that the identity is granted to perform on a resource. A Universal resource identifier namespaced under port1/endpoint/read
+	// The operation that the identity is granted to perform on a resource. A Universal resource identifier namespaced under port1/systems/zero/operations/
 	Operation string `json:"operation"`
 	// The owner of the access control rule
 	Owner string `json:"owner"`
@@ -100,13 +100,7 @@ type AccessControlRuleCondition struct {
 	Value string `json:"value"`
 }
 
-// AddEndpointGroupMembersRequest: Request payload for adding endpoint members to an endpoint group. Each added member must be the ID of an existing endpoint the caller can read; a malformed ID is BAD_REQUEST, and a missing or unreadable endpoint is NOT_FOUND.
-type AddEndpointGroupMembersRequest struct {
-	// List of member IDs to add to the group
-	MemberEndpointIDs []string `json:"memberEndpointIds"`
-}
-
-// AirQualitySensorAirQualityIndexAttribute is generated from the Port OS contract.
+// AirQualitySensorAirQualityIndexAttribute: The air quality index the device reports, with the standard the value is measured in.
 type AirQualitySensorAirQualityIndexAttribute struct {
 	// Air quality standard
 	Standard AirQualitySensorAirQualityIndexAttributeStandard `json:"standard"`
@@ -120,7 +114,20 @@ type AirQualitySensorConfiguration struct {
 	SupportedStandards []AirQualitySensorConfigurationSupportedStandardsItem `json:"supportedStandards,omitempty"`
 }
 
-// AirQualitySensorInterfaceGetAirQualityMessage is generated from the Port OS contract.
+// AirQualitySensorInterfaceAirQualityIndexAttribute: The air quality index the device reports, with the standard the value is measured in.
+type AirQualitySensorInterfaceAirQualityIndexAttribute struct {
+	Standard AirQualityStandard `json:"standard"`
+	// Air quality index value
+	Value int64 `json:"value"`
+}
+
+// AirQualitySensorInterfaceConfiguration is generated from the Port OS contract.
+type AirQualitySensorInterfaceConfiguration struct {
+	// Supported air quality standards
+	SupportedStandards []AirQualityStandard `json:"supportedStandards,omitempty"`
+}
+
+// AirQualitySensorInterfaceGetAirQualityMessage: Ask the device to report its current air quality reading.
 type AirQualitySensorInterfaceGetAirQualityMessage struct {
 }
 
@@ -128,15 +135,35 @@ type AirQualitySensorInterfaceGetAirQualityMessage struct {
 type AirQualitySensorInterfaceGetAirQualityMessageEnvelope struct {
 	Body AirQualitySensorInterfaceGetAirQualityMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           AirQualitySensorInterfaceGetAirQualityMessageHeader `json:"header"`
+}
+
+// AirQualitySensorInterfaceGetAirQualityMessageHeader: Identifies this capability message.
+type AirQualitySensorInterfaceGetAirQualityMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      AirQualitySensorInterfaceGetAirQualityMessageHeaderName      `json:"name"`
+	Namespace AirQualitySensorInterfaceGetAirQualityMessageHeaderNamespace `json:"namespace"`
+	Version   AirQualitySensorInterfaceGetAirQualityMessageHeaderVersion   `json:"version"`
 }
 
 // AlarmAlarmStateAttribute: Alarm state.
 type AlarmAlarmStateAttribute struct {
 	// Whether the audible alarm is currently sounding.
 	Active bool `json:"active"`
+}
+
+// AlarmInterfaceAlarmStateAttribute: Alarm state.
+type AlarmInterfaceAlarmStateAttribute struct {
+	// Whether the audible alarm is currently sounding.
+	Active bool `json:"active"`
+}
+
+// AlarmInterfaceConfiguration: Controls an audible alarm on cameras, sirens and smoke/CO alarms. Advertise only implemented operations.
+type AlarmInterfaceConfiguration struct {
 }
 
 // AlarmInterfaceRingAlarmMessage: Sound the endpoint alarm. Requires an endpoint with an alarm actuator.
@@ -147,12 +174,22 @@ type AlarmInterfaceRingAlarmMessage struct {
 type AlarmInterfaceRingAlarmMessageEnvelope struct {
 	Body AlarmInterfaceRingAlarmMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                              `json:"correlationToken,omitempty"`
+	Header           AlarmInterfaceRingAlarmMessageHeader `json:"header"`
 }
 
-// AlarmInterfaceSilenceAlarmMessage is generated from the Port OS contract.
+// AlarmInterfaceRingAlarmMessageHeader: Identifies this capability message.
+type AlarmInterfaceRingAlarmMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                       `json:"id,omitempty"`
+	Name      AlarmInterfaceRingAlarmMessageHeaderName      `json:"name"`
+	Namespace AlarmInterfaceRingAlarmMessageHeaderNamespace `json:"namespace"`
+	Version   AlarmInterfaceRingAlarmMessageHeaderVersion   `json:"version"`
+}
+
+// AlarmInterfaceSilenceAlarmMessage: Silence an alarm that is sounding. Requires an endpoint that can silence its alarm.
 type AlarmInterfaceSilenceAlarmMessage struct {
 }
 
@@ -160,12 +197,22 @@ type AlarmInterfaceSilenceAlarmMessage struct {
 type AlarmInterfaceSilenceAlarmMessageEnvelope struct {
 	Body AlarmInterfaceSilenceAlarmMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           AlarmInterfaceSilenceAlarmMessageHeader `json:"header"`
 }
 
-// AlarmInterfaceTestAlarmMessage is generated from the Port OS contract.
+// AlarmInterfaceSilenceAlarmMessageHeader: Identifies this capability message.
+type AlarmInterfaceSilenceAlarmMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      AlarmInterfaceSilenceAlarmMessageHeaderName      `json:"name"`
+	Namespace AlarmInterfaceSilenceAlarmMessageHeaderNamespace `json:"namespace"`
+	Version   AlarmInterfaceSilenceAlarmMessageHeaderVersion   `json:"version"`
+}
+
+// AlarmInterfaceTestAlarmMessage: Run the alarm self-test so you can confirm the siren works. Requires an endpoint that supports alarm testing.
 type AlarmInterfaceTestAlarmMessage struct {
 }
 
@@ -173,9 +220,19 @@ type AlarmInterfaceTestAlarmMessage struct {
 type AlarmInterfaceTestAlarmMessageEnvelope struct {
 	Body AlarmInterfaceTestAlarmMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                              `json:"correlationToken,omitempty"`
+	Header           AlarmInterfaceTestAlarmMessageHeader `json:"header"`
+}
+
+// AlarmInterfaceTestAlarmMessageHeader: Identifies this capability message.
+type AlarmInterfaceTestAlarmMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                       `json:"id,omitempty"`
+	Name      AlarmInterfaceTestAlarmMessageHeaderName      `json:"name"`
+	Namespace AlarmInterfaceTestAlarmMessageHeaderNamespace `json:"namespace"`
+	Version   AlarmInterfaceTestAlarmMessageHeaderVersion   `json:"version"`
 }
 
 // Album: Album information
@@ -191,37 +248,45 @@ type Album struct {
 // ApiKeySecret is generated from the Port OS contract.
 type ApiKeySecret struct {
 	// The API key value (e.g. for OpenRouter, Anthropic, OpenAI, or other API-key-based services)
-	APIKey string `json:"apiKey"`
+	APIKey *string `json:"apiKey,omitempty"`
+	// Optional endpoint URL for an API-compatible provider
+	EndpointURL *string `json:"endpointUrl,omitempty"`
 	// The quoted strong entity tag of the secret, derived from its stored version
 	//
 	// Read-only: set by the server.
 	Etag *string `json:"etag,omitempty"`
-	// The unique identifier for the secret
-	ID    string     `json:"id"`
+	// Server-assigned identifier; omit to create, name an existing secret to replace
+	ID *string `json:"id,omitempty"`
+	// Read-only: set by the server.
 	Owner *Principal `json:"owner,omitempty"`
 	// The owner ID of the secret
+	//
+	// Read-only: set by the server.
 	OwnerID *string `json:"ownerId,omitempty"`
-	// The secret type
-	Type string `json:"type"`
+	// The canonical secret discriminator
+	Type ApiKeySecretType `json:"type"`
 }
 
 // ApplePushNotificationAuthTokenSecret is generated from the Port OS contract.
 type ApplePushNotificationAuthTokenSecret struct {
 	// The Apple Push Notification private key (P8 file)
-	AuthKey []byte `json:"authKey,omitempty"`
+	AuthKey *string `json:"authKey,omitempty"`
 	// The quoted strong entity tag of the secret, derived from its stored version
 	//
 	// Read-only: set by the server.
 	Etag *string `json:"etag,omitempty"`
-	// The unique identifier for the secret
-	ID string `json:"id"`
+	// Server-assigned identifier; omit to create, name an existing secret to replace
+	ID *string `json:"id,omitempty"`
 	// The Apple Push Notification key ID
-	KeyID string     `json:"keyId"`
+	KeyID string `json:"keyId"`
+	// Read-only: set by the server.
 	Owner *Principal `json:"owner,omitempty"`
 	// The owner ID of the secret
+	//
+	// Read-only: set by the server.
 	OwnerID *string `json:"ownerId,omitempty"`
-	// The secret type
-	Type string `json:"type"`
+	// The canonical secret discriminator
+	Type ApplePushNotificationAuthTokenSecretType `json:"type"`
 }
 
 // ApplePushNotificationPlugin is generated from the Port OS contract.
@@ -243,16 +308,24 @@ type ApplePushNotificationPlugin struct {
 	Entries []PluginEntry `json:"entries,omitempty"`
 	// The environment to push against
 	Environment ApplePushNotificationPluginEnvironment `json:"environment"`
+	// Strong opaque revision tag for this persisted plugin. Copy it unchanged to If-Match on replacement or deletion.
+	//
+	// Read-only: set by the server.
+	Etag string `json:"etag"`
 	// Icon identifier from plugin metadata (populated when expand=metadata)
 	Icon *string `json:"icon,omitempty"`
 	// The unique identifier for the plugin
 	ID string `json:"id"`
 	// The key ID of the application receiving notifications
-	KeyID       string                     `json:"keyId"`
-	Multifactor *PluginMetadataMultifactor `json:"multifactor,omitempty"`
-	Name        *TypeValue                 `json:"name,omitempty"`
-	OAuth       *PluginMetadataOAuth       `json:"oauth,omitempty"`
-	Owner       *Principal                 `json:"owner,omitempty"`
+	KeyID string `json:"keyId"`
+	// The admitted public declaration for a registered external plugin; no credentials or executable implementation are included.
+	//
+	// Read-only: set by the server.
+	ManifestDocument *PluginManifestDocument    `json:"manifestDocument,omitempty"`
+	Multifactor      *PluginMetadataMultifactor `json:"multifactor,omitempty"`
+	Name             *TypeValue                 `json:"name,omitempty"`
+	OAuth            *PluginMetadataOAuth       `json:"oauth,omitempty"`
+	Owner            *Principal                 `json:"owner,omitempty"`
 	// Regionalizations the plugin supports (populated when expand=metadata)
 	Regionalizations []PluginRegionalization `json:"regionalizations,omitempty"`
 	// List of associated resource groups
@@ -264,6 +337,25 @@ type ApplePushNotificationPlugin struct {
 	// The topic for the notification (usually the app's bundle ID)
 	Topic string `json:"topic"`
 	Type  string `json:"type"`
+}
+
+// ApplePushNotificationPluginInputConstraint: Requires the complete Apple push registration settings within the closed plugin write document.
+type ApplePushNotificationPluginInputConstraint struct {
+	Type *PluginType `json:"type,omitempty"`
+}
+
+// ApplePushNotificationSecret: APNS authentication token secret (required when creating an APPLE_PUSH_NOTIFICATION plugin with new credentials)
+type ApplePushNotificationSecret struct {
+	// The Apple Push Notification private key (P8 file contents)
+	AuthKey string `json:"authKey"`
+}
+
+// ApplicationInfo: An application reference
+type ApplicationInfo struct {
+	// Application ID
+	ApplicationID string `json:"applicationId"`
+	// Catalog vendor ID
+	CatalogVendorID int64 `json:"catalogVendorId"`
 }
 
 // ApplicationInterface is generated from the Port OS contract.
@@ -294,7 +386,7 @@ type ApplicationInterfaceMessage struct {
 	Name string `json:"name"`
 }
 
-// ApplicationLauncherApplicationListAttribute is generated from the Port OS contract.
+// ApplicationLauncherApplicationListAttribute: The applications the device can launch, as reported by the device.
 type ApplicationLauncherApplicationListAttribute struct {
 	Applications []ApplicationLauncherApplicationListAttributeApplicationsItem `json:"applications"`
 }
@@ -313,7 +405,7 @@ type ApplicationLauncherConfiguration struct {
 	CatalogVendorID *int64 `json:"catalogVendorId,omitempty"`
 }
 
-// ApplicationLauncherCurrentApplicationAttribute is generated from the Port OS contract.
+// ApplicationLauncherCurrentApplicationAttribute: The application that is open on the device now, identified by its catalog vendor and application ID.
 type ApplicationLauncherCurrentApplicationAttribute struct {
 	// Application ID
 	ApplicationID *string `json:"applicationId,omitempty"`
@@ -321,7 +413,26 @@ type ApplicationLauncherCurrentApplicationAttribute struct {
 	CatalogVendorID *int64 `json:"catalogVendorId,omitempty"`
 }
 
-// ApplicationLauncherInterfaceLaunchApplicationMessage is generated from the Port OS contract.
+// ApplicationLauncherInterfaceApplicationListAttribute: The applications the device can launch, as reported by the device.
+type ApplicationLauncherInterfaceApplicationListAttribute struct {
+	Applications []ApplicationInfo `json:"applications"`
+}
+
+// ApplicationLauncherInterfaceConfiguration is generated from the Port OS contract.
+type ApplicationLauncherInterfaceConfiguration struct {
+	// Catalog vendor ID
+	CatalogVendorID *int64 `json:"catalogVendorId,omitempty"`
+}
+
+// ApplicationLauncherInterfaceCurrentApplicationAttribute: The application that is open on the device now, identified by its catalog vendor and application ID.
+type ApplicationLauncherInterfaceCurrentApplicationAttribute struct {
+	// Application ID
+	ApplicationID *string `json:"applicationId,omitempty"`
+	// Catalog vendor ID
+	CatalogVendorID *int64 `json:"catalogVendorId,omitempty"`
+}
+
+// ApplicationLauncherInterfaceLaunchApplicationMessage: Open an application on the device. Optionally pass data for the application to start with.
 type ApplicationLauncherInterfaceLaunchApplicationMessage struct {
 	// Application ID
 	ApplicationID string `json:"applicationId"`
@@ -335,12 +446,22 @@ type ApplicationLauncherInterfaceLaunchApplicationMessage struct {
 type ApplicationLauncherInterfaceLaunchApplicationMessageEnvelope struct {
 	Body ApplicationLauncherInterfaceLaunchApplicationMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           ApplicationLauncherInterfaceLaunchApplicationMessageHeader `json:"header"`
 }
 
-// ApplicationLauncherInterfaceStopApplicationMessage is generated from the Port OS contract.
+// ApplicationLauncherInterfaceLaunchApplicationMessageHeader: Identifies this capability message.
+type ApplicationLauncherInterfaceLaunchApplicationMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      ApplicationLauncherInterfaceLaunchApplicationMessageHeaderName      `json:"name"`
+	Namespace ApplicationLauncherInterfaceLaunchApplicationMessageHeaderNamespace `json:"namespace"`
+	Version   ApplicationLauncherInterfaceLaunchApplicationMessageHeaderVersion   `json:"version"`
+}
+
+// ApplicationLauncherInterfaceStopApplicationMessage: Close an application that is running on the device.
 type ApplicationLauncherInterfaceStopApplicationMessage struct {
 	// Application ID
 	ApplicationID string `json:"applicationId"`
@@ -352,9 +473,19 @@ type ApplicationLauncherInterfaceStopApplicationMessage struct {
 type ApplicationLauncherInterfaceStopApplicationMessageEnvelope struct {
 	Body ApplicationLauncherInterfaceStopApplicationMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           ApplicationLauncherInterfaceStopApplicationMessageHeader `json:"header"`
+}
+
+// ApplicationLauncherInterfaceStopApplicationMessageHeader: Identifies this capability message.
+type ApplicationLauncherInterfaceStopApplicationMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      ApplicationLauncherInterfaceStopApplicationMessageHeaderName      `json:"name"`
+	Namespace ApplicationLauncherInterfaceStopApplicationMessageHeaderNamespace `json:"namespace"`
+	Version   ApplicationLauncherInterfaceStopApplicationMessageHeaderVersion   `json:"version"`
 }
 
 // Artist: Artist information
@@ -363,6 +494,169 @@ type Artist struct {
 	ID string `json:"id"`
 	// Artist name
 	Name string `json:"name"`
+}
+
+// AssistantSessionInterfaceConfiguration: A device that runs a voice assistant on its own hardware, such as a smart display. It lets an agent start a conversation on it and follow its state.
+type AssistantSessionInterfaceConfiguration struct {
+}
+
+// AssistantSessionInterfaceEndSessionMessage: End a session at once, in any state. Ending a session that already ended succeeds. The device then sends session-ended with reason REMOTE.
+type AssistantSessionInterfaceEndSessionMessage struct {
+	SessionID string `json:"sessionId"`
+}
+
+// AssistantSessionInterfaceEndSessionMessageEnvelope: The `end-session` message (version 1.0) of the `port1/systems/zero/capability-interfaces/assistant-session` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type AssistantSessionInterfaceEndSessionMessageEnvelope struct {
+	Body AssistantSessionInterfaceEndSessionMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           AssistantSessionInterfaceEndSessionMessageHeader `json:"header"`
+}
+
+// AssistantSessionInterfaceEndSessionMessageHeader: Identifies this capability message.
+type AssistantSessionInterfaceEndSessionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      AssistantSessionInterfaceEndSessionMessageHeaderName      `json:"name"`
+	Namespace AssistantSessionInterfaceEndSessionMessageHeaderNamespace `json:"namespace"`
+	Version   AssistantSessionInterfaceEndSessionMessageHeaderVersion   `json:"version"`
+}
+
+// AssistantSessionInterfaceEndSessionResponseMessage: The assistant's state after end-session, IDLE unless the microphone latch is set.
+type AssistantSessionInterfaceEndSessionResponseMessage struct {
+	State AssistantSessionInterfaceEndSessionResponseMessageState `json:"state"`
+}
+
+// AssistantSessionInterfaceEndSessionResponseMessageEnvelope: The `end-session-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/assistant-session` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type AssistantSessionInterfaceEndSessionResponseMessageEnvelope struct {
+	Body AssistantSessionInterfaceEndSessionResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           AssistantSessionInterfaceEndSessionResponseMessageHeader `json:"header"`
+}
+
+// AssistantSessionInterfaceEndSessionResponseMessageHeader: Identifies this capability message.
+type AssistantSessionInterfaceEndSessionResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      AssistantSessionInterfaceEndSessionResponseMessageHeaderName      `json:"name"`
+	Namespace AssistantSessionInterfaceEndSessionResponseMessageHeaderNamespace `json:"namespace"`
+	Version   AssistantSessionInterfaceEndSessionResponseMessageHeaderVersion   `json:"version"`
+}
+
+// AssistantSessionInterfaceOriginAttribute: How the active session started. WAKE: someone in the room said the wake word or touched the device. REMOTE: an agent sent start-session. Not reported while no session is active.
+type AssistantSessionInterfaceOriginAttribute struct {
+	Value AssistantSessionInterfaceOriginAttributeValue `json:"value"`
+}
+
+// AssistantSessionInterfaceSessionEndedMessage: A session ended; reason says why. COMPLETED means a listen:false session gave its reply, REMOTE means an agent sent end-session. Transcripts are never included.
+type AssistantSessionInterfaceSessionEndedMessage struct {
+	EndedAt   string                                             `json:"endedAt"`
+	Origin    AssistantSessionInterfaceSessionEndedMessageOrigin `json:"origin"`
+	Reason    AssistantSessionInterfaceSessionEndedMessageReason `json:"reason"`
+	SessionID string                                             `json:"sessionId"`
+}
+
+// AssistantSessionInterfaceSessionEndedMessageEnvelope: The `session-ended` message (version 1.0) of the `port1/systems/zero/capability-interfaces/assistant-session` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type AssistantSessionInterfaceSessionEndedMessageEnvelope struct {
+	Body AssistantSessionInterfaceSessionEndedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           AssistantSessionInterfaceSessionEndedMessageHeader `json:"header"`
+}
+
+// AssistantSessionInterfaceSessionEndedMessageHeader: Identifies this capability message.
+type AssistantSessionInterfaceSessionEndedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      AssistantSessionInterfaceSessionEndedMessageHeaderName      `json:"name"`
+	Namespace AssistantSessionInterfaceSessionEndedMessageHeaderNamespace `json:"namespace"`
+	Version   AssistantSessionInterfaceSessionEndedMessageHeaderVersion   `json:"version"`
+}
+
+// AssistantSessionInterfaceSessionIdAttribute: The id of the active session. Not reported while no session is active.
+type AssistantSessionInterfaceSessionIdAttribute struct {
+	Value string `json:"value"`
+}
+
+// AssistantSessionInterfaceStartSessionMessage: Start a conversation on the device, with initialText as the user's first turn or by waiting for someone in the room to speak. Refused while busy, muted or disabled.
+type AssistantSessionInterfaceStartSessionMessage struct {
+	// The user's first turn, answered as if spoken in the room.
+	InitialText *string `json:"initialText,omitempty"`
+	// Whether the session keeps listening for follow-up turns. false ends the session after the first reply, with reason COMPLETED.
+	Listen *bool `json:"listen,omitempty"`
+	// Why the agent starts the session, for the device's audit log. It is never spoken.
+	Reason string `json:"reason"`
+}
+
+// AssistantSessionInterfaceStartSessionMessageEnvelope: The `start-session` message (version 1.0) of the `port1/systems/zero/capability-interfaces/assistant-session` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type AssistantSessionInterfaceStartSessionMessageEnvelope struct {
+	Body AssistantSessionInterfaceStartSessionMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           AssistantSessionInterfaceStartSessionMessageHeader `json:"header"`
+}
+
+// AssistantSessionInterfaceStartSessionMessageHeader: Identifies this capability message.
+type AssistantSessionInterfaceStartSessionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      AssistantSessionInterfaceStartSessionMessageHeaderName      `json:"name"`
+	Namespace AssistantSessionInterfaceStartSessionMessageHeaderNamespace `json:"namespace"`
+	Version   AssistantSessionInterfaceStartSessionMessageHeaderVersion   `json:"version"`
+}
+
+// AssistantSessionInterfaceStartSessionResponseMessage: The session that start-session started and the state it is in.
+type AssistantSessionInterfaceStartSessionResponseMessage struct {
+	SessionID string                                                    `json:"sessionId"`
+	State     AssistantSessionInterfaceStartSessionResponseMessageState `json:"state"`
+}
+
+// AssistantSessionInterfaceStartSessionResponseMessageEnvelope: The `start-session-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/assistant-session` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type AssistantSessionInterfaceStartSessionResponseMessageEnvelope struct {
+	Body AssistantSessionInterfaceStartSessionResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           AssistantSessionInterfaceStartSessionResponseMessageHeader `json:"header"`
+}
+
+// AssistantSessionInterfaceStartSessionResponseMessageHeader: Identifies this capability message.
+type AssistantSessionInterfaceStartSessionResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      AssistantSessionInterfaceStartSessionResponseMessageHeaderName      `json:"name"`
+	Namespace AssistantSessionInterfaceStartSessionResponseMessageHeaderNamespace `json:"namespace"`
+	Version   AssistantSessionInterfaceStartSessionResponseMessageHeaderVersion   `json:"version"`
+}
+
+// AssistantSessionInterfaceStateAttribute: What the device's assistant is doing. MUTED means the microphone privacy latch is set; it outranks every other state and no session can start.
+type AssistantSessionInterfaceStateAttribute struct {
+	Value AssistantSessionInterfaceStateAttributeValue `json:"value"`
+}
+
+// AssistantSessionOriginAttribute: How the active session started. WAKE: someone in the room said the wake word or touched the device. REMOTE: an agent sent start-session. Not reported while no session is active.
+type AssistantSessionOriginAttribute struct {
+	Value AssistantSessionOriginAttributeValue `json:"value"`
+}
+
+// AssistantSessionSessionIdAttribute: The id of the active session. Not reported while no session is active.
+type AssistantSessionSessionIdAttribute struct {
+	Value string `json:"value"`
+}
+
+// AssistantSessionStateAttribute: What the device's assistant is doing. MUTED means the microphone privacy latch is set; it outranks every other state and no session can start.
+type AssistantSessionStateAttribute struct {
+	Value AssistantSessionStateAttributeValue `json:"value"`
 }
 
 // AttributeSchema is generated from the Port OS contract.
@@ -390,17 +684,42 @@ type AttributeSelection struct {
 type AttributeState struct {
 	AutoUpdateFrequency AttributeAutoUpdateFrequency `json:"autoUpdateFrequency"`
 	Error               *Error                       `json:"error,omitempty"`
+	Freshness           *AttributeFreshness          `json:"freshness,omitempty"`
 	// The name of the attribute within the namespace
 	Name string `json:"name"`
 	// The capability interface namespace for this attribute
 	Namespace      string                  `json:"namespace"`
 	Retrievability AttributeRetrievability `json:"retrievability"`
-	// Device or provider reported sample time in UTC. Omitted when the source did not report a sample time; fetching the value does not make an unknown or old sample fresh.
+	// Device or provider reported sample time in UTC. Omitted when the source did not report a sample time; fetching the value does not make an unknown or old sample fresh. Compare with `freshness`, which says whether the sample is recent enough to treat as current.
 	SampledAt *string `json:"sampledAt,omitempty"`
 	// The attribute value payload, structure depends on the attribute schema
 	Value map[string]any `json:"value,omitempty"`
 	// Version of the capability attribute schema used for this value.
 	Version *string `json:"version,omitempty"`
+}
+
+// AudioConvertNodeConfiguration is generated from the Port OS contract.
+type AudioConvertNodeConfiguration struct {
+	// Target audio bitrate (e.g. 48k)
+	Bitrate *string `json:"bitrate,omitempty"`
+	// Number of output audio channels (e.g. 1 for mono)
+	Channels *int64 `json:"channels,omitempty"`
+	// Target audio codec (e.g. libmp3lame)
+	Codec *string `json:"codec,omitempty"`
+	// Target sample rate in Hz (e.g. 22050)
+	SampleRate *int64 `json:"sampleRate,omitempty"`
+}
+
+// AudioInputLimits: What an audio input accepts.
+type AudioInputLimits struct {
+	// Accepted media types of the input.
+	Formats []string `json:"formats"`
+	// Largest accepted input in decoded bytes.
+	MaxBytes *int64 `json:"maxBytes,omitempty"`
+	// Longest accepted duration, when the model has one.
+	MaxSeconds *float64 `json:"maxSeconds,omitempty"`
+	// Shortest accepted duration, when the model has one.
+	MinSeconds *float64 `json:"minSeconds,omitempty"`
 }
 
 // AuthLink is generated from the Port OS contract.
@@ -418,22 +737,26 @@ type AuthLink struct {
 	// Read-only: set by the server.
 	Etag *string `json:"etag,omitempty"`
 	// The unique identifier for the auth link
-	ID    *string    `json:"id,omitempty"`
+	ID *string `json:"id,omitempty"`
+	// Read-only: set by the server.
 	Owner *Principal `json:"owner,omitempty"`
 	// The owner ID of the auth link
+	//
+	// Read-only: set by the server.
 	OwnerID               *string                        `json:"ownerId,omitempty"`
 	ProviderConfiguration *AuthLinkProviderConfiguration `json:"providerConfiguration,omitempty"`
-	Readiness             *AuthLinkReadiness             `json:"readiness,omitempty"`
+	// Read-only: set by the server.
+	Readiness *AuthLinkReadiness `json:"readiness,omitempty"`
 	// The plugin regionalization the link targets
-	RegionalizationID *string         `json:"regionalizationId,omitempty"`
-	Status            *AuthLinkStatus `json:"status,omitempty"`
+	RegionalizationID *string `json:"regionalizationId,omitempty"`
+	// Read-only: set by the server.
+	Status *AuthLinkStatus `json:"status,omitempty"`
 }
 
 // AuthLinkClientCredentialSummaries is generated from the Port OS contract.
 type AuthLinkClientCredentialSummaries struct {
-	// Opaque cursor for the next page; absent on the last page.
-	NextToken *string                           `json:"nextToken,omitempty"`
-	Results   []AuthLinkClientCredentialSummary `json:"results"`
+	PaginationContext *PaginationContext                `json:"paginationContext,omitempty"`
+	Results           []AuthLinkClientCredentialSummary `json:"results"`
 }
 
 // AuthLinkClientCredentialSummary: A reusable customer OAuth client, without its secret.
@@ -449,24 +772,48 @@ type AuthLinkClientCredentialSummary struct {
 	UpdatedAt string `json:"updatedAt"`
 }
 
+// AuthLinkCredentialRejection: The provider rejected the account credentials of an auth link. The host records it the first time a plugin reports AUTHORIZATION_CREDENTIAL_EXPIRED, AUTHORIZATION_CREDENTIAL_INVALID or AUTHORIZATION_ACCESS_REVOKED for the link, on a command, a read or a discovery, and does not rewrite it while it stands. The link reports NEEDS_REPAIR with repairReason CREDENTIAL_REJECTED until the link is authorized again (a new token exchange or a relink); no other success clears it. The link stays CONNECTED, so dispatch keeps going through it.
+type AuthLinkCredentialRejection struct {
+	// When the host first saw the rejection.
+	FirstSeenAt string `json:"firstSeenAt"`
+	// The plugin's own message for the rejection, for example "The Roborock authorization was rejected; relink the account".
+	Message string                          `json:"message"`
+	Type    AuthLinkCredentialRejectionType `json:"type"`
+}
+
+// AuthLinkCredentials: Write-only credential input. Supply exactly one credential kind; omitted material is retained on replacement.
+type AuthLinkCredentials struct {
+	APIKey              *string              `json:"apiKey,omitempty"`
+	EndpointURL         *string              `json:"endpointUrl,omitempty"`
+	OAuthTokens         *AuthLinkOAuthTokens `json:"oauthTokens,omitempty"`
+	PersonalAccessToken *string              `json:"personalAccessToken,omitempty"`
+}
+
 // AuthLinkId: Existing auth link to authorize: a DRAFT is activated in place (same ID), a CONNECTED link is renewed. Omit only for plugins with a single authorization variant. It must belong to the authenticated principal, reference this plugin and permit auth-link-write. Activation and renewal preserve the link and its endpoint/route identities.
 type AuthLinkId struct {
 }
 
-// AuthLinkProviderConfiguration: Provider-specific, non-secret configuration of an auth link.
-type AuthLinkProviderConfiguration struct {
-	// Google Nest Device Access configuration.
-	NestDeviceAccess *AuthLinkProviderConfigurationNestDeviceAccess `json:"nestDeviceAccess,omitempty"`
+// AuthLinkOAuthTokens: OAuth token credentials
+type AuthLinkOAuthTokens struct {
+	AccessToken *string `json:"accessToken,omitempty"`
+	// Opaque provider-owned credential metadata, such as the Tuya endpoint and account identifiers.
+	CustomMetadata map[string]any `json:"customMetadata,omitempty"`
+	ExpiresIn      *int64         `json:"expiresIn,omitempty"`
+	RefreshToken   *string        `json:"refreshToken,omitempty"`
+	// Granted provider scopes, preserved with the OAuth credentials.
+	Scopes *string `json:"scopes,omitempty"`
+	// Native OAuth token secret discriminator.
+	Type *AuthLinkOAuthTokensType `json:"type,omitempty"`
 }
 
-// AuthLinkProviderConfigurationNestDeviceAccess: Google Nest Device Access configuration.
-type AuthLinkProviderConfigurationNestDeviceAccess struct {
-	// The Device Access project ID.
-	ProjectID *string `json:"projectId,omitempty"`
+// AuthLinkProviderConfiguration: Provider-specific, non-secret configuration of an auth link.
+type AuthLinkProviderConfiguration struct {
+	NestDeviceAccess *NestDeviceAccessConfiguration `json:"nestDeviceAccess,omitempty"`
 }
 
 // AuthLinkReadiness: Whether an auth link has everything its authorization variant requires.
 type AuthLinkReadiness struct {
+	CredentialRejection *AuthLinkCredentialRejection `json:"credentialRejection,omitempty"`
 	// Names of required provider configuration fields that are not set.
 	MissingConfiguration []string `json:"missingConfiguration"`
 	// Secret roles the variant requires that the link does not have.
@@ -488,7 +835,7 @@ type AuthorizationInterfaceAuthorizationEstablishedMessage struct {
 	AuthlinkID string `json:"authlinkId"`
 	// The access token of the authorization link representing the principal as understood by the plugin
 	PluginAccessToken *string `json:"pluginAccessToken,omitempty"`
-	// The access token of the authorization link representing the principala as understood by port OS
+	// The access token of the authorization link representing the principal as understood by Port OS
 	PortosAccessToken string `json:"portosAccessToken"`
 }
 
@@ -496,12 +843,22 @@ type AuthorizationInterfaceAuthorizationEstablishedMessage struct {
 type AuthorizationInterfaceAuthorizationEstablishedMessageEnvelope struct {
 	Body AuthorizationInterfaceAuthorizationEstablishedMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                     `json:"correlationToken,omitempty"`
+	Header           AuthorizationInterfaceAuthorizationEstablishedMessageHeader `json:"header"`
 }
 
-// AuthorizationInterfaceAuthorizationUpdateReportMessage is generated from the Port OS contract.
+// AuthorizationInterfaceAuthorizationEstablishedMessageHeader: Identifies this capability message.
+type AuthorizationInterfaceAuthorizationEstablishedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                              `json:"id,omitempty"`
+	Name      AuthorizationInterfaceAuthorizationEstablishedMessageHeaderName      `json:"name"`
+	Namespace AuthorizationInterfaceAuthorizationEstablishedMessageHeaderNamespace `json:"namespace"`
+	Version   AuthorizationInterfaceAuthorizationEstablishedMessageHeaderVersion   `json:"version"`
+}
+
+// AuthorizationInterfaceAuthorizationUpdateReportMessage: Report refreshed credentials for an authorization, including the new access token, refresh token and expiry time.
 type AuthorizationInterfaceAuthorizationUpdateReportMessage struct {
 	// The access token to refresh
 	AccessToken string `json:"accessToken"`
@@ -521,12 +878,26 @@ type AuthorizationInterfaceAuthorizationUpdateReportMessage struct {
 type AuthorizationInterfaceAuthorizationUpdateReportMessageEnvelope struct {
 	Body AuthorizationInterfaceAuthorizationUpdateReportMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                      `json:"correlationToken,omitempty"`
+	Header           AuthorizationInterfaceAuthorizationUpdateReportMessageHeader `json:"header"`
 }
 
-// AuthorizationInterfaceRefreshTokensMessage is generated from the Port OS contract.
+// AuthorizationInterfaceAuthorizationUpdateReportMessageHeader: Identifies this capability message.
+type AuthorizationInterfaceAuthorizationUpdateReportMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                               `json:"id,omitempty"`
+	Name      AuthorizationInterfaceAuthorizationUpdateReportMessageHeaderName      `json:"name"`
+	Namespace AuthorizationInterfaceAuthorizationUpdateReportMessageHeaderNamespace `json:"namespace"`
+	Version   AuthorizationInterfaceAuthorizationUpdateReportMessageHeaderVersion   `json:"version"`
+}
+
+// AuthorizationInterfaceConfiguration is generated from the Port OS contract.
+type AuthorizationInterfaceConfiguration struct {
+}
+
+// AuthorizationInterfaceRefreshTokensMessage: Ask the authorization to exchange a refresh token for a new access token.
 type AuthorizationInterfaceRefreshTokensMessage struct {
 	// The refresh token to refresh
 	RefreshToken *string `json:"refreshToken,omitempty"`
@@ -536,9 +907,19 @@ type AuthorizationInterfaceRefreshTokensMessage struct {
 type AuthorizationInterfaceRefreshTokensMessageEnvelope struct {
 	Body AuthorizationInterfaceRefreshTokensMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           AuthorizationInterfaceRefreshTokensMessageHeader `json:"header"`
+}
+
+// AuthorizationInterfaceRefreshTokensMessageHeader: Identifies this capability message.
+type AuthorizationInterfaceRefreshTokensMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      AuthorizationInterfaceRefreshTokensMessageHeaderName      `json:"name"`
+	Namespace AuthorizationInterfaceRefreshTokensMessageHeaderNamespace `json:"namespace"`
+	Version   AuthorizationInterfaceRefreshTokensMessageHeaderVersion   `json:"version"`
 }
 
 // AuthorizationRequirementsConfiguration: Authorization requirements declare credentials needed by specific endpoint operations. Customers save, replace or remove their camera pattern in endpoint settings; encrypted endpoint state supplies it automatically to permitted camera requests. Query configuration status without retrieving the credential. Never ask for a pattern in chat or include it in RTC payloads.
@@ -570,9 +951,24 @@ type AuthorizationRequirementsInterfaceAuthorizationStatusMessage struct {
 type AuthorizationRequirementsInterfaceAuthorizationStatusMessageEnvelope struct {
 	Body AuthorizationRequirementsInterfaceAuthorizationStatusMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                            `json:"correlationToken,omitempty"`
+	Header           AuthorizationRequirementsInterfaceAuthorizationStatusMessageHeader `json:"header"`
+}
+
+// AuthorizationRequirementsInterfaceAuthorizationStatusMessageHeader: Identifies this capability message.
+type AuthorizationRequirementsInterfaceAuthorizationStatusMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                                     `json:"id,omitempty"`
+	Name      AuthorizationRequirementsInterfaceAuthorizationStatusMessageHeaderName      `json:"name"`
+	Namespace AuthorizationRequirementsInterfaceAuthorizationStatusMessageHeaderNamespace `json:"namespace"`
+	Version   AuthorizationRequirementsInterfaceAuthorizationStatusMessageHeaderVersion   `json:"version"`
+}
+
+// AuthorizationRequirementsInterfaceConfiguration: Saved encrypted endpoint authorization, set once in endpoint settings and used automatically by agents. Never ask for a PIN or pattern in chat.
+type AuthorizationRequirementsInterfaceConfiguration struct {
+	Requirements []EndpointAuthorizationRequirement `json:"requirements"`
 }
 
 // AuthorizationRequirementsInterfaceQueryAuthorizationMessage: Read configuration status without retrieving any saved value.
@@ -584,9 +980,19 @@ type AuthorizationRequirementsInterfaceQueryAuthorizationMessage struct {
 type AuthorizationRequirementsInterfaceQueryAuthorizationMessageEnvelope struct {
 	Body AuthorizationRequirementsInterfaceQueryAuthorizationMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                           `json:"correlationToken,omitempty"`
+	Header           AuthorizationRequirementsInterfaceQueryAuthorizationMessageHeader `json:"header"`
+}
+
+// AuthorizationRequirementsInterfaceQueryAuthorizationMessageHeader: Identifies this capability message.
+type AuthorizationRequirementsInterfaceQueryAuthorizationMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                                    `json:"id,omitempty"`
+	Name      AuthorizationRequirementsInterfaceQueryAuthorizationMessageHeaderName      `json:"name"`
+	Namespace AuthorizationRequirementsInterfaceQueryAuthorizationMessageHeaderNamespace `json:"namespace"`
+	Version   AuthorizationRequirementsInterfaceQueryAuthorizationMessageHeaderVersion   `json:"version"`
 }
 
 // AuthorizationRequirementsInterfaceRemoveAuthorizationMessage: Remove a saved endpoint authorization value. Requires endpoint settings permission; camera access will require configuration again.
@@ -598,12 +1004,22 @@ type AuthorizationRequirementsInterfaceRemoveAuthorizationMessage struct {
 type AuthorizationRequirementsInterfaceRemoveAuthorizationMessageEnvelope struct {
 	Body AuthorizationRequirementsInterfaceRemoveAuthorizationMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                            `json:"correlationToken,omitempty"`
+	Header           AuthorizationRequirementsInterfaceRemoveAuthorizationMessageHeader `json:"header"`
 }
 
-// AuthorizationRequirementsInterfaceSetAuthorizationMessage: Set or replace an encrypted endpoint authorization value. Requires endpoint settings permission. Roborock patterns use positions 1–9 in drawing order. Never include this message or its value in public history or diagnostics.
+// AuthorizationRequirementsInterfaceRemoveAuthorizationMessageHeader: Identifies this capability message.
+type AuthorizationRequirementsInterfaceRemoveAuthorizationMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                     `json:"id,omitempty"`
+	Name      AuthorizationRequirementsInterfaceRemoveAuthorizationMessageHeaderName      `json:"name"`
+	Namespace AuthorizationRequirementsInterfaceRemoveAuthorizationMessageHeaderNamespace `json:"namespace"`
+	Version   AuthorizationRequirementsInterfaceRemoveAuthorizationMessageHeaderVersion   `json:"version"`
+}
+
+// AuthorizationRequirementsInterfaceSetAuthorizationMessage: Set or replace an encrypted endpoint authorization value. Requires endpoint settings permission. Never include the value in chat, RTC payloads, history or diagnostics.
 type AuthorizationRequirementsInterfaceSetAuthorizationMessage struct {
 	RequirementID string `json:"requirementId"`
 	Value         string `json:"value"`
@@ -613,23 +1029,44 @@ type AuthorizationRequirementsInterfaceSetAuthorizationMessage struct {
 type AuthorizationRequirementsInterfaceSetAuthorizationMessageEnvelope struct {
 	Body AuthorizationRequirementsInterfaceSetAuthorizationMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                         `json:"correlationToken,omitempty"`
+	Header           AuthorizationRequirementsInterfaceSetAuthorizationMessageHeader `json:"header"`
 }
 
-// BarrierControlBarrierPositionAttribute is generated from the Port OS contract.
+// AuthorizationRequirementsInterfaceSetAuthorizationMessageHeader: Identifies this capability message.
+type AuthorizationRequirementsInterfaceSetAuthorizationMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                  `json:"id,omitempty"`
+	Name      AuthorizationRequirementsInterfaceSetAuthorizationMessageHeaderName      `json:"name"`
+	Namespace AuthorizationRequirementsInterfaceSetAuthorizationMessageHeaderNamespace `json:"namespace"`
+	Version   AuthorizationRequirementsInterfaceSetAuthorizationMessageHeaderVersion   `json:"version"`
+}
+
+// BarrierControlBarrierPositionAttribute: How far a barrier, such as a garage door or gate, is open, as a percentage from 0 to 100.
 type BarrierControlBarrierPositionAttribute struct {
 	// Barrier position percentage (0-100)
 	Value int64 `json:"value"`
 }
 
-// BarrierControlBarrierStateAttribute is generated from the Port OS contract.
+// BarrierControlBarrierStateAttribute: Whether the barrier is open, closed, opening, closing or stopped.
 type BarrierControlBarrierStateAttribute struct {
 	Value BarrierControlBarrierStateAttributeValue `json:"value"`
 }
 
-// BarrierControlInterfaceCloseMessage is generated from the Port OS contract.
+// BarrierControlInterfaceBarrierPositionAttribute: How far a barrier, such as a garage door or gate, is open, as a percentage from 0 to 100.
+type BarrierControlInterfaceBarrierPositionAttribute struct {
+	// Barrier position percentage (0-100)
+	Value int64 `json:"value"`
+}
+
+// BarrierControlInterfaceBarrierStateAttribute: Whether the barrier is open, closed, opening, closing or stopped.
+type BarrierControlInterfaceBarrierStateAttribute struct {
+	Value BarrierControlInterfaceBarrierStateAttributeValue `json:"value"`
+}
+
+// BarrierControlInterfaceCloseMessage: Close the barrier.
 type BarrierControlInterfaceCloseMessage struct {
 }
 
@@ -637,12 +1074,26 @@ type BarrierControlInterfaceCloseMessage struct {
 type BarrierControlInterfaceCloseMessageEnvelope struct {
 	Body BarrierControlInterfaceCloseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           BarrierControlInterfaceCloseMessageHeader `json:"header"`
 }
 
-// BarrierControlInterfaceGoToPositionMessage is generated from the Port OS contract.
+// BarrierControlInterfaceCloseMessageHeader: Identifies this capability message.
+type BarrierControlInterfaceCloseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      BarrierControlInterfaceCloseMessageHeaderName      `json:"name"`
+	Namespace BarrierControlInterfaceCloseMessageHeaderNamespace `json:"namespace"`
+	Version   BarrierControlInterfaceCloseMessageHeaderVersion   `json:"version"`
+}
+
+// BarrierControlInterfaceConfiguration is generated from the Port OS contract.
+type BarrierControlInterfaceConfiguration struct {
+}
+
+// BarrierControlInterfaceGoToPositionMessage: Move the barrier to a position, as a percentage from 0 to 100.
 type BarrierControlInterfaceGoToPositionMessage struct {
 	// Barrier position percentage (0-100)
 	Position int64 `json:"position"`
@@ -652,12 +1103,22 @@ type BarrierControlInterfaceGoToPositionMessage struct {
 type BarrierControlInterfaceGoToPositionMessageEnvelope struct {
 	Body BarrierControlInterfaceGoToPositionMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           BarrierControlInterfaceGoToPositionMessageHeader `json:"header"`
 }
 
-// BarrierControlInterfaceOpenMessage is generated from the Port OS contract.
+// BarrierControlInterfaceGoToPositionMessageHeader: Identifies this capability message.
+type BarrierControlInterfaceGoToPositionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      BarrierControlInterfaceGoToPositionMessageHeaderName      `json:"name"`
+	Namespace BarrierControlInterfaceGoToPositionMessageHeaderNamespace `json:"namespace"`
+	Version   BarrierControlInterfaceGoToPositionMessageHeaderVersion   `json:"version"`
+}
+
+// BarrierControlInterfaceOpenMessage: Open the barrier.
 type BarrierControlInterfaceOpenMessage struct {
 }
 
@@ -665,9 +1126,19 @@ type BarrierControlInterfaceOpenMessage struct {
 type BarrierControlInterfaceOpenMessageEnvelope struct {
 	Body BarrierControlInterfaceOpenMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                  `json:"correlationToken,omitempty"`
+	Header           BarrierControlInterfaceOpenMessageHeader `json:"header"`
+}
+
+// BarrierControlInterfaceOpenMessageHeader: Identifies this capability message.
+type BarrierControlInterfaceOpenMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                           `json:"id,omitempty"`
+	Name      BarrierControlInterfaceOpenMessageHeaderName      `json:"name"`
+	Namespace BarrierControlInterfaceOpenMessageHeaderNamespace `json:"namespace"`
+	Version   BarrierControlInterfaceOpenMessageHeaderVersion   `json:"version"`
 }
 
 // BasePlugin is generated from the Port OS contract.
@@ -685,14 +1156,22 @@ type BasePlugin struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	// List of plugin entries
 	Entries []PluginEntry `json:"entries,omitempty"`
+	// Strong opaque revision tag for this persisted plugin. Copy it unchanged to If-Match on replacement or deletion.
+	//
+	// Read-only: set by the server.
+	Etag string `json:"etag"`
 	// Icon identifier from plugin metadata (populated when expand=metadata)
 	Icon *string `json:"icon,omitempty"`
 	// The unique identifier for the plugin
-	ID          string                     `json:"id"`
-	Multifactor *PluginMetadataMultifactor `json:"multifactor,omitempty"`
-	Name        *TypeValue                 `json:"name,omitempty"`
-	OAuth       *PluginMetadataOAuth       `json:"oauth,omitempty"`
-	Owner       *Principal                 `json:"owner,omitempty"`
+	ID string `json:"id"`
+	// The admitted public declaration for a registered external plugin; no credentials or executable implementation are included.
+	//
+	// Read-only: set by the server.
+	ManifestDocument *PluginManifestDocument    `json:"manifestDocument,omitempty"`
+	Multifactor      *PluginMetadataMultifactor `json:"multifactor,omitempty"`
+	Name             *TypeValue                 `json:"name,omitempty"`
+	OAuth            *PluginMetadataOAuth       `json:"oauth,omitempty"`
+	Owner            *Principal                 `json:"owner,omitempty"`
 	// Regionalizations the plugin supports (populated when expand=metadata)
 	Regionalizations []PluginRegionalization `json:"regionalizations,omitempty"`
 	// List of associated resource groups
@@ -708,10 +1187,13 @@ type BaseSecret struct {
 	//
 	// Read-only: set by the server.
 	Etag *string `json:"etag,omitempty"`
-	// The unique identifier for the secret
-	ID    string     `json:"id"`
+	// Server-assigned identifier; omit to create, name an existing secret to replace
+	ID *string `json:"id,omitempty"`
+	// Read-only: set by the server.
 	Owner *Principal `json:"owner,omitempty"`
 	// The owner ID of the secret
+	//
+	// Read-only: set by the server.
 	OwnerID *string `json:"ownerId,omitempty"`
 	// The secret type
 	Type string `json:"type"`
@@ -719,8 +1201,10 @@ type BaseSecret struct {
 
 // BatchItemError: Error for one operation of an atomic batch, correlated by the operation's `requestId`. `status` is the HTTP status the operation would have returned on its own.
 type BatchItemError struct {
-	Code   ErrorCode   `json:"code"`
-	Family ErrorFamily `json:"family"`
+	Code ErrorCode `json:"code"`
+	// Typed validation failures inside this operation when one report contains several rejected routes, interfaces or relationships.
+	Errors []SynchronizationItemError `json:"errors,omitempty"`
+	Family ErrorFamily                `json:"family"`
 	// Plain-language description of the failure and the suggested next action.
 	Message   string                  `json:"message"`
 	RequestID BatchOperationRequestId `json:"requestId"`
@@ -730,17 +1214,32 @@ type BatchItemError struct {
 	Status int64 `json:"status"`
 }
 
-// BatchMessageItem: A batch message dispatch item
+// BatchMessageItem: One independently correlated provider operation. Credentials belong to the outer trusted transport envelope only.
 type BatchMessageItem struct {
-	// The payload of the message to dispatch to the control route provider.
-	Message map[string]any `json:"message"`
+	Body             map[string]any         `json:"body"`
+	CorrelationToken *string                `json:"correlationToken,omitempty"`
+	Endpoint         *ProviderBatchEndpoint `json:"endpoint,omitempty"`
+	Header           ProviderBatchHeader    `json:"header"`
+	ItemID           string                 `json:"itemId"`
+	Target           ProviderBatchTarget    `json:"target"`
 }
 
-// BatteryBatteryAttribute is generated from the Port OS contract.
+// BatteryBatteryAttribute: The battery level of the device and a report of its condition.
 type BatteryBatteryAttribute struct {
 	// Reported battery condition.
 	Health *BatteryBatteryAttributeHealth `json:"health,omitempty"`
 	Level  float64                        `json:"level"`
+}
+
+// BatteryInterfaceBatteryAttribute: The battery level of the device and a report of its condition.
+type BatteryInterfaceBatteryAttribute struct {
+	// Reported battery condition.
+	Health *BatteryInterfaceBatteryAttributeHealth `json:"health,omitempty"`
+	Level  float64                                 `json:"level"`
+}
+
+// BatteryInterfaceConfiguration: Battery level and health reported by a connected device.
+type BatteryInterfaceConfiguration struct {
 }
 
 // BrandingInformation: Content provider branding information
@@ -753,7 +1252,7 @@ type BrandingInformation struct {
 	ProviderName *string `json:"providerName,omitempty"`
 }
 
-// BrightnessBrightnessAttribute is generated from the Port OS contract.
+// BrightnessBrightnessAttribute: The brightness level the device is set to.
 type BrightnessBrightnessAttribute struct {
 	// The brightness level of an endpoint
 	Value int64 `json:"value"`
@@ -768,12 +1267,32 @@ type BrightnessInterfaceAdjustBrightnessMessage struct {
 type BrightnessInterfaceAdjustBrightnessMessageEnvelope struct {
 	Body BrightnessInterfaceAdjustBrightnessMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           BrightnessInterfaceAdjustBrightnessMessageHeader `json:"header"`
 }
 
-// BrightnessInterfaceSetBrightnessMessage is generated from the Port OS contract.
+// BrightnessInterfaceAdjustBrightnessMessageHeader: Identifies this capability message.
+type BrightnessInterfaceAdjustBrightnessMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      BrightnessInterfaceAdjustBrightnessMessageHeaderName      `json:"name"`
+	Namespace BrightnessInterfaceAdjustBrightnessMessageHeaderNamespace `json:"namespace"`
+	Version   BrightnessInterfaceAdjustBrightnessMessageHeaderVersion   `json:"version"`
+}
+
+// BrightnessInterfaceBrightnessAttribute: The brightness level the device is set to.
+type BrightnessInterfaceBrightnessAttribute struct {
+	// The brightness level of an endpoint
+	Value int64 `json:"value"`
+}
+
+// BrightnessInterfaceConfiguration is generated from the Port OS contract.
+type BrightnessInterfaceConfiguration struct {
+}
+
+// BrightnessInterfaceSetBrightnessMessage: Set the brightness of the device to a level.
 type BrightnessInterfaceSetBrightnessMessage struct {
 	// The brightness level to set
 	Brightness int64 `json:"brightness"`
@@ -783,31 +1302,120 @@ type BrightnessInterfaceSetBrightnessMessage struct {
 type BrightnessInterfaceSetBrightnessMessageEnvelope struct {
 	Body BrightnessInterfaceSetBrightnessMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           BrightnessInterfaceSetBrightnessMessageHeader `json:"header"`
+}
+
+// BrightnessInterfaceSetBrightnessMessageHeader: Identifies this capability message.
+type BrightnessInterfaceSetBrightnessMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      BrightnessInterfaceSetBrightnessMessageHeaderName      `json:"name"`
+	Namespace BrightnessInterfaceSetBrightnessMessageHeaderNamespace `json:"namespace"`
+	Version   BrightnessInterfaceSetBrightnessMessageHeaderVersion   `json:"version"`
+}
+
+// Calendar: A calendar available from a calendar provider.
+type Calendar struct {
+	CalendarID string `json:"calendarId"`
+	Title      string `json:"title"`
 }
 
 // CalendarEvent: A calendar event
 type CalendarEvent struct {
 	AllDay      *bool   `json:"allDay,omitempty"`
+	CalendarID  *string `json:"calendarId,omitempty"`
 	Description *string `json:"description,omitempty"`
-	EventID     string  `json:"eventId"`
-	Location    *string `json:"location,omitempty"`
-	Title       *string `json:"title,omitempty"`
+	// Exclusive local end date of an all-day event.
+	EndDate  *string `json:"endDate,omitempty"`
+	EndTime  *string `json:"endTime,omitempty"`
+	EventID  string  `json:"eventId"`
+	Location *string `json:"location,omitempty"`
+	// Local start date of an all-day event.
+	StartDate *string `json:"startDate,omitempty"`
+	StartTime *string `json:"startTime,omitempty"`
+	TimeZone  *string `json:"timeZone,omitempty"`
+	Title     *string `json:"title,omitempty"`
+}
+
+// CalendarProviderInterfaceListCalendarsMessage: List available calendars.
+type CalendarProviderInterfaceListCalendarsMessage struct {
+}
+
+// CalendarProviderInterfaceListCalendarsMessageEnvelope: The `list-calendars` message (version 1.0) of the `port1/systems/zero/capability-interfaces/calendar-provider` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type CalendarProviderInterfaceListCalendarsMessageEnvelope struct {
+	Body CalendarProviderInterfaceListCalendarsMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           CalendarProviderInterfaceListCalendarsMessageHeader `json:"header"`
+}
+
+// CalendarProviderInterfaceListCalendarsMessageHeader: Identifies this capability message.
+type CalendarProviderInterfaceListCalendarsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      CalendarProviderInterfaceListCalendarsMessageHeaderName      `json:"name"`
+	Namespace CalendarProviderInterfaceListCalendarsMessageHeaderNamespace `json:"namespace"`
+	Version   CalendarProviderInterfaceListCalendarsMessageHeaderVersion   `json:"version"`
+}
+
+// CalendarProviderInterfaceListCalendarsResponseMessage: Available calendars.
+type CalendarProviderInterfaceListCalendarsResponseMessage struct {
+	Calendars []Calendar `json:"calendars"`
+}
+
+// CalendarProviderInterfaceListCalendarsResponseMessageEnvelope: The `list-calendars-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/calendar-provider` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type CalendarProviderInterfaceListCalendarsResponseMessageEnvelope struct {
+	Body CalendarProviderInterfaceListCalendarsResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                     `json:"correlationToken,omitempty"`
+	Header           CalendarProviderInterfaceListCalendarsResponseMessageHeader `json:"header"`
+}
+
+// CalendarProviderInterfaceListCalendarsResponseMessageHeader: Identifies this capability message.
+type CalendarProviderInterfaceListCalendarsResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                              `json:"id,omitempty"`
+	Name      CalendarProviderInterfaceListCalendarsResponseMessageHeaderName      `json:"name"`
+	Namespace CalendarProviderInterfaceListCalendarsResponseMessageHeaderNamespace `json:"namespace"`
+	Version   CalendarProviderInterfaceListCalendarsResponseMessageHeaderVersion   `json:"version"`
 }
 
 // CalendarProviderInterfaceListEventsMessage: Request to list events from a calendar provider
 type CalendarProviderInterfaceListEventsMessage struct {
+	// Calendar identifier returned by list-calendars.
+	CalendarID *string `json:"calendarId,omitempty"`
+	// Last local calendar date to include.
+	EndDate *string `json:"endDate,omitempty"`
+	// First local calendar date to include. Supply both dates together.
+	StartDate *string `json:"startDate,omitempty"`
+	// IANA time zone used to interpret the date range.
+	TimeZone *string `json:"timeZone,omitempty"`
 }
 
 // CalendarProviderInterfaceListEventsMessageEnvelope: The `list-events` message (version 1.0) of the `port1/systems/zero/capability-interfaces/calendar-provider` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
 type CalendarProviderInterfaceListEventsMessageEnvelope struct {
 	Body CalendarProviderInterfaceListEventsMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           CalendarProviderInterfaceListEventsMessageHeader `json:"header"`
+}
+
+// CalendarProviderInterfaceListEventsMessageHeader: Identifies this capability message.
+type CalendarProviderInterfaceListEventsMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      CalendarProviderInterfaceListEventsMessageHeaderName      `json:"name"`
+	Namespace CalendarProviderInterfaceListEventsMessageHeaderNamespace `json:"namespace"`
+	Version   CalendarProviderInterfaceListEventsMessageHeaderVersion   `json:"version"`
 }
 
 // CalendarProviderInterfaceListEventsResponseMessage: Response containing a list of events from a calendar provider
@@ -819,15 +1427,43 @@ type CalendarProviderInterfaceListEventsResponseMessage struct {
 type CalendarProviderInterfaceListEventsResponseMessageEnvelope struct {
 	Body CalendarProviderInterfaceListEventsResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           CalendarProviderInterfaceListEventsResponseMessageHeader `json:"header"`
+}
+
+// CalendarProviderInterfaceListEventsResponseMessageHeader: Identifies this capability message.
+type CalendarProviderInterfaceListEventsResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      CalendarProviderInterfaceListEventsResponseMessageHeaderName      `json:"name"`
+	Namespace CalendarProviderInterfaceListEventsResponseMessageHeaderNamespace `json:"namespace"`
+	Version   CalendarProviderInterfaceListEventsResponseMessageHeaderVersion   `json:"version"`
 }
 
 // CameraConfiguration: Cameras provide streaming, event images, and camera controls. Start a stream, adjust pan and tilt when supported, or configure motion detection for the view you need.
 type CameraConfiguration struct {
+	// Directions supported by move-ptz, which turns the camera until stop-ptz, a time limit or the end of its range.
+	SupportedPtzMoveDirections []CameraConfigurationSupportedPtzMoveDirectionsItem `json:"supportedPtzMoveDirections,omitempty"`
+	// Directions supported by step-ptz. The step has a provider-defined size and does not establish an absolute position or zoom.
+	SupportedPtzStepDirections []CameraConfigurationSupportedPtzStepDirectionsItem `json:"supportedPtzStepDirections,omitempty"`
 	// Supported streaming protocols
 	SupportedStreamingProtocols []CameraConfigurationSupportedStreamingProtocolsItem `json:"supportedStreamingProtocols,omitempty"`
+	// Whether the camera supports motion detection
+	SupportsMotionDetection *bool `json:"supportsMotionDetection,omitempty"`
+	// Whether the camera supports pan-tilt-zoom controls
+	SupportsPtz *bool `json:"supportsPTZ,omitempty"`
+}
+
+// CameraInterfaceConfiguration is generated from the Port OS contract.
+type CameraInterfaceConfiguration struct {
+	// Directions supported by move-ptz, which turns the camera until stop-ptz, a time limit or the end of its range.
+	SupportedPtzMoveDirections []CameraInterfaceConfigurationSupportedPtzMoveDirectionsItem `json:"supportedPtzMoveDirections,omitempty"`
+	// Directions supported by step-ptz. The step has a provider-defined size and does not establish an absolute position or zoom.
+	SupportedPtzStepDirections []CameraInterfaceConfigurationSupportedPtzStepDirectionsItem `json:"supportedPtzStepDirections,omitempty"`
+	// Supported streaming protocols
+	SupportedStreamingProtocols []CameraInterfaceConfigurationSupportedStreamingProtocolsItem `json:"supportedStreamingProtocols,omitempty"`
 	// Whether the camera supports motion detection
 	SupportsMotionDetection *bool `json:"supportsMotionDetection,omitempty"`
 	// Whether the camera supports pan-tilt-zoom controls
@@ -844,12 +1480,22 @@ type CameraInterfaceEventImageResponseMessage struct {
 type CameraInterfaceEventImageResponseMessageEnvelope struct {
 	Body CameraInterfaceEventImageResponseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           CameraInterfaceEventImageResponseMessageHeader `json:"header"`
 }
 
-// CameraInterfaceGetEventImageMessage is generated from the Port OS contract.
+// CameraInterfaceEventImageResponseMessageHeader: Identifies this capability message.
+type CameraInterfaceEventImageResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      CameraInterfaceEventImageResponseMessageHeaderName      `json:"name"`
+	Namespace CameraInterfaceEventImageResponseMessageHeaderNamespace `json:"namespace"`
+	Version   CameraInterfaceEventImageResponseMessageHeaderVersion   `json:"version"`
+}
+
+// CameraInterfaceGetEventImageMessage: Retrieve the image captured for a camera event, identified by its event ID and timestamp.
 type CameraInterfaceGetEventImageMessage struct {
 	// The ID of the camera event to retrieve the image for
 	EventID string `json:"eventId"`
@@ -861,31 +1507,99 @@ type CameraInterfaceGetEventImageMessage struct {
 type CameraInterfaceGetEventImageMessageEnvelope struct {
 	Body CameraInterfaceGetEventImageMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           CameraInterfaceGetEventImageMessageHeader `json:"header"`
 }
 
-// CameraInterfacePtzControlMessage is generated from the Port OS contract.
-type CameraInterfacePtzControlMessage struct {
-	// Pan value (-100 to 100)
-	Pan *float64 `json:"pan,omitempty"`
-	// Tilt value (-100 to 100)
-	Tilt *float64 `json:"tilt,omitempty"`
-	// Zoom value (0 to 100)
-	Zoom *float64 `json:"zoom,omitempty"`
-}
-
-// CameraInterfacePtzControlMessageEnvelope: The `ptz-control` message (version 1.0) of the `port1/systems/zero/capability-interfaces/camera` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
-type CameraInterfacePtzControlMessageEnvelope struct {
-	Body CameraInterfacePtzControlMessage `json:"body"`
+// CameraInterfaceGetEventImageMessageHeader: Identifies this capability message.
+type CameraInterfaceGetEventImageMessageHeader struct {
 	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      CameraInterfaceGetEventImageMessageHeaderName      `json:"name"`
+	Namespace CameraInterfaceGetEventImageMessageHeaderNamespace `json:"namespace"`
+	Version   CameraInterfaceGetEventImageMessageHeaderVersion   `json:"version"`
 }
 
-// CameraInterfaceSetMotionDetectionMessage is generated from the Port OS contract.
+// CameraInterfaceMotionDetectionEnabledAttribute: Whether motion detection is turned on for the camera.
+type CameraInterfaceMotionDetectionEnabledAttribute struct {
+	// Whether motion detection is enabled
+	Value bool `json:"value"`
+}
+
+// CameraInterfaceMovePtzMessage: Start turning the camera left, right, up or down in an active camera session. It turns until stopped or at the end of its range, or after seconds when given. Answers with a ptz-position message.
+type CameraInterfaceMovePtzMessage struct {
+	Direction CameraInterfaceMovePtzMessageDirection `json:"direction"`
+	// How long to turn before the provider stops the camera. The camera stops earlier at the end of its range.
+	Seconds *float64 `json:"seconds,omitempty"`
+	// ID of the caller's active RTC session on this endpoint.
+	SessionID string `json:"sessionId"`
+	// Fraction of the camera's top turning speed. Without it the camera turns at full speed.
+	Speed *float64 `json:"speed,omitempty"`
+}
+
+// CameraInterfaceMovePtzMessageEnvelope: The `move-ptz` message (version 1.0) of the `port1/systems/zero/capability-interfaces/camera` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type CameraInterfaceMovePtzMessageEnvelope struct {
+	Body CameraInterfaceMovePtzMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           CameraInterfaceMovePtzMessageHeader `json:"header"`
+}
+
+// CameraInterfaceMovePtzMessageHeader: Identifies this capability message.
+type CameraInterfaceMovePtzMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      CameraInterfaceMovePtzMessageHeaderName      `json:"name"`
+	Namespace CameraInterfaceMovePtzMessageHeaderNamespace `json:"namespace"`
+	Version   CameraInterfaceMovePtzMessageHeaderVersion   `json:"version"`
+}
+
+// CameraInterfacePtzPositionMessage: Where a pan-tilt camera points after a step-ptz, move-ptz or stop-ptz request, estimated from the steps sent and the time and speed turned in this camera session.
+type CameraInterfacePtzPositionMessage struct {
+	// How far this request turned the camera, in degrees, after stopping at the end of the range. It is 0 for a move-ptz without seconds, which answers as soon as the camera starts turning.
+	MovedDegrees float64 `json:"movedDegrees"`
+	// Degrees to the right of panReference. Negative means left of the session start.
+	PanDegrees float64 `json:"panDegrees"`
+	// Whether the camera is still turning on the pan axis after a move-ptz without seconds.
+	PanMoving bool `json:"panMoving"`
+	// How far the camera can pan from its left end to its right end.
+	PanRangeDegrees float64 `json:"panRangeDegrees"`
+	// LEFT_END once the camera has been turned to its left or right end in this session, so panDegrees runs from 0 to panRangeDegrees.
+	PanReference CameraInterfacePtzPositionMessagePanReference `json:"panReference"`
+	// Degrees up from tiltReference. Negative means below the session start.
+	TiltDegrees float64 `json:"tiltDegrees"`
+	// Whether the camera is still turning on the tilt axis after a move-ptz without seconds.
+	TiltMoving bool `json:"tiltMoving"`
+	// How far the camera can tilt from its bottom end to its top end.
+	TiltRangeDegrees float64 `json:"tiltRangeDegrees"`
+	// BOTTOM_END once the camera has been turned to its top or bottom end in this session, so tiltDegrees runs from 0 to tiltRangeDegrees.
+	TiltReference CameraInterfacePtzPositionMessageTiltReference `json:"tiltReference"`
+}
+
+// CameraInterfacePtzPositionMessageEnvelope: The `ptz-position` message (version 1.0) of the `port1/systems/zero/capability-interfaces/camera` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type CameraInterfacePtzPositionMessageEnvelope struct {
+	Body CameraInterfacePtzPositionMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           CameraInterfacePtzPositionMessageHeader `json:"header"`
+}
+
+// CameraInterfacePtzPositionMessageHeader: Identifies this capability message.
+type CameraInterfacePtzPositionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      CameraInterfacePtzPositionMessageHeaderName      `json:"name"`
+	Namespace CameraInterfacePtzPositionMessageHeaderNamespace `json:"namespace"`
+	Version   CameraInterfacePtzPositionMessageHeaderVersion   `json:"version"`
+}
+
+// CameraInterfaceSetMotionDetectionMessage: Turn motion detection on or off for the camera.
 type CameraInterfaceSetMotionDetectionMessage struct {
 	// Whether to enable motion detection
 	Enabled bool `json:"enabled"`
@@ -895,12 +1609,22 @@ type CameraInterfaceSetMotionDetectionMessage struct {
 type CameraInterfaceSetMotionDetectionMessageEnvelope struct {
 	Body CameraInterfaceSetMotionDetectionMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           CameraInterfaceSetMotionDetectionMessageHeader `json:"header"`
 }
 
-// CameraInterfaceStartStreamingMessage is generated from the Port OS contract.
+// CameraInterfaceSetMotionDetectionMessageHeader: Identifies this capability message.
+type CameraInterfaceSetMotionDetectionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      CameraInterfaceSetMotionDetectionMessageHeaderName      `json:"name"`
+	Namespace CameraInterfaceSetMotionDetectionMessageHeaderNamespace `json:"namespace"`
+	Version   CameraInterfaceSetMotionDetectionMessageHeaderVersion   `json:"version"`
+}
+
+// CameraInterfaceStartStreamingMessage: Start a live video stream from the camera using the streaming protocol you choose.
 type CameraInterfaceStartStreamingMessage struct {
 	// Streaming protocol to use
 	StreamingProtocol CameraInterfaceStartStreamingMessageStreamingProtocol `json:"streamingProtocol"`
@@ -912,12 +1636,77 @@ type CameraInterfaceStartStreamingMessage struct {
 type CameraInterfaceStartStreamingMessageEnvelope struct {
 	Body CameraInterfaceStartStreamingMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           CameraInterfaceStartStreamingMessageHeader `json:"header"`
 }
 
-// CameraInterfaceStopStreamingMessage is generated from the Port OS contract.
+// CameraInterfaceStartStreamingMessageHeader: Identifies this capability message.
+type CameraInterfaceStartStreamingMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      CameraInterfaceStartStreamingMessageHeaderName      `json:"name"`
+	Namespace CameraInterfaceStartStreamingMessageHeaderNamespace `json:"namespace"`
+	Version   CameraInterfaceStartStreamingMessageHeaderVersion   `json:"version"`
+}
+
+// CameraInterfaceStepPtzMessage: Turn the camera left, right, up or down in an active camera session by one step or about the given degrees. Answers with a ptz-position message. It does not select an absolute position or zoom.
+type CameraInterfaceStepPtzMessage struct {
+	// About how far to turn, in degrees. Without it the camera turns one step. 360 turns the camera to the end of its range in that direction.
+	Degrees   *float64                               `json:"degrees,omitempty"`
+	Direction CameraInterfaceStepPtzMessageDirection `json:"direction"`
+	// ID of the caller's active RTC session on this endpoint.
+	SessionID string `json:"sessionId"`
+}
+
+// CameraInterfaceStepPtzMessageEnvelope: The `step-ptz` message (version 1.0) of the `port1/systems/zero/capability-interfaces/camera` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type CameraInterfaceStepPtzMessageEnvelope struct {
+	Body CameraInterfaceStepPtzMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           CameraInterfaceStepPtzMessageHeader `json:"header"`
+}
+
+// CameraInterfaceStepPtzMessageHeader: Identifies this capability message.
+type CameraInterfaceStepPtzMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      CameraInterfaceStepPtzMessageHeaderName      `json:"name"`
+	Namespace CameraInterfaceStepPtzMessageHeaderNamespace `json:"namespace"`
+	Version   CameraInterfaceStepPtzMessageHeaderVersion   `json:"version"`
+}
+
+// CameraInterfaceStopPtzMessage: Stop a turn that move-ptz started in an active camera session. Answers with a ptz-position message saying where the camera stopped.
+type CameraInterfaceStopPtzMessage struct {
+	// The axis to stop. Without it both axes stop.
+	Axis *CameraInterfaceStopPtzMessageAxis `json:"axis,omitempty"`
+	// ID of the caller's active RTC session on this endpoint.
+	SessionID string `json:"sessionId"`
+}
+
+// CameraInterfaceStopPtzMessageEnvelope: The `stop-ptz` message (version 1.0) of the `port1/systems/zero/capability-interfaces/camera` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type CameraInterfaceStopPtzMessageEnvelope struct {
+	Body CameraInterfaceStopPtzMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           CameraInterfaceStopPtzMessageHeader `json:"header"`
+}
+
+// CameraInterfaceStopPtzMessageHeader: Identifies this capability message.
+type CameraInterfaceStopPtzMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      CameraInterfaceStopPtzMessageHeaderName      `json:"name"`
+	Namespace CameraInterfaceStopPtzMessageHeaderNamespace `json:"namespace"`
+	Version   CameraInterfaceStopPtzMessageHeaderVersion   `json:"version"`
+}
+
+// CameraInterfaceStopStreamingMessage: Stop the camera's live video stream.
 type CameraInterfaceStopStreamingMessage struct {
 }
 
@@ -925,24 +1714,56 @@ type CameraInterfaceStopStreamingMessage struct {
 type CameraInterfaceStopStreamingMessageEnvelope struct {
 	Body CameraInterfaceStopStreamingMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           CameraInterfaceStopStreamingMessageHeader `json:"header"`
 }
 
-// CameraMotionDetectionEnabledAttribute is generated from the Port OS contract.
+// CameraInterfaceStopStreamingMessageHeader: Identifies this capability message.
+type CameraInterfaceStopStreamingMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      CameraInterfaceStopStreamingMessageHeaderName      `json:"name"`
+	Namespace CameraInterfaceStopStreamingMessageHeaderNamespace `json:"namespace"`
+	Version   CameraInterfaceStopStreamingMessageHeaderVersion   `json:"version"`
+}
+
+// CameraMotionDetectionEnabledAttribute: Whether motion detection is turned on for the camera.
 type CameraMotionDetectionEnabledAttribute struct {
 	// Whether motion detection is enabled
 	Value bool `json:"value"`
 }
 
-// CarbonDioxideConcentrationSensorMaxMeasuredValueAttribute is generated from the Port OS contract.
+// CarbonDioxideConcentrationSensorInterfaceConfiguration is generated from the Port OS contract.
+type CarbonDioxideConcentrationSensorInterfaceConfiguration struct {
+}
+
+// CarbonDioxideConcentrationSensorInterfaceMaxMeasuredValueAttribute: The highest carbon dioxide concentration the sensor can measure.
+type CarbonDioxideConcentrationSensorInterfaceMaxMeasuredValueAttribute struct {
+	// Maximum measured value
+	Value float64 `json:"value"`
+}
+
+// CarbonDioxideConcentrationSensorInterfaceMeasuredValueAttribute: The carbon dioxide concentration the sensor measures, with its unit.
+type CarbonDioxideConcentrationSensorInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// CarbonDioxideConcentrationSensorInterfaceMinMeasuredValueAttribute: The lowest carbon dioxide concentration the sensor can measure.
+type CarbonDioxideConcentrationSensorInterfaceMinMeasuredValueAttribute struct {
+	// Minimum measured value
+	Value float64 `json:"value"`
+}
+
+// CarbonDioxideConcentrationSensorMaxMeasuredValueAttribute: The highest carbon dioxide concentration the sensor can measure.
 type CarbonDioxideConcentrationSensorMaxMeasuredValueAttribute struct {
 	// Maximum measured value
 	Value float64 `json:"value"`
 }
 
-// CarbonDioxideConcentrationSensorMeasuredValueAttribute is generated from the Port OS contract.
+// CarbonDioxideConcentrationSensorMeasuredValueAttribute: The carbon dioxide concentration the sensor measures, with its unit.
 type CarbonDioxideConcentrationSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit CarbonDioxideConcentrationSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -958,19 +1779,41 @@ type CarbonDioxideConcentrationSensorMeasuredValueAttributeValue struct {
 	Value float64 `json:"value"`
 }
 
-// CarbonDioxideConcentrationSensorMinMeasuredValueAttribute is generated from the Port OS contract.
+// CarbonDioxideConcentrationSensorMinMeasuredValueAttribute: The lowest carbon dioxide concentration the sensor can measure.
 type CarbonDioxideConcentrationSensorMinMeasuredValueAttribute struct {
 	// Minimum measured value
 	Value float64 `json:"value"`
 }
 
-// CarbonMonoxideConcentrationSensorMaxMeasuredValueAttribute is generated from the Port OS contract.
+// CarbonMonoxideConcentrationSensorInterfaceConfiguration is generated from the Port OS contract.
+type CarbonMonoxideConcentrationSensorInterfaceConfiguration struct {
+}
+
+// CarbonMonoxideConcentrationSensorInterfaceMaxMeasuredValueAttribute: The highest carbon monoxide concentration the sensor can measure.
+type CarbonMonoxideConcentrationSensorInterfaceMaxMeasuredValueAttribute struct {
+	// Maximum measured value
+	Value float64 `json:"value"`
+}
+
+// CarbonMonoxideConcentrationSensorInterfaceMeasuredValueAttribute: The carbon monoxide concentration the sensor measures, with its unit.
+type CarbonMonoxideConcentrationSensorInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// CarbonMonoxideConcentrationSensorInterfaceMinMeasuredValueAttribute: The lowest carbon monoxide concentration the sensor can measure.
+type CarbonMonoxideConcentrationSensorInterfaceMinMeasuredValueAttribute struct {
+	// Minimum measured value
+	Value float64 `json:"value"`
+}
+
+// CarbonMonoxideConcentrationSensorMaxMeasuredValueAttribute: The highest carbon monoxide concentration the sensor can measure.
 type CarbonMonoxideConcentrationSensorMaxMeasuredValueAttribute struct {
 	// Maximum measured value
 	Value float64 `json:"value"`
 }
 
-// CarbonMonoxideConcentrationSensorMeasuredValueAttribute is generated from the Port OS contract.
+// CarbonMonoxideConcentrationSensorMeasuredValueAttribute: The carbon monoxide concentration the sensor measures, with its unit.
 type CarbonMonoxideConcentrationSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit CarbonMonoxideConcentrationSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -986,13 +1829,13 @@ type CarbonMonoxideConcentrationSensorMeasuredValueAttributeValue struct {
 	Value float64 `json:"value"`
 }
 
-// CarbonMonoxideConcentrationSensorMinMeasuredValueAttribute is generated from the Port OS contract.
+// CarbonMonoxideConcentrationSensorMinMeasuredValueAttribute: The lowest carbon monoxide concentration the sensor can measure.
 type CarbonMonoxideConcentrationSensorMinMeasuredValueAttribute struct {
 	// Minimum measured value
 	Value float64 `json:"value"`
 }
 
-// ChannelChannelAttribute is generated from the Port OS contract.
+// ChannelChannelAttribute: The channel the device is tuned to, with its number, call sign and URI.
 type ChannelChannelAttribute struct {
 	AffiliateCallSign *string `json:"affiliateCallSign,omitempty"`
 	CallSign          *string `json:"callSign,omitempty"`
@@ -1008,7 +1851,7 @@ type ChannelInfo struct {
 	URI               *string `json:"uri,omitempty"`
 }
 
-// ChannelInterfaceChangeChannelMessage is generated from the Port OS contract.
+// ChannelInterfaceChangeChannelMessage: Tune the device to a channel.
 type ChannelInterfaceChangeChannelMessage struct {
 	Channel *ChannelInfo `json:"channel,omitempty"`
 }
@@ -1017,12 +1860,34 @@ type ChannelInterfaceChangeChannelMessage struct {
 type ChannelInterfaceChangeChannelMessageEnvelope struct {
 	Body ChannelInterfaceChangeChannelMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           ChannelInterfaceChangeChannelMessageHeader `json:"header"`
 }
 
-// ChannelInterfaceSkipChannelsMessage is generated from the Port OS contract.
+// ChannelInterfaceChangeChannelMessageHeader: Identifies this capability message.
+type ChannelInterfaceChangeChannelMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      ChannelInterfaceChangeChannelMessageHeaderName      `json:"name"`
+	Namespace ChannelInterfaceChangeChannelMessageHeaderNamespace `json:"namespace"`
+	Version   ChannelInterfaceChangeChannelMessageHeaderVersion   `json:"version"`
+}
+
+// ChannelInterfaceChannelAttribute: The channel the device is tuned to, with its number, call sign and URI.
+type ChannelInterfaceChannelAttribute struct {
+	AffiliateCallSign *string `json:"affiliateCallSign,omitempty"`
+	CallSign          *string `json:"callSign,omitempty"`
+	Number            *string `json:"number,omitempty"`
+	URI               *string `json:"uri,omitempty"`
+}
+
+// ChannelInterfaceConfiguration is generated from the Port OS contract.
+type ChannelInterfaceConfiguration struct {
+}
+
+// ChannelInterfaceSkipChannelsMessage: Move forward or backward through the channel list by a number of channels.
 type ChannelInterfaceSkipChannelsMessage struct {
 	ChannelCount int64 `json:"channelCount"`
 }
@@ -1031,14 +1896,24 @@ type ChannelInterfaceSkipChannelsMessage struct {
 type ChannelInterfaceSkipChannelsMessageEnvelope struct {
 	Body ChannelInterfaceSkipChannelsMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           ChannelInterfaceSkipChannelsMessageHeader `json:"header"`
+}
+
+// ChannelInterfaceSkipChannelsMessageHeader: Identifies this capability message.
+type ChannelInterfaceSkipChannelsMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      ChannelInterfaceSkipChannelsMessageHeaderName      `json:"name"`
+	Namespace ChannelInterfaceSkipChannelsMessageHeaderNamespace `json:"namespace"`
+	Version   ChannelInterfaceSkipChannelsMessageHeaderVersion   `json:"version"`
 }
 
 // CleaningModeCleaningModeAttribute: Current cleaning type. CUSTOM when the robot uses a native mode with no equivalent value.
 type CleaningModeCleaningModeAttribute struct {
-	// What a cleaning robot does: vacuum only, mop only, or vacuum and mop together. CUSTOM is a vendor-specific setting with no Port OS name (for example per-room settings); devices report it but do not accept it.
+	// What a cleaning robot does: vacuum only, mop only, or both. CUSTOM is a vendor-specific setting that devices report but do not accept.
 	Value CleaningModeCleaningModeAttributeValue `json:"value"`
 }
 
@@ -1052,7 +1927,22 @@ type CleaningModeConfiguration struct {
 	SupportedWaterFlows []CleaningModeConfigurationSupportedWaterFlowsItem `json:"supportedWaterFlows,omitempty"`
 }
 
-// CleaningModeInterfaceSetCleaningModeMessage: Set whether the robot vacuums, mops or does both, optionally with a suction level and water flow. Omitted levels keep the current non-off value. Values outside the configured supported lists are rejected with 422 before dispatch.
+// CleaningModeInterfaceCleaningModeAttribute: Current cleaning type. CUSTOM when the robot uses a native mode with no equivalent value.
+type CleaningModeInterfaceCleaningModeAttribute struct {
+	Value CleaningType `json:"value"`
+}
+
+// CleaningModeInterfaceConfiguration: Cleaning types, suction levels and water flows the robot supports, refreshed on every discovery. set-cleaning-mode values outside these lists are rejected before dispatch.
+type CleaningModeInterfaceConfiguration struct {
+	// Supported cleaning types
+	SupportedModes []CleaningType `json:"supportedModes"`
+	// Supported suction levels
+	SupportedSuctionLevels []SuctionLevel `json:"supportedSuctionLevels,omitempty"`
+	// Supported water flows
+	SupportedWaterFlows []WaterFlow `json:"supportedWaterFlows,omitempty"`
+}
+
+// CleaningModeInterfaceSetCleaningModeMessage: Set whether the robot vacuums, mops or does both, optionally with a suction level and water flow. Omitted levels keep their current non-off value.
 type CleaningModeInterfaceSetCleaningModeMessage struct {
 	Mode         CleaningType  `json:"mode"`
 	SuctionLevel *SuctionLevel `json:"suctionLevel,omitempty"`
@@ -1063,9 +1953,29 @@ type CleaningModeInterfaceSetCleaningModeMessage struct {
 type CleaningModeInterfaceSetCleaningModeMessageEnvelope struct {
 	Body CleaningModeInterfaceSetCleaningModeMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           CleaningModeInterfaceSetCleaningModeMessageHeader `json:"header"`
+}
+
+// CleaningModeInterfaceSetCleaningModeMessageHeader: Identifies this capability message.
+type CleaningModeInterfaceSetCleaningModeMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      CleaningModeInterfaceSetCleaningModeMessageHeaderName      `json:"name"`
+	Namespace CleaningModeInterfaceSetCleaningModeMessageHeaderNamespace `json:"namespace"`
+	Version   CleaningModeInterfaceSetCleaningModeMessageHeaderVersion   `json:"version"`
+}
+
+// CleaningModeInterfaceSuctionLevelAttribute: Current suction level. CUSTOM when the robot uses a native mode with no equivalent value.
+type CleaningModeInterfaceSuctionLevelAttribute struct {
+	Value SuctionLevel `json:"value"`
+}
+
+// CleaningModeInterfaceWaterFlowAttribute: Current water flow. CUSTOM when the robot uses a native mode with no equivalent value.
+type CleaningModeInterfaceWaterFlowAttribute struct {
+	Value WaterFlow `json:"value"`
 }
 
 // CleaningModeSuctionLevelAttribute: Current suction level. CUSTOM when the robot uses a native mode with no equivalent value.
@@ -1087,7 +1997,7 @@ type ClientIdentity struct {
 	PluginType PluginType `json:"pluginType"`
 }
 
-// ColorColorAttribute is generated from the Port OS contract.
+// ColorColorAttribute: The color the device is showing.
 type ColorColorAttribute struct {
 	// A color in HSB (Hue, Saturation, Brightness) color space
 	Color ColorColorAttributeColor `json:"color"`
@@ -1095,12 +2005,24 @@ type ColorColorAttribute struct {
 
 // ColorColorAttributeColor: A color in HSB (Hue, Saturation, Brightness) color space
 type ColorColorAttributeColor struct {
+	// Brightness in percent: 0 is dark, 100 is full brightness.
 	Brightness float64 `json:"brightness"`
-	Hue        float64 `json:"hue"`
+	// Hue in degrees around the color wheel: 0 red, 120 green, 240 blue.
+	Hue float64 `json:"hue"`
+	// Saturation in percent: 0 is white, 100 is the full color.
 	Saturation float64 `json:"saturation"`
 }
 
-// ColorInterfaceSetColorMessage is generated from the Port OS contract.
+// ColorInterfaceColorAttribute: The color the device is showing.
+type ColorInterfaceColorAttribute struct {
+	Color HsbColor `json:"color"`
+}
+
+// ColorInterfaceConfiguration is generated from the Port OS contract.
+type ColorInterfaceConfiguration struct {
+}
+
+// ColorInterfaceSetColorMessage: Set the color of the device.
 type ColorInterfaceSetColorMessage struct {
 	Color HsbColor `json:"color"`
 }
@@ -1109,17 +2031,36 @@ type ColorInterfaceSetColorMessage struct {
 type ColorInterfaceSetColorMessageEnvelope struct {
 	Body ColorInterfaceSetColorMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           ColorInterfaceSetColorMessageHeader `json:"header"`
 }
 
-// ColorTemperatureColorTemperatureInKelvinAttribute is generated from the Port OS contract.
+// ColorInterfaceSetColorMessageHeader: Identifies this capability message.
+type ColorInterfaceSetColorMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      ColorInterfaceSetColorMessageHeaderName      `json:"name"`
+	Namespace ColorInterfaceSetColorMessageHeaderNamespace `json:"namespace"`
+	Version   ColorInterfaceSetColorMessageHeaderVersion   `json:"version"`
+}
+
+// ColorTemperatureColorTemperatureInKelvinAttribute: The color temperature of the light, in degrees Kelvin.
 type ColorTemperatureColorTemperatureInKelvinAttribute struct {
 	Value int64 `json:"value"`
 }
 
-// ColorTemperatureInterfaceDecreaseColorTemperatureMessage is generated from the Port OS contract.
+// ColorTemperatureInterfaceColorTemperatureInKelvinAttribute: The color temperature of the light, in degrees Kelvin.
+type ColorTemperatureInterfaceColorTemperatureInKelvinAttribute struct {
+	Value int64 `json:"value"`
+}
+
+// ColorTemperatureInterfaceConfiguration is generated from the Port OS contract.
+type ColorTemperatureInterfaceConfiguration struct {
+}
+
+// ColorTemperatureInterfaceDecreaseColorTemperatureMessage: Lower the color temperature of the light by one step, for a warmer tone.
 type ColorTemperatureInterfaceDecreaseColorTemperatureMessage struct {
 }
 
@@ -1127,12 +2068,22 @@ type ColorTemperatureInterfaceDecreaseColorTemperatureMessage struct {
 type ColorTemperatureInterfaceDecreaseColorTemperatureMessageEnvelope struct {
 	Body ColorTemperatureInterfaceDecreaseColorTemperatureMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                        `json:"correlationToken,omitempty"`
+	Header           ColorTemperatureInterfaceDecreaseColorTemperatureMessageHeader `json:"header"`
 }
 
-// ColorTemperatureInterfaceIncreaseColorTemperatureMessage is generated from the Port OS contract.
+// ColorTemperatureInterfaceDecreaseColorTemperatureMessageHeader: Identifies this capability message.
+type ColorTemperatureInterfaceDecreaseColorTemperatureMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                 `json:"id,omitempty"`
+	Name      ColorTemperatureInterfaceDecreaseColorTemperatureMessageHeaderName      `json:"name"`
+	Namespace ColorTemperatureInterfaceDecreaseColorTemperatureMessageHeaderNamespace `json:"namespace"`
+	Version   ColorTemperatureInterfaceDecreaseColorTemperatureMessageHeaderVersion   `json:"version"`
+}
+
+// ColorTemperatureInterfaceIncreaseColorTemperatureMessage: Raise the color temperature of the light by one step, for a cooler tone.
 type ColorTemperatureInterfaceIncreaseColorTemperatureMessage struct {
 }
 
@@ -1140,15 +2091,29 @@ type ColorTemperatureInterfaceIncreaseColorTemperatureMessage struct {
 type ColorTemperatureInterfaceIncreaseColorTemperatureMessageEnvelope struct {
 	Body ColorTemperatureInterfaceIncreaseColorTemperatureMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                        `json:"correlationToken,omitempty"`
+	Header           ColorTemperatureInterfaceIncreaseColorTemperatureMessageHeader `json:"header"`
 }
 
-// ColorTemperatureInterfaceSetColorTemperatureMessage is generated from the Port OS contract.
+// ColorTemperatureInterfaceIncreaseColorTemperatureMessageHeader: Identifies this capability message.
+type ColorTemperatureInterfaceIncreaseColorTemperatureMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                 `json:"id,omitempty"`
+	Name      ColorTemperatureInterfaceIncreaseColorTemperatureMessageHeaderName      `json:"name"`
+	Namespace ColorTemperatureInterfaceIncreaseColorTemperatureMessageHeaderNamespace `json:"namespace"`
+	Version   ColorTemperatureInterfaceIncreaseColorTemperatureMessageHeaderVersion   `json:"version"`
+}
+
+// ColorTemperatureInterfaceRelativeColorTemperatureAttribute: White-temperature setting relative to the device's physical range, from 0 (warmest) to 100 (coolest). It is not an absolute Kelvin value.
+type ColorTemperatureInterfaceRelativeColorTemperatureAttribute struct {
+	Value float64 `json:"value"`
+}
+
+// ColorTemperatureInterfaceSetColorTemperatureMessage: Set the color temperature of the light, in degrees Kelvin.
 type ColorTemperatureInterfaceSetColorTemperatureMessage struct {
-	// The colorTemperatureInKelvin property represents the color temperature in degrees Kelvin of an endpoint, and is used by endpoints that support tunable white light. Valid values range from 1,000 to 10,000 absolute Kelvin.
-	// The color values roughly map to:  - warm white: 2000 - soft white: 2500 - white: 4000 - daylight white: 5500 - cool white: 7000
+	// Color temperature in absolute degrees Kelvin, from 1,000 to 10,000, for lights that support tunable white.
 	ColorTemperatureInKelvin int64 `json:"colorTemperatureInKelvin"`
 }
 
@@ -1156,18 +2121,115 @@ type ColorTemperatureInterfaceSetColorTemperatureMessage struct {
 type ColorTemperatureInterfaceSetColorTemperatureMessageEnvelope struct {
 	Body ColorTemperatureInterfaceSetColorTemperatureMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                   `json:"correlationToken,omitempty"`
+	Header           ColorTemperatureInterfaceSetColorTemperatureMessageHeader `json:"header"`
 }
 
-// ConnectivityNetworkThroughputAttribute is generated from the Port OS contract.
+// ColorTemperatureInterfaceSetColorTemperatureMessageHeader: Identifies this capability message.
+type ColorTemperatureInterfaceSetColorTemperatureMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                            `json:"id,omitempty"`
+	Name      ColorTemperatureInterfaceSetColorTemperatureMessageHeaderName      `json:"name"`
+	Namespace ColorTemperatureInterfaceSetColorTemperatureMessageHeaderNamespace `json:"namespace"`
+	Version   ColorTemperatureInterfaceSetColorTemperatureMessageHeaderVersion   `json:"version"`
+}
+
+// ColorTemperatureInterfaceSetRelativeColorTemperatureMessage: Set white color temperature within the device's physical range. Zero selects its warmest setting and 100 its coolest. Use set-color-temperature only when the target advertises absolute Kelvin control.
+type ColorTemperatureInterfaceSetRelativeColorTemperatureMessage struct {
+	Percent float64 `json:"percent"`
+}
+
+// ColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope: The `set-relative-color-temperature` message (version 1.0) of the `port1/systems/zero/capability-interfaces/color-temperature` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type ColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope struct {
+	Body ColorTemperatureInterfaceSetRelativeColorTemperatureMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                           `json:"correlationToken,omitempty"`
+	Header           ColorTemperatureInterfaceSetRelativeColorTemperatureMessageHeader `json:"header"`
+}
+
+// ColorTemperatureInterfaceSetRelativeColorTemperatureMessageHeader: Identifies this capability message.
+type ColorTemperatureInterfaceSetRelativeColorTemperatureMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                    `json:"id,omitempty"`
+	Name      ColorTemperatureInterfaceSetRelativeColorTemperatureMessageHeaderName      `json:"name"`
+	Namespace ColorTemperatureInterfaceSetRelativeColorTemperatureMessageHeaderNamespace `json:"namespace"`
+	Version   ColorTemperatureInterfaceSetRelativeColorTemperatureMessageHeaderVersion   `json:"version"`
+}
+
+// ColorTemperatureRelativeColorTemperatureAttribute: White-temperature setting relative to the device's physical range, from 0 (warmest) to 100 (coolest). It is not an absolute Kelvin value.
+type ColorTemperatureRelativeColorTemperatureAttribute struct {
+	Value float64 `json:"value"`
+}
+
+// ConductivityInterfaceMeasuredValueAttribute: The electrical conductivity the sensor measures, with its unit.
+type ConductivityInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// Configuration: Configuration schema for calendar provider capability interface
+type Configuration struct {
+}
+
+// Configuration2: Configuration schema for contacts provider capability interface
+type Configuration2 struct {
+}
+
+// Configuration3: Configuration schema for control routes provider capability interface
+type Configuration3 struct {
+}
+
+// Configuration4: List, download, upload and delete provider files, including photo libraries. Advertise only implemented messages.
+type Configuration4 struct {
+}
+
+// Configuration5: Configuration schema for reminders provider capability interface
+type Configuration5 struct {
+}
+
+// Configuration6: The text interface takes no configuration; routes declare it with an empty configuration.
+type Configuration6 struct {
+}
+
+// ConnectionPluginRegistrationRequest: Admits an external connection provider before it connects or reports routes. The plugin identity is derived from the authenticated principal, client identity and transport. The server assigns the scoped identity. An existing id selects replacement with If-Match. A caller cannot set an owner, connection ID, active state, deployment configuration or executable handlers. This host requires auth.type NONE and no application, authorizationVariants or regionalizations for connection providers; unsupported hosted authorization declarations return 400 INVALID_PLUGIN_MANIFEST.
+type ConnectionPluginRegistrationRequest struct {
+	// Existing host-assigned plugin identifier to replace. Omit to create the principal/client/transport registration; an occupied scope returns 409.
+	ID               *string                `json:"id,omitempty"`
+	ManifestDocument PluginManifestDocument `json:"manifestDocument"`
+	Type             PluginType             `json:"type"`
+}
+
+// ConnectivityInterfaceConfiguration is generated from the Port OS contract.
+type ConnectivityInterfaceConfiguration struct {
+}
+
+// ConnectivityInterfaceNetworkThroughputAttribute: The quality of the device's network connection and its throughput in bits per second.
+type ConnectivityInterfaceNetworkThroughputAttribute struct {
+	BitsPerSecond *int64  `json:"bitsPerSecond,omitempty"`
+	Quality       *string `json:"quality,omitempty"`
+}
+
+// ConnectivityInterfaceRadioDiagnosticsAttribute: Signal measurements from the device's radios, such as signal strength (RSSI) and signal-to-noise ratio.
+type ConnectivityInterfaceRadioDiagnosticsAttribute struct {
+	Values []RadioDiagnosticValue `json:"values"`
+}
+
+// ConnectivityInterfaceReachabilityAttribute: Whether Port OS can currently reach the device (OK or UNREACHABLE).
+type ConnectivityInterfaceReachabilityAttribute struct {
+	Value ConnectivityInterfaceReachabilityAttributeValue `json:"value"`
+}
+
+// ConnectivityNetworkThroughputAttribute: The quality of the device's network connection and its throughput in bits per second.
 type ConnectivityNetworkThroughputAttribute struct {
 	BitsPerSecond *int64  `json:"bitsPerSecond,omitempty"`
 	Quality       *string `json:"quality,omitempty"`
 }
 
-// ConnectivityRadioDiagnosticsAttribute is generated from the Port OS contract.
+// ConnectivityRadioDiagnosticsAttribute: Signal measurements from the device's radios, such as signal strength (RSSI) and signal-to-noise ratio.
 type ConnectivityRadioDiagnosticsAttribute struct {
 	Values []ConnectivityRadioDiagnosticsAttributeValuesItem `json:"values"`
 }
@@ -1179,7 +2241,7 @@ type ConnectivityRadioDiagnosticsAttributeValuesItem struct {
 	Snr       *float64 `json:"snr,omitempty"`
 }
 
-// ConnectivityReachabilityAttribute is generated from the Port OS contract.
+// ConnectivityReachabilityAttribute: Whether Port OS can currently reach the device (OK or UNREACHABLE).
 type ConnectivityReachabilityAttribute struct {
 	Value ConnectivityReachabilityAttributeValue `json:"value"`
 }
@@ -1192,9 +2254,18 @@ type Contact struct {
 	LastName    *string `json:"lastName,omitempty"`
 }
 
-// ContactSensorDetectionStateAttribute is generated from the Port OS contract.
+// ContactSensorDetectionStateAttribute: Whether the contact sensor detects an opening. DETECTED means open (contact broken, such as an open door or window); NOT_DETECTED means closed.
 type ContactSensorDetectionStateAttribute struct {
 	Value ContactSensorDetectionStateAttributeValue `json:"value"`
+}
+
+// ContactSensorInterfaceConfiguration is generated from the Port OS contract.
+type ContactSensorInterfaceConfiguration struct {
+}
+
+// ContactSensorInterfaceDetectionStateAttribute: Whether the contact sensor detects an opening. DETECTED means open (contact broken, such as an open door or window); NOT_DETECTED means closed.
+type ContactSensorInterfaceDetectionStateAttribute struct {
+	Value ContactSensorInterfaceDetectionStateAttributeValue `json:"value"`
 }
 
 // ContactsProviderInterfaceListContactsMessage: Request to list contacts from a contacts provider
@@ -1205,9 +2276,19 @@ type ContactsProviderInterfaceListContactsMessage struct {
 type ContactsProviderInterfaceListContactsMessageEnvelope struct {
 	Body ContactsProviderInterfaceListContactsMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           ContactsProviderInterfaceListContactsMessageHeader `json:"header"`
+}
+
+// ContactsProviderInterfaceListContactsMessageHeader: Identifies this capability message.
+type ContactsProviderInterfaceListContactsMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      ContactsProviderInterfaceListContactsMessageHeaderName      `json:"name"`
+	Namespace ContactsProviderInterfaceListContactsMessageHeaderNamespace `json:"namespace"`
+	Version   ContactsProviderInterfaceListContactsMessageHeaderVersion   `json:"version"`
 }
 
 // ContactsProviderInterfaceListContactsResponseMessage: Response containing a list of contacts from a contacts provider
@@ -1219,9 +2300,19 @@ type ContactsProviderInterfaceListContactsResponseMessage struct {
 type ContactsProviderInterfaceListContactsResponseMessageEnvelope struct {
 	Body ContactsProviderInterfaceListContactsResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           ContactsProviderInterfaceListContactsResponseMessageHeader `json:"header"`
+}
+
+// ContactsProviderInterfaceListContactsResponseMessageHeader: Identifies this capability message.
+type ContactsProviderInterfaceListContactsResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      ContactsProviderInterfaceListContactsResponseMessageHeaderName      `json:"name"`
+	Namespace ContactsProviderInterfaceListContactsResponseMessageHeaderNamespace `json:"namespace"`
+	Version   ContactsProviderInterfaceListContactsResponseMessageHeaderVersion   `json:"version"`
 }
 
 // ContentLauncherConfiguration: Content launchers open content or a URL on a connected device. Use them to send a selected item to a screen or start the content a customer asked for.
@@ -1232,7 +2323,15 @@ type ContentLauncherConfiguration struct {
 	SupportedStreamingProtocols []ContentLauncherConfigurationSupportedStreamingProtocolsItem `json:"supportedStreamingProtocols,omitempty"`
 }
 
-// ContentLauncherInterfaceLaunchContentMessage is generated from the Port OS contract.
+// ContentLauncherInterfaceConfiguration is generated from the Port OS contract.
+type ContentLauncherInterfaceConfiguration struct {
+	// Accept header for content requests
+	AcceptHeader *string `json:"acceptHeader,omitempty"`
+	// Supported streaming protocols
+	SupportedStreamingProtocols []ContentLauncherInterfaceConfigurationSupportedStreamingProtocolsItem `json:"supportedStreamingProtocols,omitempty"`
+}
+
+// ContentLauncherInterfaceLaunchContentMessage: Search for content on the device and open it, optionally starting playback automatically.
 type ContentLauncherInterfaceLaunchContentMessage struct {
 	// Whether to auto-play the content
 	AutoPlay *bool          `json:"autoPlay,omitempty"`
@@ -1243,12 +2342,22 @@ type ContentLauncherInterfaceLaunchContentMessage struct {
 type ContentLauncherInterfaceLaunchContentMessageEnvelope struct {
 	Body ContentLauncherInterfaceLaunchContentMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           ContentLauncherInterfaceLaunchContentMessageHeader `json:"header"`
 }
 
-// ContentLauncherInterfaceLaunchUrlMessage is generated from the Port OS contract.
+// ContentLauncherInterfaceLaunchContentMessageHeader: Identifies this capability message.
+type ContentLauncherInterfaceLaunchContentMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      ContentLauncherInterfaceLaunchContentMessageHeaderName      `json:"name"`
+	Namespace ContentLauncherInterfaceLaunchContentMessageHeaderNamespace `json:"namespace"`
+	Version   ContentLauncherInterfaceLaunchContentMessageHeaderVersion   `json:"version"`
+}
+
+// ContentLauncherInterfaceLaunchUrlMessage: Open content on the device from a URL.
 type ContentLauncherInterfaceLaunchUrlMessage struct {
 	BrandingInformation *BrandingInformation `json:"brandingInformation,omitempty"`
 	// URL of the content to launch
@@ -1261,9 +2370,19 @@ type ContentLauncherInterfaceLaunchUrlMessage struct {
 type ContentLauncherInterfaceLaunchUrlMessageEnvelope struct {
 	Body ContentLauncherInterfaceLaunchUrlMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           ContentLauncherInterfaceLaunchUrlMessageHeader `json:"header"`
+}
+
+// ContentLauncherInterfaceLaunchUrlMessageHeader: Identifies this capability message.
+type ContentLauncherInterfaceLaunchUrlMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      ContentLauncherInterfaceLaunchUrlMessageHeaderName      `json:"name"`
+	Namespace ContentLauncherInterfaceLaunchUrlMessageHeaderNamespace `json:"namespace"`
+	Version   ContentLauncherInterfaceLaunchUrlMessageHeaderVersion   `json:"version"`
 }
 
 // ContentSearch: Content search criteria
@@ -1277,43 +2396,94 @@ type ContentSearchParameter struct {
 	Value string                     `json:"value"`
 }
 
-// ControlRouteGroupsProviderInterfaceCreateGroupMessage: Request to delete a group based on its group ID.
+// ControlRouteGroupsProviderConfiguration: Configuration for native provider group management; no additional configuration is required.
+type ControlRouteGroupsProviderConfiguration struct {
+}
+
+// ControlRouteGroupsProviderInterfaceCreateGroupMessage: Create a provider group using the plugin's default group profile. Reply with group-routes-changed after reading back every affected group route.
 type ControlRouteGroupsProviderInterfaceCreateGroupMessage struct {
-	// The IDs of the routes that should exist in the group.
-	MemberRouteIDs []string `json:"memberRouteIds,omitempty"`
-	// The plugin group route ID to delete.
-	PluginGroupRouteID *string `json:"pluginGroupRouteId,omitempty"`
+	// Provider-native member route IDs within the authenticated provider account. An explicit empty array requests an empty group when the provider supports it.
+	MemberPluginRouteIDs []string  `json:"memberPluginRouteIds"`
+	Name                 RouteName `json:"name"`
 }
 
 // ControlRouteGroupsProviderInterfaceCreateGroupMessageEnvelope: The `create-group` message (version 1.0) of the `port1/systems/zero/capability-interfaces/control-route-groups-provider` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
 type ControlRouteGroupsProviderInterfaceCreateGroupMessageEnvelope struct {
 	Body ControlRouteGroupsProviderInterfaceCreateGroupMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                     `json:"correlationToken,omitempty"`
+	Header           ControlRouteGroupsProviderInterfaceCreateGroupMessageHeader `json:"header"`
 }
 
-// ControlRouteGroupsProviderInterfaceDeleteGroupMessage: Request to delete a group based on its group ID.
+// ControlRouteGroupsProviderInterfaceCreateGroupMessageHeader: Identifies this capability message.
+type ControlRouteGroupsProviderInterfaceCreateGroupMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                              `json:"id,omitempty"`
+	Name      ControlRouteGroupsProviderInterfaceCreateGroupMessageHeaderName      `json:"name"`
+	Namespace ControlRouteGroupsProviderInterfaceCreateGroupMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRouteGroupsProviderInterfaceCreateGroupMessageHeaderVersion   `json:"version"`
+}
+
+// ControlRouteGroupsProviderInterfaceDeleteGroupMessage: Delete a provider group. Reply with group-routes-changed after reading back the affected routes; a group already absent counts as success.
 type ControlRouteGroupsProviderInterfaceDeleteGroupMessage struct {
-	// The plugin group route ID to delete.
-	PluginGroupRouteID *string `json:"pluginGroupRouteId,omitempty"`
+	// Provider-native pluginRouteId of the group within the authenticated provider account, as reported in discovery. This is not a Port OS group-route ID.
+	GroupRouteID string `json:"groupRouteId"`
 }
 
 // ControlRouteGroupsProviderInterfaceDeleteGroupMessageEnvelope: The `delete-group` message (version 1.0) of the `port1/systems/zero/capability-interfaces/control-route-groups-provider` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
 type ControlRouteGroupsProviderInterfaceDeleteGroupMessageEnvelope struct {
 	Body ControlRouteGroupsProviderInterfaceDeleteGroupMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                     `json:"correlationToken,omitempty"`
+	Header           ControlRouteGroupsProviderInterfaceDeleteGroupMessageHeader `json:"header"`
 }
 
-// ControlRouteItem: A control route item with associated plugin route and attributes
+// ControlRouteGroupsProviderInterfaceDeleteGroupMessageHeader: Identifies this capability message.
+type ControlRouteGroupsProviderInterfaceDeleteGroupMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                              `json:"id,omitempty"`
+	Name      ControlRouteGroupsProviderInterfaceDeleteGroupMessageHeaderName      `json:"name"`
+	Namespace ControlRouteGroupsProviderInterfaceDeleteGroupMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRouteGroupsProviderInterfaceDeleteGroupMessageHeaderVersion   `json:"version"`
+}
+
+// ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessage: Provider read-back after a group create, delete, membership change or rename: the full state of every affected surviving group route, and the retired route IDs.
+type ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessage struct {
+	// Full current provider state of every affected surviving group route.
+	GroupRoutes []GroupRoute `json:"groupRoutes"`
+	// Provider-native pluginRouteIds of affected group routes confirmed absent after the mutation, including a delete whose target was already absent.
+	RetiredPluginRouteIDs []string `json:"retiredPluginRouteIds"`
+}
+
+// ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope: The `group-routes-changed` message (version 1.0) of the `port1/systems/zero/capability-interfaces/control-route-groups-provider` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope struct {
+	Body ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                            `json:"correlationToken,omitempty"`
+	Header           ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageHeader `json:"header"`
+}
+
+// ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageHeader: Identifies this capability message.
+type ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                     `json:"id,omitempty"`
+	Name      ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageHeaderName      `json:"name"`
+	Namespace ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageHeaderVersion   `json:"version"`
+}
+
+// ControlRouteItem: A control route item with its plugin route and attributes. The optional error says why not all attributes could be read, and answers every requested attribute the report omits.
 type ControlRouteItem struct {
-	AssociatedPluginRouteID string            `json:"associatedPluginRouteId"`
-	Attributes              []AttributeSchema `json:"attributes"`
-	// Exact attributes freshly found unavailable by a successful correlated native-group report-attributes read. Presence, including an empty list, is unsupported for endpoint, capability-query, proactive or uncorrelated reports. These identities carry no value or sample time; omission is not an unavailable acknowledgement. Upgrade consuming hosts before providers emit this field.
+	AssociatedPluginRouteID string               `json:"associatedPluginRouteId"`
+	Attributes              []AttributeSchema    `json:"attributes"`
+	Error                   *PluginDispatchError `json:"error,omitempty"`
+	// Attributes freshly found unavailable by a correlated native-group report-attributes read. Unsupported for other report kinds.
 	UnavailableAttributes []AttributeSelection `json:"unavailableAttributes,omitempty"`
 }
 
@@ -1324,7 +2494,7 @@ type ControlRouteReportItem struct {
 	Cookies                 map[string]any       `json:"cookies,omitempty"`
 }
 
-// ControlRoutesProviderInterfaceAcknowledgedMessage: Response to acknowledge a message was dispatched, it confirms that a message was dispatched, but not necessarily that it did anything.  Consider this to happen on any infrared based device (TV remotes), where no ack is feasible.
+// ControlRoutesProviderInterfaceAcknowledgedMessage: Response acknowledging that a message was dispatched, not necessarily that it did anything (for example on infrared devices, where no ack is feasible).
 type ControlRoutesProviderInterfaceAcknowledgedMessage struct {
 }
 
@@ -1332,9 +2502,19 @@ type ControlRoutesProviderInterfaceAcknowledgedMessage struct {
 type ControlRoutesProviderInterfaceAcknowledgedMessageEnvelope struct {
 	Body ControlRoutesProviderInterfaceAcknowledgedMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                 `json:"correlationToken,omitempty"`
+	Header           ControlRoutesProviderInterfaceAcknowledgedMessageHeader `json:"header"`
+}
+
+// ControlRoutesProviderInterfaceAcknowledgedMessageHeader: Identifies this capability message.
+type ControlRoutesProviderInterfaceAcknowledgedMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                          `json:"id,omitempty"`
+	Name      ControlRoutesProviderInterfaceAcknowledgedMessageHeaderName      `json:"name"`
+	Namespace ControlRoutesProviderInterfaceAcknowledgedMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRoutesProviderInterfaceAcknowledgedMessageHeaderVersion   `json:"version"`
 }
 
 // ControlRoutesProviderInterfaceAttributeReportMessage: Response to report attributes of a control route
@@ -1346,26 +2526,72 @@ type ControlRoutesProviderInterfaceAttributeReportMessage struct {
 type ControlRoutesProviderInterfaceAttributeReportMessageEnvelope struct {
 	Body ControlRoutesProviderInterfaceAttributeReportMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           ControlRoutesProviderInterfaceAttributeReportMessageHeader `json:"header"`
 }
 
-// ControlRoutesProviderInterfaceBatchMessageDispatchMessage: Request to dispatch a batch of messages to a control route sent from port OS to the control routes provider
+// ControlRoutesProviderInterfaceAttributeReportMessageHeader: Identifies this capability message.
+type ControlRoutesProviderInterfaceAttributeReportMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      ControlRoutesProviderInterfaceAttributeReportMessageHeaderName      `json:"name"`
+	Namespace ControlRoutesProviderInterfaceAttributeReportMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRoutesProviderInterfaceAttributeReportMessageHeaderVersion   `json:"version"`
+}
+
+// ControlRoutesProviderInterfaceBatchDispatchResultsMessage: Per-item batch admission and replies. Reports may contain a completed subset; omitted or pending items must not be treated as successful. Item IDs must be unique and belong to the request.
+type ControlRoutesProviderInterfaceBatchDispatchResultsMessage struct {
+	Items []ProviderBatchItemResult `json:"items"`
+}
+
+// ControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope: The `batch-dispatch-results` message (version 1.0) of the `port1/systems/zero/capability-interfaces/control-routes-provider` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type ControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope struct {
+	Body ControlRoutesProviderInterfaceBatchDispatchResultsMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                         `json:"correlationToken,omitempty"`
+	Header           ControlRoutesProviderInterfaceBatchDispatchResultsMessageHeader `json:"header"`
+}
+
+// ControlRoutesProviderInterfaceBatchDispatchResultsMessageHeader: Identifies this capability message.
+type ControlRoutesProviderInterfaceBatchDispatchResultsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                  `json:"id,omitempty"`
+	Name      ControlRoutesProviderInterfaceBatchDispatchResultsMessageHeaderName      `json:"name"`
+	Namespace ControlRoutesProviderInterfaceBatchDispatchResultsMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRoutesProviderInterfaceBatchDispatchResultsMessageHeaderVersion   `json:"version"`
+}
+
+// ControlRoutesProviderInterfaceBatchMessageDispatchMessage: Request to dispatch a batch of messages to a control route sent from Port OS to the control routes provider
 type ControlRoutesProviderInterfaceBatchMessageDispatchMessage struct {
-	Items BatchMessageItem `json:"items"`
+	// Item IDs must be unique within this invocation. Only explicitly declared provider batch runtimes accept this message.
+	Items []BatchMessageItem `json:"items"`
 }
 
 // ControlRoutesProviderInterfaceBatchMessageDispatchMessageEnvelope: The `batch-message-dispatch` message (version 1.0) of the `port1/systems/zero/capability-interfaces/control-routes-provider` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
 type ControlRoutesProviderInterfaceBatchMessageDispatchMessageEnvelope struct {
 	Body ControlRoutesProviderInterfaceBatchMessageDispatchMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                         `json:"correlationToken,omitempty"`
+	Header           ControlRoutesProviderInterfaceBatchMessageDispatchMessageHeader `json:"header"`
 }
 
-// ControlRoutesProviderInterfaceDeferredResponseMessage: Response to acknowledge a message was dispatched, it confirms that a message was dispatched, and that a confirmation of the result will be sent later on.  We generate this message when the device is expected to respond some time later on, and we need to wait for the result.  For the default behavior, we expect to wait up to a minute to handle low powered devices.
+// ControlRoutesProviderInterfaceBatchMessageDispatchMessageHeader: Identifies this capability message.
+type ControlRoutesProviderInterfaceBatchMessageDispatchMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                  `json:"id,omitempty"`
+	Name      ControlRoutesProviderInterfaceBatchMessageDispatchMessageHeaderName      `json:"name"`
+	Namespace ControlRoutesProviderInterfaceBatchMessageDispatchMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRoutesProviderInterfaceBatchMessageDispatchMessageHeaderVersion   `json:"version"`
+}
+
+// ControlRoutesProviderInterfaceDeferredResponseMessage: Acknowledges dispatch when the device is expected to return its result later.
+// A terminal response must arrive before the configured request deadline.
 type ControlRoutesProviderInterfaceDeferredResponseMessage struct {
 }
 
@@ -1373,12 +2599,22 @@ type ControlRoutesProviderInterfaceDeferredResponseMessage struct {
 type ControlRoutesProviderInterfaceDeferredResponseMessageEnvelope struct {
 	Body ControlRoutesProviderInterfaceDeferredResponseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                     `json:"correlationToken,omitempty"`
+	Header           ControlRoutesProviderInterfaceDeferredResponseMessageHeader `json:"header"`
 }
 
-// ControlRoutesProviderInterfaceErrorDispatchMessage: Response to acknowledge a message was dispatched, it confirms that a message was dispatched, and that the result was not successful.
+// ControlRoutesProviderInterfaceDeferredResponseMessageHeader: Identifies this capability message.
+type ControlRoutesProviderInterfaceDeferredResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                              `json:"id,omitempty"`
+	Name      ControlRoutesProviderInterfaceDeferredResponseMessageHeaderName      `json:"name"`
+	Namespace ControlRoutesProviderInterfaceDeferredResponseMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRoutesProviderInterfaceDeferredResponseMessageHeaderVersion   `json:"version"`
+}
+
+// ControlRoutesProviderInterfaceErrorDispatchMessage: Response acknowledging that a message was dispatched. It confirms that the message was dispatched and that the result was not successful.
 type ControlRoutesProviderInterfaceErrorDispatchMessage struct {
 	Error *DispatchError `json:"error,omitempty"`
 }
@@ -1387,12 +2623,22 @@ type ControlRoutesProviderInterfaceErrorDispatchMessage struct {
 type ControlRoutesProviderInterfaceErrorDispatchMessageEnvelope struct {
 	Body ControlRoutesProviderInterfaceErrorDispatchMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           ControlRoutesProviderInterfaceErrorDispatchMessageHeader `json:"header"`
 }
 
-// ControlRoutesProviderInterfaceReportAttributesMessage: Request to report attributes of a control route sent from port OS to the control routes provider
+// ControlRoutesProviderInterfaceErrorDispatchMessageHeader: Identifies this capability message.
+type ControlRoutesProviderInterfaceErrorDispatchMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      ControlRoutesProviderInterfaceErrorDispatchMessageHeaderName      `json:"name"`
+	Namespace ControlRoutesProviderInterfaceErrorDispatchMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRoutesProviderInterfaceErrorDispatchMessageHeaderVersion   `json:"version"`
+}
+
+// ControlRoutesProviderInterfaceReportAttributesMessage: Request to report attributes of a control route sent from Port OS to the control routes provider
 type ControlRoutesProviderInterfaceReportAttributesMessage struct {
 	Items []ControlRouteReportItem `json:"items"`
 }
@@ -1401,12 +2647,22 @@ type ControlRoutesProviderInterfaceReportAttributesMessage struct {
 type ControlRoutesProviderInterfaceReportAttributesMessageEnvelope struct {
 	Body ControlRoutesProviderInterfaceReportAttributesMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                     `json:"correlationToken,omitempty"`
+	Header           ControlRoutesProviderInterfaceReportAttributesMessageHeader `json:"header"`
 }
 
-// ControlRoutesProviderInterfaceSuccessfulDispatchMessage: Response to acknowledge a message was successfully dispatched, it confirms that a message was dispatched, and that the result was successful.
+// ControlRoutesProviderInterfaceReportAttributesMessageHeader: Identifies this capability message.
+type ControlRoutesProviderInterfaceReportAttributesMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                              `json:"id,omitempty"`
+	Name      ControlRoutesProviderInterfaceReportAttributesMessageHeaderName      `json:"name"`
+	Namespace ControlRoutesProviderInterfaceReportAttributesMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRoutesProviderInterfaceReportAttributesMessageHeaderVersion   `json:"version"`
+}
+
+// ControlRoutesProviderInterfaceSuccessfulDispatchMessage: Response acknowledging that a message was successfully dispatched. It confirms that the message was dispatched and that the result was successful.
 type ControlRoutesProviderInterfaceSuccessfulDispatchMessage struct {
 }
 
@@ -1414,21 +2670,42 @@ type ControlRoutesProviderInterfaceSuccessfulDispatchMessage struct {
 type ControlRoutesProviderInterfaceSuccessfulDispatchMessageEnvelope struct {
 	Body ControlRoutesProviderInterfaceSuccessfulDispatchMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                       `json:"correlationToken,omitempty"`
+	Header           ControlRoutesProviderInterfaceSuccessfulDispatchMessageHeader `json:"header"`
 }
 
-// CooktopOperationalStateAttribute is generated from the Port OS contract.
+// ControlRoutesProviderInterfaceSuccessfulDispatchMessageHeader: Identifies this capability message.
+type ControlRoutesProviderInterfaceSuccessfulDispatchMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                `json:"id,omitempty"`
+	Name      ControlRoutesProviderInterfaceSuccessfulDispatchMessageHeaderName      `json:"name"`
+	Namespace ControlRoutesProviderInterfaceSuccessfulDispatchMessageHeaderNamespace `json:"namespace"`
+	Version   ControlRoutesProviderInterfaceSuccessfulDispatchMessageHeaderVersion   `json:"version"`
+}
+
+// CooktopInterfaceConfiguration is generated from the Port OS contract.
+type CooktopInterfaceConfiguration struct {
+}
+
+// CooktopInterfaceOperationalStateAttribute: The current operational state of the cooktop.
+type CooktopInterfaceOperationalStateAttribute struct {
+	Value OperationalState `json:"value"`
+}
+
+// CooktopOperationalStateAttribute: The current operational state of the cooktop.
 type CooktopOperationalStateAttribute struct {
-	// Operational state of a device. RETURNING_TO_DOCK means a robot is driving back to its dock; DOCKED means it is on the dock and not charging; DOCK_MAINTENANCE means it is on the dock while the dock services it (emptying the dust bin, washing or drying the mop), and it does not start cleaning until that finishes.
+	// Operational state of a device. DOCKED is on the dock and not charging; DOCK_MAINTENANCE is on the dock while it services the robot; GOING_TO_POINT is driving to a requested map point.
 	Value CooktopOperationalStateAttributeValue `json:"value"`
 }
 
-// CreateAuthLinkDraftRequest: Create a draft auth link for a plugin authorization variant.
+// CreateAuthLinkDraftRequest: Full writable draft representation. Omitted write-only OAuth credentials retain their encrypted stored value on replacement.
 type CreateAuthLinkDraftRequest struct {
 	// The plugin authorization variant the link uses.
 	AuthorizationVariantID string `json:"authorizationVariantId"`
+	// Existing draft ID for full replacement. Omit to create a server-assigned draft.
+	ID *string `json:"id,omitempty"`
 	// The customer OAuth client, either an existing secret or new client credentials.
 	OAuthClient CreateAuthLinkDraftRequestOauthClient `json:"oauthClient,omitzero"`
 	// The plugin the link is for.
@@ -1438,73 +2715,34 @@ type CreateAuthLinkDraftRequest struct {
 	RegionalizationID string `json:"regionalizationId"`
 }
 
-// CreateAuthLinkDraftRequestOauthClientExistingOAuthClient is generated from the Port OS contract.
-type CreateAuthLinkDraftRequestOauthClientExistingOAuthClient struct {
-	// An existing OAuth client secret owned by the caller.
-	SecretID string `json:"secretId"`
-}
-
-// CreateAuthLinkDraftRequestOauthClientNewOAuthClient is generated from the Port OS contract.
-type CreateAuthLinkDraftRequestOauthClientNewOAuthClient struct {
-	ClientID     string `json:"clientId"`
-	ClientSecret string `json:"clientSecret"`
-}
-
-// CreateEndpointGroupItem: The client-supplied fields of a new endpoint group. Members are added afterwards with `add-members` or created together through `/endpoint-groups-manage` `CREATE_GROUP`. A user group name is `{"type": "PLAIN", "value": ...}` whose value is non-blank UTF-8 text of at most 256 bytes with no control characters; anything else is rejected with BAD_REQUEST.
-type CreateEndpointGroupItem struct {
-	// The display name of the new endpoint group.
-	Name TypeValue `json:"name"`
-}
-
-// CreateEndpointGroupRequest: Request payload for creating a user endpoint group. The server assigns the ID, owner, etag and every derived field.
-type CreateEndpointGroupRequest struct {
-	Item CreateEndpointGroupItem `json:"item"`
-}
-
-// CreateEndpointGroupResponse is generated from the Port OS contract.
-type CreateEndpointGroupResponse struct {
-	// The created endpoint group ID
-	ID string `json:"id"`
-}
-
 // CreateMessageRequest is generated from the Port OS contract.
 type CreateMessageRequest struct {
 	Message CapabilityRequestMessage `json:"message"`
-	// How to handle the request. AUTO resolves the actual selected route's current plugin declaration: synchronous operations wait for a correlated response; asynchronous and fire-and-forget operations return dispatch acceptance without claiming device execution. Legacy integrations retain synchronous behavior in AUTO mode. Omission retains the existing FIRE_FORGET default.
+	// How long creation waits for the durable request. SYNC waits until every selected delivery is final; a plugin declaring FIRE_FORGET completes on its delivery acknowledgment without inventing a response message. AUTO follows each selected route's current plugin declaration. FIRE_FORGET returns after storage, before delivery completes. Omission defaults to FIRE_FORGET. A successful delivery alone does not prove physical state.
 	ResponseType *CreateMessageRequestResponseType `json:"responseType,omitempty"`
 	Target       CreateMessageTarget               `json:"target"`
 }
 
-// CreateMessageResponse is generated from the Port OS contract.
-type CreateMessageResponse struct {
-	Message CapabilityResponseMessage `json:"message,omitzero"`
-	// Identifies the unary response message when one is returned. An accepted asynchronous request can return an empty string with no message. This field does not provide a durable dispatch receipt, retry deduplication or proof of observed device state.
-	MessageID string `json:"messageId"`
-}
-
-// CreateMessageTarget: The endpoint, system, plugin or group a message is addressed to.
+// CreateMessageTarget: Exactly one explicit endpoint, group, plugin or system id, or an endpoint query. Resolution is authorized and frozen once at creation; at most 100 recipients.
 type CreateMessageTarget struct {
-	// The ID of the target
-	ID string `json:"id"`
-	// Optional full route or group-route ID belonging to this target. Selects one advertised provider route and preserves that provider for follow-up transport or volume commands.
-	RouteID *string                 `json:"routeId,omitempty"`
-	Type    CreateMessageTargetType `json:"type"`
+	// Full target identifier.
+	ID    *string `json:"id,omitempty"`
+	Query *Query  `json:"query,omitempty"`
+	// Optional full route or group-route ID belonging to the explicit target.
+	RouteID *string                  `json:"routeId,omitempty"`
+	Type    *CreateMessageTargetType `json:"type,omitempty"`
 }
 
-// CreateOAuthClientResponse: Response returned after successfully creating a new OAuth client.
-type CreateOAuthClientResponse struct {
-	// The created OAuth client ID
-	ClientID string `json:"clientId"`
-	// The OAuth client secret (only returned on creation). This is the secret string known only to the client and the authorization server, used for authenticating the client. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	ClientSecret string `json:"clientSecret"`
-	// An integer indicating the expiration time of the client secret, represented as the number of seconds since the Unix epoch (1970-01-01T00:00:00Z). A value of 0 indicates that the secret does not expire. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	ClientSecretExpiresAt *int64 `json:"clientSecretExpiresAt,omitempty"`
+// CreateOAuthClientSecretRequest: Creates a secret with a server-assigned ID and generated value. Secret resources cannot be replaced.
+type CreateOAuthClientSecretRequest struct {
 }
 
-// CreateTokenRequest: Create an expiring, revocable access key for API use or website sign-in.
+// CreateTokenRequest: Create a revocable credential or fully replace its writable label. Credential identity, scope, purpose and expiry are immutable after creation.
 type CreateTokenRequest struct {
-	// Lifetime in seconds, default 3600. Website sign-in keys require a positive lifetime of at most 604800 (seven days).
+	// Lifetime in seconds, default 3600. Website sign-in keys allow 1 to 7776000 seconds (90 days).
 	ExpiresIn *int64 `json:"expires_in,omitempty"`
+	// Existing server-assigned token identifier for a label-only full replacement. On replacement only id and label may be supplied.
+	ID *string `json:"id,omitempty"`
 	// Optional human-readable label for the token (e.g. "CLI token").
 	Label   *string       `json:"label,omitempty"`
 	Purpose *TokenPurpose `json:"purpose,omitempty"`
@@ -1516,12 +2754,25 @@ type CreateTokenRequest struct {
 
 // CreateTokenResponse: Response when a token is created. The raw JWT (token) is returned only once; store it securely. Use id for list/delete and in the DELETE URL.
 type CreateTokenResponse struct {
+	// OAuth client ID for the token (e.g. custom-access-token client).
+	ClientID *string `json:"client_id,omitempty"`
+	// When the token was created (ISO 8601).
+	CreatedAt *string `json:"created_at,omitempty"`
+	// Opaque strong resource version.
+	Etag string `json:"etag"`
 	// When the token expires (ISO 8601).
 	ExpiresAt string `json:"expires_at"`
 	// Token identifier (same as JWT jti). Use for list/delete and in the DELETE URL.
 	ID string `json:"id"`
-	// The raw JWT. Returned only once at creation; cannot be retrieved again.
-	Token string `json:"token"`
+	// Human-readable label, if set.
+	Label   *string       `json:"label,omitempty"`
+	Purpose *TokenPurpose `json:"purpose,omitempty"`
+	// Space-separated scopes, if any.
+	Scope *string `json:"scope,omitempty"`
+	// Principal path that is the subject of the token.
+	Subject *string `json:"subject,omitempty"`
+	// Raw bearer returned on create and its authorized idempotent replay only. Never returned by reads or replacements.
+	Token *string `json:"token,omitempty"`
 }
 
 // CustomPluginSecret is generated from the Port OS contract.
@@ -1530,15 +2781,18 @@ type CustomPluginSecret struct {
 	//
 	// Read-only: set by the server.
 	Etag *string `json:"etag,omitempty"`
-	// The unique identifier for the secret
-	ID    string     `json:"id"`
+	// Server-assigned identifier; omit to create, name an existing secret to replace
+	ID *string `json:"id,omitempty"`
+	// Read-only: set by the server.
 	Owner *Principal `json:"owner,omitempty"`
 	// The owner ID of the secret
+	//
+	// Read-only: set by the server.
 	OwnerID *string `json:"ownerId,omitempty"`
 	// The ID of the plugin that the secret is associated with, all custom secrets must be associated with a plugin.
 	SecretPluginID string `json:"secretPluginId"`
-	// The secret type
-	Type string `json:"type"`
+	// The canonical secret discriminator
+	Type CustomPluginSecretType `json:"type"`
 	// AdditionalProperties holds the keys not declared above; they round-trip unchanged.
 	AdditionalProperties map[string]any `json:"-"`
 }
@@ -1599,40 +2853,28 @@ func (v *CustomPluginSecret) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// DeleteAuthLinkRequest is generated from the Port OS contract.
-type DeleteAuthLinkRequest struct {
-	// The auth link ID to delete
-	ID string `json:"id"`
+// DebugNodeConfiguration is generated from the Port OS contract.
+type DebugNodeConfiguration struct {
+	// Whether to enable debug metrics collection
+	EnableMetrics *bool `json:"enableMetrics,omitempty"`
+	// Debug logging level
+	LogLevel *DebugNodeConfigurationLogLevel `json:"logLevel,omitempty"`
+	// Debug output format
+	OutputFormat *DebugNodeConfigurationOutputFormat `json:"outputFormat,omitempty"`
 }
 
-// DeleteEndpointRequest is generated from the Port OS contract.
-type DeleteEndpointRequest struct {
-	// The endpoint ID to delete
-	ID string `json:"id"`
-}
-
-// DeletePluginRequest is generated from the Port OS contract.
-type DeletePluginRequest struct {
-	// The plugin ID to delete
-	ID string `json:"id"`
-}
-
-// DeleteRouteRequest is generated from the Port OS contract.
-type DeleteRouteRequest struct {
-	// The route ID to delete
-	ID string `json:"id"`
-}
-
-// DeleteSimulatorRequest is generated from the Port OS contract.
-type DeleteSimulatorRequest struct {
-	// The simulator identifier.
-	ID string `json:"id"`
+// DeduplicateNodeConfiguration is generated from the Port OS contract.
+type DeduplicateNodeConfiguration struct {
+	// ISO8601 duration window used to suppress duplicate messages
+	Window *string `json:"window,omitempty"`
 }
 
 // DeviceAuthorizationRequest is generated from the Port OS contract.
 type DeviceAuthorizationRequest struct {
 	// The OAuth client identifier
 	ClientID string `json:"client_id"`
+	// The protected resource the token is for (RFC 8707), such as this server's MCP endpoint. A device authorization with a resource redeems for the same resource-bound access token the authorization code grant mints. It must name a protected resource of this server, or the request fails with invalid_target.
+	Resource *string `json:"resource,omitempty"`
 	// Space-separated list of scopes requested by the client
 	Scope *string `json:"scope,omitempty"`
 }
@@ -1661,9 +2903,24 @@ type DeviceInterface struct {
 	Name string `json:"name"`
 }
 
-// DishwasherOperationalStateAttribute is generated from the Port OS contract.
+// DeviceMessageRequestContext: Metadata a device sends with a message pushed to POST /messages. Only correlationToken is accepted; the gateway-set sequence and sentAt are refused.
+type DeviceMessageRequestContext struct {
+	// The token of the request this message answers, copied unchanged. 1 to 128 URL-safe characters (letters, digits, `.`, `_`, `~`, `-`), the form the device gateway issues and accepts.
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+}
+
+// DishwasherInterfaceConfiguration is generated from the Port OS contract.
+type DishwasherInterfaceConfiguration struct {
+}
+
+// DishwasherInterfaceOperationalStateAttribute: The current operational state of the dishwasher.
+type DishwasherInterfaceOperationalStateAttribute struct {
+	Value OperationalState `json:"value"`
+}
+
+// DishwasherOperationalStateAttribute: The current operational state of the dishwasher.
 type DishwasherOperationalStateAttribute struct {
-	// Operational state of a device. RETURNING_TO_DOCK means a robot is driving back to its dock; DOCKED means it is on the dock and not charging; DOCK_MAINTENANCE means it is on the dock while the dock services it (emptying the dust bin, washing or drying the mop), and it does not start cleaning until that finishes.
+	// Operational state of a device. DOCKED is on the dock and not charging; DOCK_MAINTENANCE is on the dock while it services the robot; GOING_TO_POINT is driving to a requested map point.
 	Value DishwasherOperationalStateAttributeValue `json:"value"`
 }
 
@@ -1688,9 +2945,29 @@ type DoorbellInterfaceChimeMessage struct {
 type DoorbellInterfaceChimeMessageEnvelope struct {
 	Body DoorbellInterfaceChimeMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           DoorbellInterfaceChimeMessageHeader `json:"header"`
+}
+
+// DoorbellInterfaceChimeMessageHeader: Identifies this capability message.
+type DoorbellInterfaceChimeMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      DoorbellInterfaceChimeMessageHeaderName      `json:"name"`
+	Namespace DoorbellInterfaceChimeMessageHeaderNamespace `json:"namespace"`
+	Version   DoorbellInterfaceChimeMessageHeaderVersion   `json:"version"`
+}
+
+// DoorbellInterfaceConfiguration: Doorbell press detection capability configuration.
+type DoorbellInterfaceConfiguration struct {
+}
+
+// DynamicClientIdentity: The identifier the registration endpoint issued for the new public client.
+type DynamicClientIdentity struct {
+	ClientID         string `json:"client_id"`
+	ClientIDIssuedAt int64  `json:"client_id_issued_at"`
 }
 
 // DynamicClientMetadata is generated from the Port OS contract.
@@ -1698,12 +2975,14 @@ type DynamicClientMetadata struct {
 	// Unverified display name.
 	ClientName *string `json:"client_name,omitempty"`
 	// Unverified descriptive URL; never fetched as evidence.
-	ClientURI  *string                               `json:"client_uri,omitempty"`
+	ClientURI *string `json:"client_uri,omitempty"`
+	// authorization_code, optionally with refresh_token, each at most once. Omitted, the server registers authorization_code and refresh_token and returns them. A list naming urn:ietf:params:oauth:grant-type:device_code registers a device client (RFC 8628) instead, which may add only refresh_token and cannot add authorization_code. Device authorization and the device_code token request each need a DPoP proof (RFC 9449), and the refresh token is bound to that key.
 	GrantTypes []DynamicClientMetadataGrantTypesItem `json:"grant_types,omitempty"`
-	// Exact callbacks must form either an entirely localhost/loopback set or an entirely remote HTTPS set. HTTP is allowed only for localhost or literal loopback IPs. Local and remote callbacks cannot be mixed; user information and fragments are forbidden.
-	RedirectUris  []string                                 `json:"redirect_uris"`
+	// Required, with one to eight entries, for an authorization_code client. Exact callbacks must form either an entirely localhost/loopback set or an entirely remote HTTPS set. HTTP is allowed only for localhost or literal loopback IPs. Local and remote callbacks cannot be mixed; user information and fragments are forbidden. A device_code client lists none (omitted or empty) and gets an empty list back.
+	RedirectUris []string `json:"redirect_uris,omitempty"`
+	// [code] for an authorization_code client (the default when omitted). A device_code client lists none (omitted or empty) and gets an empty list back.
 	ResponseTypes []DynamicClientMetadataResponseTypesItem `json:"response_types,omitempty"`
-	// Space-separated OAuthScope values accepted by the deployment DCR allowed_scopes policy. Omission selects the first configured scope; defaults to endpoint:read.
+	// Space-separated OAuthScope values accepted by the deployment DCR allowed_scopes policy. Omission selects every DCR-allowed scope; the user's consent at authorization still decides what a token gets.
 	Scope *string `json:"scope,omitempty"`
 	// Unverified software claim.
 	SoftwareID *string `json:"software_id,omitempty"`
@@ -1713,7 +2992,11 @@ type DynamicClientMetadata struct {
 	TokenEndpointAuthMethod DynamicClientMetadataTokenEndpointAuthMethod `json:"token_endpoint_auth_method"`
 }
 
-// ElectricalConductivitySensorMeasuredValueAttribute is generated from the Port OS contract.
+// ElectricalConductivitySensorInterfaceConfiguration is generated from the Port OS contract.
+type ElectricalConductivitySensorInterfaceConfiguration struct {
+}
+
+// ElectricalConductivitySensorMeasuredValueAttribute: The electrical conductivity the sensor measures, with its unit.
 type ElectricalConductivitySensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit ElectricalConductivitySensorMeasuredValueAttributeUnit `json:"unit"`
@@ -1729,7 +3012,11 @@ type ElectricalConductivitySensorMeasuredValueAttributeValue struct {
 	Value float64 `json:"value"`
 }
 
-// EmbeddingGenerationInterfaceEmbeddingUriMessage is generated from the Port OS contract.
+// EmbeddingGenerationInterfaceConfiguration is generated from the Port OS contract.
+type EmbeddingGenerationInterfaceConfiguration struct {
+}
+
+// EmbeddingGenerationInterfaceEmbeddingUriMessage: The result of an embedding request: the location, format and MIME type of the generated embedding.
 type EmbeddingGenerationInterfaceEmbeddingUriMessage struct {
 	// Format of the embedding (e.g., safetensors, onnx)
 	Format *string `json:"format,omitempty"`
@@ -1743,12 +3030,22 @@ type EmbeddingGenerationInterfaceEmbeddingUriMessage struct {
 type EmbeddingGenerationInterfaceEmbeddingUriMessageEnvelope struct {
 	Body EmbeddingGenerationInterfaceEmbeddingUriMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           EmbeddingGenerationInterfaceEmbeddingUriMessageHeader `json:"header"`
 }
 
-// EmbeddingGenerationInterfaceGenerateEmbeddingMessage is generated from the Port OS contract.
+// EmbeddingGenerationInterfaceEmbeddingUriMessageHeader: Identifies this capability message.
+type EmbeddingGenerationInterfaceEmbeddingUriMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      EmbeddingGenerationInterfaceEmbeddingUriMessageHeaderName      `json:"name"`
+	Namespace EmbeddingGenerationInterfaceEmbeddingUriMessageHeaderNamespace `json:"namespace"`
+	Version   EmbeddingGenerationInterfaceEmbeddingUriMessageHeaderVersion   `json:"version"`
+}
+
+// EmbeddingGenerationInterfaceGenerateEmbeddingMessage: Generate an embedding from an audio sample, optionally with reference text for the audio.
 type EmbeddingGenerationInterfaceGenerateEmbeddingMessage struct {
 	// URL or base64 data URI of the audio to generate an embedding from
 	AudioURL string `json:"audioUrl"`
@@ -1760,9 +3057,19 @@ type EmbeddingGenerationInterfaceGenerateEmbeddingMessage struct {
 type EmbeddingGenerationInterfaceGenerateEmbeddingMessageEnvelope struct {
 	Body EmbeddingGenerationInterfaceGenerateEmbeddingMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           EmbeddingGenerationInterfaceGenerateEmbeddingMessageHeader `json:"header"`
+}
+
+// EmbeddingGenerationInterfaceGenerateEmbeddingMessageHeader: Identifies this capability message.
+type EmbeddingGenerationInterfaceGenerateEmbeddingMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      EmbeddingGenerationInterfaceGenerateEmbeddingMessageHeaderName      `json:"name"`
+	Namespace EmbeddingGenerationInterfaceGenerateEmbeddingMessageHeaderNamespace `json:"namespace"`
+	Version   EmbeddingGenerationInterfaceGenerateEmbeddingMessageHeaderVersion   `json:"version"`
 }
 
 // Endpoint is generated from the Port OS contract.
@@ -1774,6 +3081,8 @@ type Endpoint struct {
 	// The description of the route as a human readable string or a localizable asset.
 	Description *TypeValue `json:"description,omitempty"`
 	Enablement  Enablement `json:"enablement"`
+	// Opaque strong version of the writable endpoint document. Send it in If-Match when replacing or deleting.
+	Etag string `json:"etag"`
 	// The unique identifier for the endpoint
 	ID string `json:"id"`
 	// List of interfaces supported by the endpoint
@@ -1786,7 +3095,7 @@ type Endpoint struct {
 	Name TypeValue `json:"name"`
 	// The ID of the owner of the endpoint
 	OwnerID string `json:"ownerId"`
-	// The endpoint this endpoint is part of, when a provider reports it as a component of another endpoint (for example a SmartThings oven cavity of its range). Derived from `IS_PART_OF` relationships between routes; when routes disagree the lowest parent endpoint ID is returned. Absent when the endpoint has no parent.
+	// The endpoint this endpoint is part of, when a provider reports it as a component of another endpoint (for example a SmartThings oven cavity of its range). Derived from `IS_PART_OF` relationships between routes; when routes disagree the lowest parent endpoint ID is returned. Absent when the endpoint has no parent. Endpoint lists leave such endpoints out unless `includeChildEndpoints` is true; read one by its ID.
 	ParentEndpointID *string `json:"parentEndpointId,omitempty"`
 	// List of associated resource groups
 	ResourceGroups []ResourceGroup `json:"resourceGroups,omitempty"`
@@ -1798,6 +3107,27 @@ type Endpoint struct {
 	Type string `json:"type"`
 }
 
+// EndpointAuthorizationOperation: Exact interface messages covered by an endpoint authorization requirement.
+type EndpointAuthorizationOperation struct {
+	InterfaceName    string   `json:"interfaceName"`
+	InterfaceVersion string   `json:"interfaceVersion"`
+	MessageNames     []string `json:"messageNames"`
+}
+
+// EndpointAuthorizationRequirement: Server-owned authorization requirement for exact endpoint operations. Values are configured privately and never reported in endpoint state.
+type EndpointAuthorizationRequirement struct {
+	AuthorizationType EndpointAuthorizationRequirementAuthorizationType `json:"authorizationType"`
+	ID                string                                            `json:"id"`
+	Operations        []EndpointAuthorizationOperation                  `json:"operations"`
+}
+
+// EndpointDispatchNodeConfiguration is generated from the Port OS contract.
+type EndpointDispatchNodeConfiguration struct {
+	// The ID of the endpoint to dispatch messages to
+	EndpointID string   `json:"endpointId"`
+	Message    *Message `json:"message,omitempty"`
+}
+
 // EndpointGroup: A logical grouping of endpoints that share common interfaces and ownership.
 type EndpointGroup struct {
 	// The group's state: every attribute value stored for its group routes, one entry per group route and attribute, tagged with the group route and provider. Populated only when the read is called with `expand=interfaces.attributes`.
@@ -1807,8 +3137,10 @@ type EndpointGroup struct {
 	// Endpoints that declare `CAN_CONTROL` on one of this group's group routes, with the messages they support on it.
 	Controllers []EndpointGroupController `json:"controllers,omitempty"`
 	Enablement  Enablement                `json:"enablement"`
-	// Opaque strong entity tag of this group version, for example `"12"`. It changes on any committed write to the group, its group routes or its relationships. Send it as `If-Match` (or as the operation `etag` in `/endpoint-groups-manage`) when mutating the group.
+	// Opaque strong entity tag of this group version, for example `"12"`. It changes once per transaction when meaningful customer intent, provider contributions, membership, interfaces, names, association or enablement changes. Identical rediscovery leaves it unchanged. Send it as `If-Match` (or as the operation `etag` in `/endpoint-groups-manage`) when mutating the group.
 	Etag string `json:"etag"`
+	// Native provider contributions, populated only under expand=groupRoutes.
+	GroupRoutes []EndpointGroupRoute `json:"groupRoutes,omitempty"`
 	// The unique identifier for the endpoint group
 	ID string `json:"id"`
 	// List of interfaces supported by the endpoint group
@@ -1820,7 +3152,8 @@ type EndpointGroup struct {
 	// The ID of the owner of the endpoint group
 	OwnerID string `json:"ownerId"`
 	// The canonical parent group derived from `IS_PART_OF` relationships, when the group has one.
-	ParentGroupID *string `json:"parentGroupId,omitempty"`
+	ParentGroupID *string                   `json:"parentGroupId,omitempty"`
+	PortosRoute   *EndpointGroupPortosRoute `json:"portosRoute,omitempty"`
 	// Set when the group was read through a merged-away ID: the ID that was requested, which now redirects to this group. Mutations must use this group's `id`.
 	RedirectedFrom *string `json:"redirectedFrom,omitempty"`
 }
@@ -1841,6 +3174,53 @@ type EndpointGroupEtagReference struct {
 	GroupID string `json:"groupId"`
 }
 
+// EndpointGroupImpliedRemoval: In-scope membership removals implied by an exclusive provider move.
+type EndpointGroupImpliedRemoval struct {
+	// The Port OS group route affected by the removal.
+	GroupRouteID string `json:"groupRouteId"`
+	// Endpoint members removed from this route.
+	MemberEndpointIDs []string `json:"memberEndpointIds"`
+}
+
+// EndpointGroupMutationResponse: Evaluated single-group mutation. HTTP 200 can carry NOT_APPLIED and errors after a provider attempt; inspect status. Request-level failures use the standard HTTP error. Failed customer intent is not committed, but valid provider truth and this terminal response are retained.
+type EndpointGroupMutationResponse struct {
+	// Deleted group ID on an applied delete.
+	DeletedGroupID     *string                          `json:"deletedGroupId,omitempty"`
+	Errors             []Error                          `json:"errors"`
+	Group              *EndpointGroupEtagReference      `json:"group,omitempty"`
+	ProviderDispatches []EndpointGroupProviderDispatch  `json:"providerDispatches"`
+	Status             EndpointGroupsManageResultStatus `json:"status"`
+}
+
+// EndpointGroupPortosRoute: Stored customer membership intent, populated only under expand=groupRoutes.
+type EndpointGroupPortosRoute struct {
+	// Members hidden while an enabled provider route still holds them.
+	ExcludedEndpointIDs []string `json:"excludedEndpointIds"`
+	// Explicit local members retained independently of provider observations.
+	IncludedEndpointIDs []string `json:"includedEndpointIds"`
+	// True for explicitly created groups or real customer intent mutations; preserves intentional empty groups.
+	PreserveWhenEmpty bool `json:"preserveWhenEmpty"`
+}
+
+// EndpointGroupProviderDispatch: One provider message for this operation. SUCCEEDED requires a valid read-back reply establishing the requested condition. Provider identities are present only with the same native-route or account read visibility required by the public query projection. An authorized write can still return a redacted dispatch outcome; its namespace, name, status, reason and error code remain. Errors for hidden metadata use a generic message and omit details.
+type EndpointGroupProviderDispatch struct {
+	// The provider account authorization link ID; omitted without metadata read visibility, empty for a readable account without a link.
+	AuthLinkID *string `json:"authLinkId,omitempty"`
+	Error      *Error  `json:"error,omitempty"`
+	// The provider-native group route ID within this plugin and account, omitted without native-route read visibility.
+	GroupRouteID *string `json:"groupRouteId,omitempty"`
+	// Authorized native memberships displaced by an explicit move.
+	ImpliedRemovals []EndpointGroupImpliedRemoval `json:"impliedRemovals,omitempty"`
+	// The canonical message name.
+	Name string `json:"name"`
+	// The message capability namespace.
+	Namespace string `json:"namespace"`
+	// The admitted provider plugin ID, omitted when provider metadata is not readable.
+	PluginID *string                              `json:"pluginId,omitempty"`
+	Reason   *EndpointGroupProviderDispatchReason `json:"reason,omitempty"`
+	Status   EndpointGroupProviderDispatchStatus  `json:"status"`
+}
+
 // EndpointGroupRedirect: A merged-away group ID and the group it now redirects to. Reads and control follow redirects; mutations fail with GROUP_MERGED.
 type EndpointGroupRedirect struct {
 	// The merged-away group ID.
@@ -1851,33 +3231,40 @@ type EndpointGroupRedirect struct {
 
 // EndpointGroupRoute: A route within an endpoint group linking a plugin route to a group with interface metadata.
 type EndpointGroupRoute struct {
-	// The ID of the associated auth link
+	// Associated auth link ID.
 	AssociatedAuthLinkID string `json:"associatedAuthLinkId"`
-	// The ID of the associated endpoint group
-	AssociatedGroupID string `json:"associatedGroupId"`
-	// The ID of the associated plugin
+	// The associated endpoint group ID; omitted for an orphaned route.
+	AssociatedGroupID *string `json:"associatedGroupId,omitempty"`
+	// Associated plugin ID.
 	AssociatedPluginID string `json:"associatedPluginId"`
-	// The stable plugin-owned route identifier associated with this group route. Use this value, not the Port OS group route `id`, when matching group route membership back to synchronized plugin or fixture route identities.
-	AssociatedPluginRouteID string `json:"associatedPluginRouteId"`
-	// The unique identifier for the group route
+	// Stable plugin-owned route ID. Match synchronized plugin or fixture membership with this value, not the Port OS group route `id`.
+	AssociatedPluginRouteID string     `json:"associatedPluginRouteId"`
+	Enablement              Enablement `json:"enablement"`
+	// Opaque strong version of the stored native route. Send as If-Match when deleting.
+	Etag string `json:"etag"`
+	// Unique group route ID.
 	ID string `json:"id"`
-	// List of interfaces supported by the group route
+	// Supported interfaces.
 	Interfaces []RouteInterface `json:"interfaces"`
-	// List of member plugin route IDs of the group route
+	// Resolved Port OS endpoint IDs in this native route.
+	MemberEndpointIDs []string `json:"memberEndpointIds,omitempty"`
+	// Member plugin route IDs.
 	MemberPluginRouteIDs []string `json:"memberPluginRouteIds,omitempty"`
-	// Actual classifications of this native group route.
+	// The provider-native group name, which can differ from the customer aggregate name.
+	Name *string `json:"name,omitempty"`
+	// Actual native group route classifications.
 	OntologicalTypes []string `json:"ontologicalTypes,omitempty"`
-	// The ID of the owner of the group route
+	// Group route owner's ID.
 	OwnerID string `json:"ownerId"`
-	// A set of custom metadata that the plugin uses and attaches to the group route, this is meant specifically for the plugin to use.
+	// Provider-defined route metadata for plugin use.
 	PluginCustomMetadata map[string]any `json:"pluginCustomMetadata,omitempty"`
-	// Stable profile ID selected from the registered plugin declaration.
+	// Stable profile ID from the registered plugin declaration.
 	PluginProfileID *string `json:"pluginProfileId,omitempty"`
 }
 
 // EndpointGroupsAddMembersOperation: Adds endpoint members to a group. Each added member must be the ID of an existing endpoint the caller can read; a malformed ID is BAD_REQUEST, and a missing or unreadable endpoint is NOT_FOUND.
 type EndpointGroupsAddMembersOperation struct {
-	// The group etag the client last read. When an earlier operation in the same request changes this group, send the etag that operation reports instead: every operation that changes the group advances its etag by one, and one that changes nothing keeps it.
+	// The group starting etag the client last read, shared by all references in this batch. A meaningful change advances the group once at final commit; results use its final etag.
 	Etag string `json:"etag"`
 	// The endpoint group to modify.
 	GroupID string `json:"groupId"`
@@ -1885,7 +3272,9 @@ type EndpointGroupsAddMembersOperation struct {
 	MemberEndpointIDs []string `json:"memberEndpointIds"`
 	// Operation discriminator.
 	Operation EndpointGroupsAddMembersOperationOperation `json:"operation"`
-	RequestID BatchOperationRequestId                    `json:"requestId"`
+	// Provider synchronization policy; defaults to BEST_EFFORT.
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+	RequestID    BatchOperationRequestId    `json:"requestId"`
 }
 
 // EndpointGroupsCreateGroupOperation: Creates a user group. Its new ID and etag are returned in the result; later operations in the same batch cannot reference it. A user group name is `{"type": "PLAIN", "value": ...}` whose value is non-blank UTF-8 text of at most 256 bytes with no control characters; anything else is rejected with BAD_REQUEST. Each added member must be the ID of an existing endpoint the caller can read; a malformed ID is BAD_REQUEST, and a missing or unreadable endpoint is NOT_FOUND.
@@ -1895,59 +3284,82 @@ type EndpointGroupsCreateGroupOperation struct {
 	Name              TypeValue `json:"name"`
 	// Operation discriminator.
 	Operation EndpointGroupsCreateGroupOperationOperation `json:"operation"`
-	RequestID BatchOperationRequestId                     `json:"requestId"`
+	// Provider synchronization policy; defaults to BEST_EFFORT.
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+	RequestID    BatchOperationRequestId    `json:"requestId"`
 }
 
 // EndpointGroupsDeleteGroupOperation: Deletes a group.
 type EndpointGroupsDeleteGroupOperation struct {
-	// The group etag the client last read. When an earlier operation in the same request changes this group, send the etag that operation reports instead: every operation that changes the group advances its etag by one, and one that changes nothing keeps it.
+	// The group starting etag the client last read, shared by all references in this batch. A meaningful change advances the group once at final commit; results use its final etag.
 	Etag string `json:"etag"`
 	// The endpoint group to modify.
 	GroupID string `json:"groupId"`
 	// Operation discriminator.
 	Operation EndpointGroupsDeleteGroupOperationOperation `json:"operation"`
-	RequestID BatchOperationRequestId                     `json:"requestId"`
+	// Provider synchronization policy; defaults to BEST_EFFORT.
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+	RequestID    BatchOperationRequestId    `json:"requestId"`
 }
 
-// EndpointGroupsManageRequest: Atomic batch of static endpoint group management operations. Operations are applied in order inside one transaction; either all commit or none do. `requestId` values must be unique within the request. Physical control is never part of this request. Every operation that writes a group advances its etag by one, so a later operation on a group already written in the same request must send the etag the earlier operation reports; each result reports the group's etag right after its operation.
+// EndpointGroupsManageRequest: One bounded batch of intended group changes. Contradictory edits return 400 before provider dispatch; list position does not turn the batch into a procedural program. requestId values must be unique. Every reference to a group uses the same starting etag. Provider messages run before one final transaction reconciles received truth and commits permitted customer intent, advancing each meaningfully changed group once. Results use final committed etags.
 type EndpointGroupsManageRequest struct {
 	Operations []EndpointGroupsManageOperation `json:"operations"`
-	// When true, runs authorization and validation and returns what would happen, writing nothing. A validate-only request neither requires nor consumes an `Idempotency-Key`.
+	// When true, runs authorization and validation and returns what would happen, writing nothing and sending no provider messages. Dispatches are PLANNED or NOT_SUPPORTED. A validate-only request neither requires nor consumes an `Idempotency-Key`.
 	ValidateOnly *bool `json:"validateOnly,omitempty"`
 }
 
-// EndpointGroupsManageResponse: Atomic batch envelope. `errors` is empty if and only if the batch committed. On failure `results` is empty and `errors` lists every failing operation; nothing is written and no events are emitted. Items correlate by `requestId`, never by position.
+// EndpointGroupsManageResponse: Evaluated batch envelope. COMMITTED and PARTIALLY_SUCCEEDED save all customer operations; PARTIALLY_SUCCEEDED includes at least one PARTIALLY_APPLIED fallback. FAILED saves no rejected customer intent, but retains valid provider truth and the terminal failed receipt after any provider attempt. Failed results list attempted operations as NOT_APPLIED without group etags; errors contains one item per failing operation. Items correlate by requestId, never position.
 type EndpointGroupsManageResponse struct {
 	Errors  []BatchItemError             `json:"errors"`
 	Results []EndpointGroupsManageResult `json:"results"`
 	Status  BatchResponseStatus          `json:"status"`
 }
 
-// EndpointGroupsManageResult: Result of one committed operation, correlated by `requestId`. `CREATE_GROUP`, `SET_NAME`, `ADD_MEMBERS` and `REMOVE_MEMBERS` return `group` with its new etag; `DELETE_GROUP` returns `deletedGroupId`; `MERGE_INTO` returns `target` with its new etag and `redirects`.
+// EndpointGroupsManageResult: One operation outcome correlated by requestId. Applied results use final committed group etags; MOVE_MEMBER returns source and target. NOT_APPLIED reports attempted provider dispatches from a failed customer batch without group, source or target etags. Dispatch errors remain attached to their entries. Operations that reached no provider are omitted from failed batch results.
 type EndpointGroupsManageResult struct {
 	// The deleted group ID (`DELETE_GROUP`).
 	DeletedGroupID *string                           `json:"deletedGroupId,omitempty"`
 	Group          *EndpointGroupEtagReference       `json:"group,omitempty"`
 	Operation      EndpointGroupsManageOperationType `json:"operation"`
+	// This operation's provider messages; an empty array is explicit.
+	ProviderDispatches []EndpointGroupProviderDispatch `json:"providerDispatches"`
 	// Redirects written by `MERGE_INTO`.
-	Redirects []EndpointGroupRedirect     `json:"redirects,omitempty"`
-	RequestID BatchOperationRequestId     `json:"requestId"`
-	Target    *EndpointGroupEtagReference `json:"target,omitempty"`
+	Redirects []EndpointGroupRedirect          `json:"redirects,omitempty"`
+	RequestID BatchOperationRequestId          `json:"requestId"`
+	Source    *EndpointGroupEtagReference      `json:"source,omitempty"`
+	Status    EndpointGroupsManageResultStatus `json:"status"`
+	Target    *EndpointGroupEtagReference      `json:"target,omitempty"`
 }
 
 // EndpointGroupsMergeIntoOperation: Merges source groups into a target group. Source group routes are rehomed to the target, memberships are unioned, and each source ID becomes a redirect to the target. Identity decision that requires explicit user confirmation.
 type EndpointGroupsMergeIntoOperation struct {
 	// Operation discriminator.
 	Operation EndpointGroupsMergeIntoOperationOperation `json:"operation"`
-	RequestID BatchOperationRequestId                   `json:"requestId"`
+	// Only PORTOS_ONLY is supported; another mode returns 422 PROVIDER_SYNC_UNSUPPORTED.
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+	RequestID    BatchOperationRequestId    `json:"requestId"`
 	// Groups merged into the target; each must be distinct from the target and from each other.
 	Sources []EndpointGroupEtagReference `json:"sources"`
 	Target  EndpointGroupEtagReference   `json:"target"`
 }
 
+// EndpointGroupsMoveMemberOperation: Moves one endpoint between distinct groups. Both references use their starting etags, shared with every other reference to these groups in this batch. The caller must be authorized to remove the member from the source, add it to the target and read the endpoint. Provider removal precedes addition. An exclusive add that would displace another group requires this operation rather than an implicit move.
+type EndpointGroupsMoveMemberOperation struct {
+	// The existing endpoint to move.
+	MemberEndpointID string `json:"memberEndpointId"`
+	// Operation discriminator.
+	Operation EndpointGroupsMoveMemberOperationOperation `json:"operation"`
+	// Provider synchronization policy; defaults to BEST_EFFORT.
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+	RequestID    BatchOperationRequestId    `json:"requestId"`
+	Source       EndpointGroupEtagReference `json:"source"`
+	Target       EndpointGroupEtagReference `json:"target"`
+}
+
 // EndpointGroupsRemoveMembersOperation: Removes endpoint members from a group. IDs that are not members are ignored.
 type EndpointGroupsRemoveMembersOperation struct {
-	// The group etag the client last read. When an earlier operation in the same request changes this group, send the etag that operation reports instead: every operation that changes the group advances its etag by one, and one that changes nothing keeps it.
+	// The group starting etag the client last read, shared by all references in this batch. A meaningful change advances the group once at final commit; results use its final etag.
 	Etag string `json:"etag"`
 	// The endpoint group to modify.
 	GroupID string `json:"groupId"`
@@ -1955,50 +3367,86 @@ type EndpointGroupsRemoveMembersOperation struct {
 	MemberEndpointIDs []string `json:"memberEndpointIds"`
 	// Operation discriminator.
 	Operation EndpointGroupsRemoveMembersOperationOperation `json:"operation"`
-	RequestID BatchOperationRequestId                       `json:"requestId"`
+	// Provider synchronization policy; defaults to BEST_EFFORT.
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+	RequestID    BatchOperationRequestId    `json:"requestId"`
 }
 
 // EndpointGroupsSetEnablementOperation: Enables or disables a group. A disabled group is hidden from group lists by default and cannot be targeted by messages such as clean-room. Rediscovery never re-enables it, so disabling (not deleting) is how a user hides a discovered group, such as a robot's room, for good.
 type EndpointGroupsSetEnablementOperation struct {
 	Enablement Enablement `json:"enablement"`
-	// The group etag the client last read. When an earlier operation in the same request changes this group, send the etag that operation reports instead: every operation that changes the group advances its etag by one.
+	// The group starting etag the client last read, shared by all references in this batch. A meaningful change advances the group once at final commit; results use its final etag.
 	Etag string `json:"etag"`
 	// The endpoint group to modify.
 	GroupID string `json:"groupId"`
 	// Operation discriminator.
 	Operation EndpointGroupsSetEnablementOperationOperation `json:"operation"`
-	RequestID BatchOperationRequestId                       `json:"requestId"`
+	// Only PORTOS_ONLY is supported; another mode returns 422 PROVIDER_SYNC_UNSUPPORTED.
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+	RequestID    BatchOperationRequestId    `json:"requestId"`
+}
+
+// EndpointGroupsSetGroupRouteEnablementOperation: Enables or disables one stored provider group route. Disabling retains its observations but removes its membership and interfaces from resolution. Enabling an orphan can create or attach a group. The route starting etag is always required. groupEtag is required when the route has an associated group. Only PORTOS_ONLY is supported; another mode returns 422 PROVIDER_SYNC_UNSUPPORTED.
+type EndpointGroupsSetGroupRouteEnablementOperation struct {
+	Enablement Enablement `json:"enablement"`
+	// The native route's starting etag from a group-route read.
+	Etag string `json:"etag"`
+	// The associated group's starting etag; required when the route has a group.
+	GroupEtag *string `json:"groupEtag,omitempty"`
+	// The Port OS group route ID.
+	GroupRouteID string `json:"groupRouteId"`
+	// Operation discriminator.
+	Operation EndpointGroupsSetGroupRouteEnablementOperationOperation `json:"operation"`
+	// Only PORTOS_ONLY is supported, and it is the default.
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+	RequestID    BatchOperationRequestId    `json:"requestId"`
 }
 
 // EndpointGroupsSetNameOperation: Renames a group. The name is a user override that survives rediscovery. A user group name is `{"type": "PLAIN", "value": ...}` whose value is non-blank UTF-8 text of at most 256 bytes with no control characters; anything else is rejected with BAD_REQUEST.
 type EndpointGroupsSetNameOperation struct {
-	// The group etag the client last read. When an earlier operation in the same request changes this group, send the etag that operation reports instead: every operation that changes the group advances its etag by one, and one that changes nothing keeps it.
+	// The group starting etag the client last read, shared by all references in this batch. A meaningful change advances the group once at final commit; results use its final etag.
 	Etag string `json:"etag"`
 	// The endpoint group to modify.
 	GroupID string    `json:"groupId"`
 	Name    TypeValue `json:"name"`
 	// Operation discriminator.
 	Operation EndpointGroupsSetNameOperationOperation `json:"operation"`
-	RequestID BatchOperationRequestId                 `json:"requestId"`
+	// Provider synchronization policy; defaults to BEST_EFFORT.
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+	RequestID    BatchOperationRequestId    `json:"requestId"`
+}
+
+// EndpointManageOperation: One caller-correlated endpoint merge in an atomic management batch.
+type EndpointManageOperation struct {
+	Merge     EndpointMerge           `json:"merge"`
+	RequestID BatchOperationRequestId `json:"requestId"`
+}
+
+// EndpointManageResult: The stored target endpoint for one committed, caller-correlated merge operation.
+type EndpointManageResult struct {
+	Endpoint  Endpoint                `json:"endpoint"`
+	RequestID BatchOperationRequestId `json:"requestId"`
+}
+
+// EndpointMerge: Source and target identities with their versions observed at the start of the atomic merge batch.
+type EndpointMerge struct {
+	Etag       string `json:"etag"`
+	ID         string `json:"id"`
+	TargetEtag string `json:"targetEtag"`
+	TargetID   string `json:"targetId"`
 }
 
 // EndpointQueryRequest is generated from the Port OS contract.
 type EndpointQueryRequest struct {
 	// Optional reported state expansion; only interfaces.attributes is supported.
 	Expand []EndpointQueryRequestExpandItem `json:"expand,omitempty"`
-	// Refresh reported device attributes for the selected page. Requires expand to contain interfaces.attributes. An accepted command is not proof of device state; inspect the returned sample times and partial errors. Disabled endpoints cannot be forcibly refreshed.
-	ForceDeviceQuery  *bool                                  `json:"forceDeviceQuery,omitempty"`
-	PaginationContext *EndpointQueryRequestPaginationContext `json:"paginationContext,omitempty"`
+	// Refresh reported device attributes for the selected page. Requires expand to contain interfaces.attributes. An accepted command is not proof of device state; inspect each attribute's sampledAt and freshness and the partial errors. A provider can answer with its own last known sample, which is returned as STALE. Disabled endpoints cannot be forcibly refreshed.
+	ForceDeviceQuery *bool `json:"forceDeviceQuery,omitempty"`
+	// A query returns root endpoints only: an endpoint that is part of another endpoint (for example an oven cavity of its range, which reports `parentEndpointId`) is left out, and the parent lists its parts in `childEndpointIds`. Send true to match those parts too. A query that selects endpoints by exact id or by groupId returns them either way. Repeat the same setting when following nextToken. A part whose parent the caller cannot read is still returned.
+	IncludeChildEndpoints *bool                     `json:"includeChildEndpoints,omitempty"`
+	PaginationContext     *PaginationRequestContext `json:"paginationContext,omitempty"`
 	// A bounded shared Query expression. By default, an empty object and filters such as type or interfaces select enabled endpoints owned by the caller. An explicit ownerId, groupId, or required exact id selector can include readable endpoints owned by others; endpoint-read permission is still required for every result. This endpoint supports match, and, or, and not. Scalar match keys are id, name, type, ownerId, manufacturer, model, serialNumber, and enablement. interfaces matches membership in the endpoint's declared interface names; groupId matches membership in a readable endpoint group. Comparisons, patterns, freeform search, unknown keys, ambiguous nodes, expressions deeper than eight levels, or more than 64 nodes return 400. Values are exact strings. Collections exclude disabled endpoints unless the expression filters enablement. A query that requires specific exact endpoint IDs can also return disabled endpoint metadata without an enablement filter, subject to endpoint-read permission. A groupId predicate additionally requires group:read for delegated OAuth and read permission on that group.
 	Query Query `json:"query"`
-}
-
-// EndpointQueryRequestPaginationContext is generated from the Port OS contract.
-type EndpointQueryRequestPaginationContext struct {
-	// Maximum authorized matching endpoints in this page.
-	MaxResults *int64 `json:"maxResults,omitempty"`
-	// Opaque server-issued continuation token. Repeat the same query, page size, expansions, forceDeviceQuery setting, and authenticated grant. Modified, expired, or differently bound tokens return 400; restart without nextToken. Follow nextToken until absent, including empty pages.
-	NextToken *string `json:"nextToken,omitempty"`
 }
 
 // EndpointQueryResponse is generated from the Port OS contract.
@@ -2019,6 +3467,10 @@ type EndpointQueryResponseError struct {
 	Message string `json:"message"`
 }
 
+// EndpointRegistryInterfaceConfiguration: Configuration for Port OS endpoint registry lifecycle notifications
+type EndpointRegistryInterfaceConfiguration struct {
+}
+
 // EndpointRegistryInterfaceEndpointUpdatedMessage: Port OS emitted a durable endpoint metadata or enablement change. Delivery is best effort.
 type EndpointRegistryInterfaceEndpointUpdatedMessage struct {
 	// Whether Port OS permits messages to be sent to this endpoint.
@@ -2035,9 +3487,31 @@ type EndpointRegistryInterfaceEndpointUpdatedMessage struct {
 type EndpointRegistryInterfaceEndpointUpdatedMessageEnvelope struct {
 	Body EndpointRegistryInterfaceEndpointUpdatedMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           EndpointRegistryInterfaceEndpointUpdatedMessageHeader `json:"header"`
+}
+
+// EndpointRegistryInterfaceEndpointUpdatedMessageHeader: Identifies this capability message.
+type EndpointRegistryInterfaceEndpointUpdatedMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      EndpointRegistryInterfaceEndpointUpdatedMessageHeaderName      `json:"name"`
+	Namespace EndpointRegistryInterfaceEndpointUpdatedMessageHeaderNamespace `json:"namespace"`
+	Version   EndpointRegistryInterfaceEndpointUpdatedMessageHeaderVersion   `json:"version"`
+}
+
+// EndpointsManageRequest: Atomic endpoint merges with source and target starting versions and caller correlation IDs.
+type EndpointsManageRequest struct {
+	Operations []EndpointManageOperation `json:"operations"`
+}
+
+// EndpointsManageResponse: Committed endpoint results or every rejected operation; a failed batch commits no customer changes.
+type EndpointsManageResponse struct {
+	Errors  []BatchItemError       `json:"errors"`
+	Results []EndpointManageResult `json:"results"`
+	Status  BatchResponseStatus    `json:"status"`
 }
 
 // EnumerateAuthLinksResponse is generated from the Port OS contract.
@@ -2067,9 +3541,9 @@ type EnumerateGroupRoutesResponse struct {
 // EnumerateOAuthClientsResponse: Paginated response containing a list of registered OAuth clients.
 type EnumerateOAuthClientsResponse struct {
 	// Partial query errors collected while returning available results.
-	Errors            []Error            `json:"errors,omitempty"`
-	PaginationContext *PaginationContext `json:"paginationContext,omitempty"`
-	Results           OAuthClientsList   `json:"results"`
+	Errors            []Error           `json:"errors,omitempty"`
+	PaginationContext PaginationContext `json:"paginationContext"`
+	Results           OAuthClientsList  `json:"results"`
 }
 
 // EnumeratePluginsResponse is generated from the Port OS contract.
@@ -2140,7 +3614,7 @@ type EqualizerBandDelta struct {
 	ValueDelta int64                  `json:"valueDelta"`
 }
 
-// EqualizerBandsAttribute is generated from the Port OS contract.
+// EqualizerBandsAttribute: The current gain of each equalizer band.
 type EqualizerBandsAttribute struct {
 	Values []EqualizerBandsAttributeValuesItem `json:"values"`
 }
@@ -2157,7 +3631,7 @@ type EqualizerConfiguration struct {
 	SupportedModes []string                                   `json:"supportedModes,omitempty"`
 }
 
-// EqualizerInterfaceAdjustBandsMessage is generated from the Port OS contract.
+// EqualizerInterfaceAdjustBandsMessage: Raise or lower the gain of equalizer bands relative to their current values.
 type EqualizerInterfaceAdjustBandsMessage struct {
 	Bands []EqualizerBandDelta `json:"bands"`
 }
@@ -2166,12 +3640,38 @@ type EqualizerInterfaceAdjustBandsMessage struct {
 type EqualizerInterfaceAdjustBandsMessageEnvelope struct {
 	Body EqualizerInterfaceAdjustBandsMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           EqualizerInterfaceAdjustBandsMessageHeader `json:"header"`
 }
 
-// EqualizerInterfaceSetBandsMessage is generated from the Port OS contract.
+// EqualizerInterfaceAdjustBandsMessageHeader: Identifies this capability message.
+type EqualizerInterfaceAdjustBandsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      EqualizerInterfaceAdjustBandsMessageHeaderName      `json:"name"`
+	Namespace EqualizerInterfaceAdjustBandsMessageHeaderNamespace `json:"namespace"`
+	Version   EqualizerInterfaceAdjustBandsMessageHeaderVersion   `json:"version"`
+}
+
+// EqualizerInterfaceBandsAttribute: The current gain of each equalizer band.
+type EqualizerInterfaceBandsAttribute struct {
+	Values []EqualizerBand `json:"values"`
+}
+
+// EqualizerInterfaceConfiguration is generated from the Port OS contract.
+type EqualizerInterfaceConfiguration struct {
+	SupportedBands []EqualizerInterfaceConfigurationSupportedBandsItem `json:"supportedBands,omitempty"`
+	SupportedModes []string                                            `json:"supportedModes,omitempty"`
+}
+
+// EqualizerInterfaceModeAttribute: The equalizer preset the device is using.
+type EqualizerInterfaceModeAttribute struct {
+	Value string `json:"value"`
+}
+
+// EqualizerInterfaceSetBandsMessage: Set the gain of equalizer bands to specific values.
 type EqualizerInterfaceSetBandsMessage struct {
 	Bands []EqualizerBand `json:"bands"`
 }
@@ -2180,12 +3680,22 @@ type EqualizerInterfaceSetBandsMessage struct {
 type EqualizerInterfaceSetBandsMessageEnvelope struct {
 	Body EqualizerInterfaceSetBandsMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           EqualizerInterfaceSetBandsMessageHeader `json:"header"`
 }
 
-// EqualizerInterfaceSetModeMessage is generated from the Port OS contract.
+// EqualizerInterfaceSetBandsMessageHeader: Identifies this capability message.
+type EqualizerInterfaceSetBandsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      EqualizerInterfaceSetBandsMessageHeaderName      `json:"name"`
+	Namespace EqualizerInterfaceSetBandsMessageHeaderNamespace `json:"namespace"`
+	Version   EqualizerInterfaceSetBandsMessageHeaderVersion   `json:"version"`
+}
+
+// EqualizerInterfaceSetModeMessage: Select an equalizer preset.
 type EqualizerInterfaceSetModeMessage struct {
 	Mode string `json:"mode"`
 }
@@ -2194,12 +3704,22 @@ type EqualizerInterfaceSetModeMessage struct {
 type EqualizerInterfaceSetModeMessageEnvelope struct {
 	Body EqualizerInterfaceSetModeMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                `json:"correlationToken,omitempty"`
+	Header           EqualizerInterfaceSetModeMessageHeader `json:"header"`
 }
 
-// EqualizerModeAttribute is generated from the Port OS contract.
+// EqualizerInterfaceSetModeMessageHeader: Identifies this capability message.
+type EqualizerInterfaceSetModeMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                         `json:"id,omitempty"`
+	Name      EqualizerInterfaceSetModeMessageHeaderName      `json:"name"`
+	Namespace EqualizerInterfaceSetModeMessageHeaderNamespace `json:"namespace"`
+	Version   EqualizerInterfaceSetModeMessageHeaderVersion   `json:"version"`
+}
+
+// EqualizerModeAttribute: The equalizer preset the device is using.
 type EqualizerModeAttribute struct {
 	Value string `json:"value"`
 }
@@ -2227,6 +3747,8 @@ type ErrorDetails struct {
 	CurrentMode *string `json:"currentMode,omitempty"`
 	// Message namespace and name or provider directive that failed.
 	Directive *string `json:"directive,omitempty"`
+	// Port OS provider endpoint (type ENDPOINT_PLUGIN) of the connection to send `discover-routes` to when `code` is `TARGET_UNSUPPORTED` because the route must be rediscovered.
+	DiscoveryEndpointID *string `json:"discoveryEndpointId,omitempty"`
 	// Port OS endpoint ID involved in the failed dispatch.
 	EndpointID *string `json:"endpointId,omitempty"`
 	// The request fields that were rejected, when the error is about the request's content.
@@ -2257,137 +3779,19 @@ type ErrorFieldError struct {
 	Reason string `json:"reason"`
 }
 
-// EstablishAuthLinkRequest is generated from the Port OS contract.
-type EstablishAuthLinkRequest struct {
-	// API key for service authentication (e.g. OpenRouter)
-	APIKey *string `json:"apiKey,omitempty"`
-	// Device token for Apple Push Notification Service
-	ApplePushNotificationDeviceToken *string `json:"applePushNotificationDeviceToken,omitempty"`
-	// Identifier for the auth link
-	AuthLinkID *string `json:"authLinkId,omitempty"`
-	// The plugin authorization variant a new link uses. Required when the plugin declares more than one variant. A renewal (an existing authLinkId) must omit it or repeat the stored value; a different value is a 400, because changing variant requires connecting a new link.
-	AuthorizationVariantID *string `json:"authorizationVariantId,omitempty"`
-	// Optional custom endpoint URL stored with an API-key connection for an OpenAI-compatible provider.
-	EndpointURL *string `json:"endpointUrl,omitempty"`
-	// OAuth token credentials
-	OAuthTokens *EstablishAuthLinkRequestOauthTokens `json:"oauthTokens,omitempty"`
-	// Personal access token for a plugin whose authorization variant declares the PERSONAL_ACCESS_TOKEN secret role (for example Seam). Exclusive with apiKey.
-	PersonalAccessToken *string `json:"personalAccessToken,omitempty"`
-	// The plugin to associate with this auth link
-	PluginID string `json:"pluginId"`
-	// The plugin regionalization a new link targets. Required when the chosen variant declares more than one regionalization. A renewal (an existing authLinkId) must omit it or repeat the stored value; a different value is a 400, because changing region requires connecting a new link.
-	RegionalizationID *string `json:"regionalizationId,omitempty"`
-	// Username and password credentials
-	UsernamePassword *EstablishAuthLinkRequestUsernamePassword `json:"usernamePassword,omitempty"`
-}
-
-// EstablishAuthLinkRequestOauthTokens: OAuth token credentials
-type EstablishAuthLinkRequestOauthTokens struct {
-	AccessToken *string `json:"accessToken,omitempty"`
-	// Opaque provider-owned credential metadata, such as the Tuya endpoint and account identifiers.
-	CustomMetadata map[string]any `json:"customMetadata,omitempty"`
-	ExpiresIn      *int64         `json:"expiresIn,omitempty"`
-	RefreshToken   *string        `json:"refreshToken,omitempty"`
-	// Granted provider scopes, preserved with the OAuth credentials.
-	Scopes *string `json:"scopes,omitempty"`
-	// Native OAuth token secret discriminator.
-	Type *EstablishAuthLinkRequestOauthTokensType `json:"type,omitempty"`
-}
-
-// EstablishAuthLinkRequestUsernamePassword: Username and password credentials
-type EstablishAuthLinkRequestUsernamePassword struct {
-	Password *string `json:"password,omitempty"`
-	Username *string `json:"username,omitempty"`
-}
-
-// EstablishAuthLinkResponse is generated from the Port OS contract.
-type EstablishAuthLinkResponse struct {
-	// The ID of the created auth link
-	ID string `json:"id"`
-}
-
-// EstablishPluginRequest is generated from the Port OS contract.
-type EstablishPluginRequest struct {
-	Plugin EstablishPluginRequestPlugin `json:"plugin"`
-}
-
-// EstablishPluginRequestPlugin is generated from the Port OS contract.
-type EstablishPluginRequestPlugin struct {
-	// Configuration for Apple Push Notification plugins
-	ApplePushNotificationPlugin map[string]any `json:"applePushNotificationPlugin,omitempty"`
-	// APNS authentication token secret
-	ApplePushNotificationSecret map[string]any `json:"applePushNotificationSecret,omitempty"`
-	// OAuth client credentials for webservice plugins
-	ClientCredentials *EstablishPluginRequestPluginClientCredentials `json:"clientCredentials,omitempty"`
-	// Reference to an existing secret in the secret store
-	SecretReferenceID *string `json:"secretReferenceId,omitempty"`
-	// The plugin type (e.g. webservice, applePushNotification)
-	Type string `json:"type"`
-	// Configuration for HTTP-based remote plugins
-	WebservicePlugin map[string]any `json:"webservicePlugin,omitempty"`
-}
-
-// EstablishPluginRequestPluginClientCredentials: OAuth client credentials for webservice plugins
-type EstablishPluginRequestPluginClientCredentials struct {
-	ClientID      *string `json:"clientId,omitempty"`
-	ClientSecret  *string `json:"clientSecret,omitempty"`
-	TokenEndpoint *string `json:"tokenEndpoint,omitempty"`
-}
-
-// EstablishPluginResponse is generated from the Port OS contract.
-type EstablishPluginResponse struct {
-	// Whether this was an update to an existing plugin rather than a new creation
-	IsUpdateResponse *bool `json:"isUpdateResponse,omitempty"`
-	// The ID of the created or updated plugin
-	PluginID string `json:"pluginId"`
-}
-
 // EvaluateAccessControlRuleRequest: Evaluate whether or not a request is allowed to be performed.
 type EvaluateAccessControlRuleRequest struct {
-	Entities         []AccessControlEntity          `json:"entities,omitempty"`
-	Operation        *string                        `json:"operation,omitempty"`
+	Entities         []AccessControlEntity          `json:"entities"`
+	Operation        string                         `json:"operation"`
 	OperationContext *AccessControlOperationContext `json:"operationContext,omitempty"`
-	RequesterContext *AccessControlRequesterContext `json:"requesterContext,omitempty"`
-	ResourceContext  *AccessControlResourceContext  `json:"resourceContext,omitempty"`
+	RequesterContext AccessControlRequesterContext  `json:"requesterContext"`
+	ResourceContext  AccessControlResourceContext   `json:"resourceContext"`
 }
 
 // EvaluateAccessControlRuleResponse is generated from the Port OS contract.
 type EvaluateAccessControlRuleResponse struct {
 	Error  *Error                           `json:"error,omitempty"`
 	Result *EvaluateAccessControlRuleResult `json:"result,omitempty"`
-}
-
-// EventDeadLetter: Tenant/operator-authorized redacted diagnostics. Does not expose raw payload, callback URL or credentials. Unresolved provider records belong only to provider operators.
-type EventDeadLetter struct {
-	CreatedAt       string               `json:"createdAt"`
-	EventID         Opt[string]          `json:"eventId,omitzero"`
-	ExpiresAt       string               `json:"expiresAt"`
-	ID              string               `json:"id"`
-	ObservedAt      string               `json:"observedAt"`
-	ReasonCode      string               `json:"reasonCode"`
-	ReceiptID       Opt[string]          `json:"receiptId,omitzero"`
-	RedriveCount    int64                `json:"redriveCount"`
-	RedriveEligible bool                 `json:"redriveEligible"`
-	Stage           EventDeadLetterStage `json:"stage"`
-	SubscriptionID  Opt[string]          `json:"subscriptionId,omitzero"`
-}
-
-// EventDeadLetterQueryResponse: Authorized redacted dead-letter results with opaque cursor pagination and partial query errors.
-type EventDeadLetterQueryResponse struct {
-	// Partial query errors; omitted when no errors occurred.
-	Errors            []Error            `json:"errors,omitempty"`
-	PaginationContext *PaginationContext `json:"paginationContext,omitempty"`
-	Results           []EventDeadLetter  `json:"results"`
-}
-
-// EventDeliverySummary: Authorized subscription delivery metadata. Acknowledged means host HTTP acceptance only. Callback URL, credentials and event body are never exposed.
-type EventDeliverySummary struct {
-	AttemptCount   int64                      `json:"attemptCount"`
-	EventID        string                     `json:"eventId"`
-	LastAttemptAt  Opt[string]                `json:"lastAttemptAt,omitzero"`
-	ReasonCode     *string                    `json:"reasonCode,omitempty"`
-	Status         EventDeliverySummaryStatus `json:"status"`
-	SubscriptionID string                     `json:"subscriptionId"`
 }
 
 // EventDetectionSensorConfiguration: Event detection sensors report human presence and emit person-detected events. Use them to give an automation context about activity in a monitored area.
@@ -2402,10 +3806,22 @@ type EventDetectionSensorConfigurationSupportedEventsItem struct {
 	SubType  *string `json:"subType,omitempty"`
 }
 
-// EventDetectionSensorHumanPresenceDetectionStateAttribute is generated from the Port OS contract.
+// EventDetectionSensorHumanPresenceDetectionStateAttribute: Whether the device detects a person, and the methods (audio or video) used to detect them.
 type EventDetectionSensorHumanPresenceDetectionStateAttribute struct {
 	DetectionMethods []EventDetectionSensorHumanPresenceDetectionStateAttributeDetectionMethodsItem `json:"detectionMethods,omitempty"`
 	Value            EventDetectionSensorHumanPresenceDetectionStateAttributeValue                  `json:"value"`
+}
+
+// EventDetectionSensorInterfaceConfiguration is generated from the Port OS contract.
+type EventDetectionSensorInterfaceConfiguration struct {
+	DetectionMethods []EventDetectionSensorInterfaceConfigurationDetectionMethodsItem `json:"detectionMethods,omitempty"`
+	SupportedEvents  []SupportedEvent                                                 `json:"supportedEvents,omitempty"`
+}
+
+// EventDetectionSensorInterfaceHumanPresenceDetectionStateAttribute: Whether the device detects a person, and the methods (audio or video) used to detect them.
+type EventDetectionSensorInterfaceHumanPresenceDetectionStateAttribute struct {
+	DetectionMethods []EventDetectionSensorInterfaceHumanPresenceDetectionStateAttributeDetectionMethodsItem `json:"detectionMethods,omitempty"`
+	Value            EventDetectionSensorInterfaceHumanPresenceDetectionStateAttributeValue                  `json:"value"`
 }
 
 // EventDetectionSensorInterfacePersonDetectedMessage: A distinct person detection occurrence, independent of cached presence state.
@@ -2417,53 +3833,92 @@ type EventDetectionSensorInterfacePersonDetectedMessage struct {
 type EventDetectionSensorInterfacePersonDetectedMessageEnvelope struct {
 	Body EventDetectionSensorInterfacePersonDetectedMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           EventDetectionSensorInterfacePersonDetectedMessageHeader `json:"header"`
+}
+
+// EventDetectionSensorInterfacePersonDetectedMessageHeader: Identifies this capability message.
+type EventDetectionSensorInterfacePersonDetectedMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      EventDetectionSensorInterfacePersonDetectedMessageHeaderName      `json:"name"`
+	Namespace EventDetectionSensorInterfacePersonDetectedMessageHeaderNamespace `json:"namespace"`
+	Version   EventDetectionSensorInterfacePersonDetectedMessageHeaderVersion   `json:"version"`
 }
 
-// EventReceipt: Retained source receipt and delivery summaries limited to subscriptions the reader may inspect. Missing retained detail is explicitly unavailable, not an inferred zero count. No receipt proves execution of a ChatGPT task.
-type EventReceipt struct {
-	AcceptedAt     string                      `json:"acceptedAt"`
-	Deliveries     []EventDeliverySummary      `json:"deliveries"`
-	DeliveryCounts *EventReceiptDeliveryCounts `json:"deliveryCounts,omitempty"`
-	DeliveryDetail EventReceiptDeliveryDetail  `json:"deliveryDetail"`
-	EndpointID     string                      `json:"endpointId"`
-	EventID        string                      `json:"eventId"`
-	EventIDs       []string                    `json:"eventIds"`
-	// Canonical resource identity, equal to receiptId.
-	ID         string             `json:"id"`
-	ObservedAt string             `json:"observedAt"`
-	ReasonCode *string            `json:"reasonCode,omitempty"`
-	ReceiptID  string             `json:"receiptId"`
-	Status     EventReceiptStatus `json:"status"`
+// ExistingOAuthClient is generated from the Port OS contract.
+type ExistingOAuthClient struct {
+	// An existing OAuth client secret owned by the caller.
+	SecretID string `json:"secretId"`
 }
 
-// EventReceiptDeliveryCounts: Compact delivery totals for this receipt, limited to subscriptions the reader can currently inspect. May remain available when per-job details exceed the response bound or are pruned only if retained authorization evidence proves the included monitor set. Never copy unfiltered tenant-wide dedup counters. Omit deliveryCounts when ownership or current authorization cannot be resolved; omission does not mean zero. Acknowledged counts host HTTP acceptance and never proves a ChatGPT response or task execution.
-type EventReceiptDeliveryCounts struct {
-	// Jobs accepted through host HTTP acknowledgement; not proof of task execution.
-	Acknowledged int64 `json:"acknowledged"`
-	// Terminal unacknowledged jobs, including dead, dropped and cancelled.
-	Failed int64 `json:"failed"`
-	// Matching delivery jobs in the authorized monitor set.
-	Matched int64 `json:"matched"`
-	// Nonterminal jobs, including pending and sending.
-	Pending int64 `json:"pending"`
-}
-
-// EventRedriveResult: Audited reprocessing of the original identity and deadline. Does not reset TTLs or bypass outbox uniqueness.
-type EventRedriveResult struct {
-	DeadLetterID string                   `json:"deadLetterId"`
-	EventID      Opt[string]              `json:"eventId,omitzero"`
-	ReceiptID    Opt[string]              `json:"receiptId,omitzero"`
-	RedriveCount int64                    `json:"redriveCount"`
-	Status       EventRedriveResultStatus `json:"status"`
-}
-
-// ExtractorHoodFanSpeedAttribute is generated from the Port OS contract.
+// ExtractorHoodFanSpeedAttribute: The extractor hood fan speed, as a percentage from 0 to 100.
 type ExtractorHoodFanSpeedAttribute struct {
 	// Fan speed percentage (0-100)
 	Value int64 `json:"value"`
+}
+
+// ExtractorHoodInterfaceConfiguration is generated from the Port OS contract.
+type ExtractorHoodInterfaceConfiguration struct {
+}
+
+// ExtractorHoodInterfaceFanSpeedAttribute: The extractor hood fan speed, as a percentage from 0 to 100.
+type ExtractorHoodInterfaceFanSpeedAttribute struct {
+	// Fan speed percentage (0-100)
+	Value int64 `json:"value"`
+}
+
+// FacialExpressionConfiguration: The expressions this device's face can show. The host refuses an expression this list omits.
+type FacialExpressionConfiguration struct {
+	// The expression values show-expression accepts on this device.
+	SupportedExpressions []FacialExpressionConfigurationSupportedExpressionsItem `json:"supportedExpressions"`
+}
+
+// FacialExpressionExpressionAttribute: The expression the device's face shows now.
+type FacialExpressionExpressionAttribute struct {
+	// The expression on the face. NEUTRAL when none is being shown, for example once the last one's duration ended.
+	Value FacialExpressionExpressionAttributeValue `json:"value"`
+}
+
+// FacialExpressionInterfaceConfiguration: The expressions this device's face can show. The host refuses an expression this list omits.
+type FacialExpressionInterfaceConfiguration struct {
+	// The expression values show-expression accepts on this device.
+	SupportedExpressions []FacialExpressionInterfaceConfigurationSupportedExpressionsItem `json:"supportedExpressions"`
+}
+
+// FacialExpressionInterfaceExpressionAttribute: The expression the device's face shows now.
+type FacialExpressionInterfaceExpressionAttribute struct {
+	// The expression on the face. NEUTRAL when none is being shown, for example once the last one's duration ended.
+	Value FacialExpressionInterfaceExpressionAttributeValue `json:"value"`
+}
+
+// FacialExpressionInterfaceShowExpressionMessage: Show an expression on the device's animated face, such as HAPPY or THINKING. The device answers with the expression it now shows.
+type FacialExpressionInterfaceShowExpressionMessage struct {
+	// How long to show it, in milliseconds, before the face returns to its normal state. Faces are brief: 4000 when omitted. NEUTRAL ends the current expression early.
+	DurationMs *int64 `json:"durationMs,omitempty"`
+	// The expression to show. Values outside the route's supportedExpressions are refused.
+	Expression FacialExpressionInterfaceShowExpressionMessageExpression `json:"expression"`
+}
+
+// FacialExpressionInterfaceShowExpressionMessageEnvelope: The `show-expression` message (version 1.0) of the `port1/systems/zero/capability-interfaces/facial-expression` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type FacialExpressionInterfaceShowExpressionMessageEnvelope struct {
+	Body FacialExpressionInterfaceShowExpressionMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                              `json:"correlationToken,omitempty"`
+	Header           FacialExpressionInterfaceShowExpressionMessageHeader `json:"header"`
+}
+
+// FacialExpressionInterfaceShowExpressionMessageHeader: Identifies this capability message.
+type FacialExpressionInterfaceShowExpressionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                       `json:"id,omitempty"`
+	Name      FacialExpressionInterfaceShowExpressionMessageHeaderName      `json:"name"`
+	Namespace FacialExpressionInterfaceShowExpressionMessageHeaderNamespace `json:"namespace"`
+	Version   FacialExpressionInterfaceShowExpressionMessageHeaderVersion   `json:"version"`
 }
 
 // FanControlConfiguration: Fan control selects a fan mode and speed. Read the reported settings to check how a fan is running before changing them.
@@ -2474,19 +3929,38 @@ type FanControlConfiguration struct {
 	SupportedFanSpeeds []int64 `json:"supportedFanSpeeds,omitempty"`
 }
 
-// FanControlFanModeAttribute is generated from the Port OS contract.
+// FanControlFanModeAttribute: The mode the fan is running in.
 type FanControlFanModeAttribute struct {
 	// Fan mode
 	Value FanControlFanModeAttributeValue `json:"value"`
 }
 
-// FanControlFanSpeedAttribute is generated from the Port OS contract.
+// FanControlFanSpeedAttribute: The fan speed, as a percentage from 0 to 100.
 type FanControlFanSpeedAttribute struct {
 	// Fan speed percentage (0-100)
 	Value int64 `json:"value"`
 }
 
-// FanControlInterfaceSetModeMessage is generated from the Port OS contract.
+// FanControlInterfaceConfiguration is generated from the Port OS contract.
+type FanControlInterfaceConfiguration struct {
+	// Supported fan modes
+	SupportedFanModes []FanMode `json:"supportedFanModes,omitempty"`
+	// Supported fan speeds (0-100)
+	SupportedFanSpeeds []int64 `json:"supportedFanSpeeds,omitempty"`
+}
+
+// FanControlInterfaceFanModeAttribute: The mode the fan is running in.
+type FanControlInterfaceFanModeAttribute struct {
+	Value FanMode `json:"value"`
+}
+
+// FanControlInterfaceFanSpeedAttribute: The fan speed, as a percentage from 0 to 100.
+type FanControlInterfaceFanSpeedAttribute struct {
+	// Fan speed percentage (0-100)
+	Value int64 `json:"value"`
+}
+
+// FanControlInterfaceSetModeMessage: Set the fan's mode.
 type FanControlInterfaceSetModeMessage struct {
 	Mode FanMode `json:"mode"`
 }
@@ -2495,12 +3969,22 @@ type FanControlInterfaceSetModeMessage struct {
 type FanControlInterfaceSetModeMessageEnvelope struct {
 	Body FanControlInterfaceSetModeMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           FanControlInterfaceSetModeMessageHeader `json:"header"`
 }
 
-// FanControlInterfaceSetSpeedMessage is generated from the Port OS contract.
+// FanControlInterfaceSetModeMessageHeader: Identifies this capability message.
+type FanControlInterfaceSetModeMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      FanControlInterfaceSetModeMessageHeaderName      `json:"name"`
+	Namespace FanControlInterfaceSetModeMessageHeaderNamespace `json:"namespace"`
+	Version   FanControlInterfaceSetModeMessageHeaderVersion   `json:"version"`
+}
+
+// FanControlInterfaceSetSpeedMessage: Set the fan speed, as a percentage from 0 to 100.
 type FanControlInterfaceSetSpeedMessage struct {
 	// Fan speed percentage (0-100)
 	Speed int64 `json:"speed"`
@@ -2510,9 +3994,23 @@ type FanControlInterfaceSetSpeedMessage struct {
 type FanControlInterfaceSetSpeedMessageEnvelope struct {
 	Body FanControlInterfaceSetSpeedMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                  `json:"correlationToken,omitempty"`
+	Header           FanControlInterfaceSetSpeedMessageHeader `json:"header"`
+}
+
+// FanControlInterfaceSetSpeedMessageHeader: Identifies this capability message.
+type FanControlInterfaceSetSpeedMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                           `json:"id,omitempty"`
+	Name      FanControlInterfaceSetSpeedMessageHeaderName      `json:"name"`
+	Namespace FanControlInterfaceSetSpeedMessageHeaderNamespace `json:"namespace"`
+	Version   FanControlInterfaceSetSpeedMessageHeaderVersion   `json:"version"`
+}
+
+// FileUriToAudioPlayUriNodeConfiguration is generated from the Port OS contract.
+type FileUriToAudioPlayUriNodeConfiguration struct {
 }
 
 // FilesystemProviderInterfaceDeleteFileMessage: Delete file.
@@ -2525,9 +4023,19 @@ type FilesystemProviderInterfaceDeleteFileMessage struct {
 type FilesystemProviderInterfaceDeleteFileMessageEnvelope struct {
 	Body FilesystemProviderInterfaceDeleteFileMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceDeleteFileMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceDeleteFileMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceDeleteFileMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceDeleteFileMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceDeleteFileMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceDeleteFileMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceDeleteFileResponseMessage: The provider confirmed deletion of the requested file.
@@ -2538,30 +4046,56 @@ type FilesystemProviderInterfaceDeleteFileResponseMessage struct {
 type FilesystemProviderInterfaceDeleteFileResponseMessageEnvelope struct {
 	Body FilesystemProviderInterfaceDeleteFileResponseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceDeleteFileResponseMessageHeader `json:"header"`
 }
 
-// FilesystemProviderInterfaceDownloadFileMessage: Download file.
+// FilesystemProviderInterfaceDeleteFileResponseMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceDeleteFileResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceDeleteFileResponseMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceDeleteFileResponseMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceDeleteFileResponseMessageHeaderVersion   `json:"version"`
+}
+
+// FilesystemProviderInterfaceDownloadFileMessage: Download file. For photos, set variant to MEDIUM to get a screen-sized copy instead of the full-size original.
 type FilesystemProviderInterfaceDownloadFileMessage struct {
 	// Provider identifier for the file.
 	FileID string `json:"fileId"`
+	// Which rendition to return. MEDIUM is a screen-sized JPEG of a photo; a provider without one rejects it instead of returning the original.
+	Variant *FilesystemProviderInterfaceDownloadFileMessageVariant `json:"variant,omitempty"`
 }
 
 // FilesystemProviderInterfaceDownloadFileMessageEnvelope: The `download-file` message (version 1.0) of the `port1/systems/zero/capability-interfaces/filesystem-provider` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
 type FilesystemProviderInterfaceDownloadFileMessageEnvelope struct {
 	Body FilesystemProviderInterfaceDownloadFileMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                              `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceDownloadFileMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceDownloadFileMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceDownloadFileMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                       `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceDownloadFileMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceDownloadFileMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceDownloadFileMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceDownloadFileResponseMessage: Download file response.
 type FilesystemProviderInterfaceDownloadFileResponseMessage struct {
 	// Expiration of the download URL, if supplied by the provider.
 	ExpiresAt *string `json:"expiresAt,omitempty"`
+	// Media type of the returned content, when the provider reports it.
+	MimeType *string `json:"mimeType,omitempty"`
+	// Size in bytes of the returned content, when the provider reports it.
+	Size *int64 `json:"size,omitempty"`
 	// Provider URL for downloading the file.
 	URI string `json:"uri"`
 }
@@ -2570,9 +4104,19 @@ type FilesystemProviderInterfaceDownloadFileResponseMessage struct {
 type FilesystemProviderInterfaceDownloadFileResponseMessageEnvelope struct {
 	Body FilesystemProviderInterfaceDownloadFileResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                      `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceDownloadFileResponseMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceDownloadFileResponseMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceDownloadFileResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                               `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceDownloadFileResponseMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceDownloadFileResponseMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceDownloadFileResponseMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceListAlbumsMessage: Request to list photo albums from a filesystem provider
@@ -2587,9 +4131,19 @@ type FilesystemProviderInterfaceListAlbumsMessage struct {
 type FilesystemProviderInterfaceListAlbumsMessageEnvelope struct {
 	Body FilesystemProviderInterfaceListAlbumsMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceListAlbumsMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceListAlbumsMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceListAlbumsMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceListAlbumsMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceListAlbumsMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceListAlbumsMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceListAlbumsResponseMessage: Response containing a list of photo albums from a filesystem provider
@@ -2603,13 +4157,27 @@ type FilesystemProviderInterfaceListAlbumsResponseMessage struct {
 type FilesystemProviderInterfaceListAlbumsResponseMessageEnvelope struct {
 	Body FilesystemProviderInterfaceListAlbumsResponseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceListAlbumsResponseMessageHeader `json:"header"`
 }
 
-// FilesystemProviderInterfaceListFolderMessage: Request to list files and folders from a filesystem provider
+// FilesystemProviderInterfaceListAlbumsResponseMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceListAlbumsResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceListAlbumsResponseMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceListAlbumsResponseMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceListAlbumsResponseMessageHeaderVersion   `json:"version"`
+}
+
+// FilesystemProviderInterfaceListFolderMessage: List files and folders from a filesystem provider. Photo libraries list newest first; each item reports createdAt, size and mimeType.
 type FilesystemProviderInterfaceListFolderMessage struct {
+	// Return only items created at or after this instant, for photos the date taken. Providers that cannot filter by date reject the request.
+	CreatedAfter *string `json:"createdAfter,omitempty"`
+	// Return only items created before this instant (exclusive). For photos, the date the photo was taken. Providers that cannot filter by date reject the request instead of ignoring this field.
+	CreatedBefore *string `json:"createdBefore,omitempty"`
 	// Opaque cursor for the next page; omitted when there are no further results.
 	Cursor *string `json:"cursor,omitempty"`
 	// Optional folder ID to list contents of. Defaults to root if omitted.
@@ -2622,9 +4190,19 @@ type FilesystemProviderInterfaceListFolderMessage struct {
 type FilesystemProviderInterfaceListFolderMessageEnvelope struct {
 	Body FilesystemProviderInterfaceListFolderMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceListFolderMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceListFolderMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceListFolderMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceListFolderMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceListFolderMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceListFolderMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceListFolderResponseMessage: Response containing a list of files and folders from a filesystem provider
@@ -2640,9 +4218,19 @@ type FilesystemProviderInterfaceListFolderResponseMessage struct {
 type FilesystemProviderInterfaceListFolderResponseMessageEnvelope struct {
 	Body FilesystemProviderInterfaceListFolderResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceListFolderResponseMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceListFolderResponseMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceListFolderResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceListFolderResponseMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceListFolderResponseMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceListFolderResponseMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceMoveFileMessage: Move one selected file into a folder without overwriting another item. The response returns the new selection for download or further operations.
@@ -2657,9 +4245,19 @@ type FilesystemProviderInterfaceMoveFileMessage struct {
 type FilesystemProviderInterfaceMoveFileMessageEnvelope struct {
 	Body FilesystemProviderInterfaceMoveFileMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceMoveFileMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceMoveFileMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceMoveFileMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceMoveFileMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceMoveFileMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceMoveFileMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceMoveFileResponseMessage: Verified file selection after the operation; use this fileId for subsequent reads or writes.
@@ -2671,9 +4269,19 @@ type FilesystemProviderInterfaceMoveFileResponseMessage struct {
 type FilesystemProviderInterfaceMoveFileResponseMessageEnvelope struct {
 	Body FilesystemProviderInterfaceMoveFileResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceMoveFileResponseMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceMoveFileResponseMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceMoveFileResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceMoveFileResponseMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceMoveFileResponseMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceMoveFileResponseMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceRenameFileMessage: Rename a selected file without overwriting an existing name. Inspect the result and re-list before retrying an uncertain write.
@@ -2688,9 +4296,19 @@ type FilesystemProviderInterfaceRenameFileMessage struct {
 type FilesystemProviderInterfaceRenameFileMessageEnvelope struct {
 	Body FilesystemProviderInterfaceRenameFileMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceRenameFileMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceRenameFileMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceRenameFileMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceRenameFileMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceRenameFileMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceRenameFileMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceRenameFileResponseMessage: Verified file selection after the operation; use this fileId for subsequent reads or writes.
@@ -2702,9 +4320,19 @@ type FilesystemProviderInterfaceRenameFileResponseMessage struct {
 type FilesystemProviderInterfaceRenameFileResponseMessageEnvelope struct {
 	Body FilesystemProviderInterfaceRenameFileResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceRenameFileResponseMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceRenameFileResponseMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceRenameFileResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceRenameFileResponseMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceRenameFileResponseMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceRenameFileResponseMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceUploadFileMessage: Upload file.
@@ -2723,9 +4351,19 @@ type FilesystemProviderInterfaceUploadFileMessage struct {
 type FilesystemProviderInterfaceUploadFileMessageEnvelope struct {
 	Body FilesystemProviderInterfaceUploadFileMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceUploadFileMessageHeader `json:"header"`
+}
+
+// FilesystemProviderInterfaceUploadFileMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceUploadFileMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceUploadFileMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceUploadFileMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceUploadFileMessageHeaderVersion   `json:"version"`
 }
 
 // FilesystemProviderInterfaceUploadFileResponseMessage: Upload file response.
@@ -2738,12 +4376,32 @@ type FilesystemProviderInterfaceUploadFileResponseMessage struct {
 type FilesystemProviderInterfaceUploadFileResponseMessageEnvelope struct {
 	Body FilesystemProviderInterfaceUploadFileResponseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           FilesystemProviderInterfaceUploadFileResponseMessageHeader `json:"header"`
 }
 
-// FlowSensorMeasuredValueAttribute is generated from the Port OS contract.
+// FilesystemProviderInterfaceUploadFileResponseMessageHeader: Identifies this capability message.
+type FilesystemProviderInterfaceUploadFileResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      FilesystemProviderInterfaceUploadFileResponseMessageHeaderName      `json:"name"`
+	Namespace FilesystemProviderInterfaceUploadFileResponseMessageHeaderNamespace `json:"namespace"`
+	Version   FilesystemProviderInterfaceUploadFileResponseMessageHeaderVersion   `json:"version"`
+}
+
+// FlowSensorInterfaceConfiguration is generated from the Port OS contract.
+type FlowSensorInterfaceConfiguration struct {
+}
+
+// FlowSensorInterfaceMeasuredValueAttribute: The flow rate the sensor measures, with its unit.
+type FlowSensorInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// FlowSensorMeasuredValueAttribute: The flow rate the sensor measures, with its unit.
 type FlowSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit FlowSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -2757,6 +4415,26 @@ type FlowSensorMeasuredValueAttributeValue struct {
 	IsNull bool `json:"isNull"`
 	// The measured value
 	Value float64 `json:"value"`
+}
+
+// FlowSupportedReasons: Supported flow reason categories
+type FlowSupportedReasons struct {
+	// Supported pause reasons
+	Pause []FlowSupportedReasonsPauseItem `json:"pause"`
+	// Supported termination reasons
+	Termination []FlowSupportedReasonsTerminationItem `json:"termination"`
+	// Supported unacknowledgment reasons
+	Unack []FlowSupportedReasonsUnackItem `json:"unack"`
+}
+
+// FlowSupportedStatuses: Supported flow status categories
+type FlowSupportedStatuses struct {
+	// Supported acknowledgment statuses
+	Ack []FlowSupportedStatusesAckItem `json:"ack"`
+	// Supported flow statuses
+	Flow []FlowSupportedStatusesFlowItem `json:"flow"`
+	// Supported node statuses
+	Node []FlowSupportedStatusesNodeItem `json:"node"`
 }
 
 // FlowsConfiguration: Flows run automations that can be initiated, paused, resumed, or terminated. Follow completion and acknowledgement events to understand the progress of a run.
@@ -2799,7 +4477,7 @@ type FlowsConfigurationSupportedStatuses struct {
 	Node []FlowsConfigurationSupportedStatusesNodeItem `json:"node"`
 }
 
-// FlowsInterfaceCompleteMessage is generated from the Port OS contract.
+// FlowsInterfaceCompleteMessage: Reports that a flow has finished, with its completion status, result and duration.
 type FlowsInterfaceCompleteMessage struct {
 	// Total execution duration in milliseconds
 	Duration float64 `json:"duration"`
@@ -2817,12 +4495,22 @@ type FlowsInterfaceCompleteMessage struct {
 type FlowsInterfaceCompleteMessageEnvelope struct {
 	Body FlowsInterfaceCompleteMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           FlowsInterfaceCompleteMessageHeader `json:"header"`
 }
 
-// FlowsInterfaceInitiateMessage is generated from the Port OS contract.
+// FlowsInterfaceCompleteMessageHeader: Identifies this capability message.
+type FlowsInterfaceCompleteMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      FlowsInterfaceCompleteMessageHeaderName      `json:"name"`
+	Namespace FlowsInterfaceCompleteMessageHeaderNamespace `json:"namespace"`
+	Version   FlowsInterfaceCompleteMessageHeaderVersion   `json:"version"`
+}
+
+// FlowsInterfaceInitiateMessage: Start a flow, optionally with parameters, a priority and a timeout.
 type FlowsInterfaceInitiateMessage struct {
 	// Unique identifier for the flow to initiate
 	FlowID string `json:"flowId"`
@@ -2842,12 +4530,22 @@ type FlowsInterfaceInitiateMessage struct {
 type FlowsInterfaceInitiateMessageEnvelope struct {
 	Body FlowsInterfaceInitiateMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           FlowsInterfaceInitiateMessageHeader `json:"header"`
 }
 
-// FlowsInterfaceMessageAckMessage is generated from the Port OS contract.
+// FlowsInterfaceInitiateMessageHeader: Identifies this capability message.
+type FlowsInterfaceInitiateMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      FlowsInterfaceInitiateMessageHeaderName      `json:"name"`
+	Namespace FlowsInterfaceInitiateMessageHeaderNamespace `json:"namespace"`
+	Version   FlowsInterfaceInitiateMessageHeaderVersion   `json:"version"`
+}
+
+// FlowsInterfaceMessageAckMessage: Reports that a flow message was acknowledged.
 type FlowsInterfaceMessageAckMessage struct {
 	// Unique identifier for this acknowledgment
 	AckID string `json:"ackId"`
@@ -2867,12 +4565,22 @@ type FlowsInterfaceMessageAckMessage struct {
 type FlowsInterfaceMessageAckMessageEnvelope struct {
 	Body FlowsInterfaceMessageAckMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                               `json:"correlationToken,omitempty"`
+	Header           FlowsInterfaceMessageAckMessageHeader `json:"header"`
 }
 
-// FlowsInterfaceMessageUnackMessage is generated from the Port OS contract.
+// FlowsInterfaceMessageAckMessageHeader: Identifies this capability message.
+type FlowsInterfaceMessageAckMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                        `json:"id,omitempty"`
+	Name      FlowsInterfaceMessageAckMessageHeaderName      `json:"name"`
+	Namespace FlowsInterfaceMessageAckMessageHeaderNamespace `json:"namespace"`
+	Version   FlowsInterfaceMessageAckMessageHeaderVersion   `json:"version"`
+}
+
+// FlowsInterfaceMessageUnackMessage: Reports that a flow message was not acknowledged, with the reason.
 type FlowsInterfaceMessageUnackMessage struct {
 	// Unique identifier for the flow
 	FlowID string `json:"flowId"`
@@ -2892,12 +4600,22 @@ type FlowsInterfaceMessageUnackMessage struct {
 type FlowsInterfaceMessageUnackMessageEnvelope struct {
 	Body FlowsInterfaceMessageUnackMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           FlowsInterfaceMessageUnackMessageHeader `json:"header"`
 }
 
-// FlowsInterfaceNodeCompleteMessage is generated from the Port OS contract.
+// FlowsInterfaceMessageUnackMessageHeader: Identifies this capability message.
+type FlowsInterfaceMessageUnackMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      FlowsInterfaceMessageUnackMessageHeaderName      `json:"name"`
+	Namespace FlowsInterfaceMessageUnackMessageHeaderNamespace `json:"namespace"`
+	Version   FlowsInterfaceMessageUnackMessageHeaderVersion   `json:"version"`
+}
+
+// FlowsInterfaceNodeCompleteMessage: Reports that a node in a flow has finished, with its status, result and the nodes that run next.
 type FlowsInterfaceNodeCompleteMessage struct {
 	// Node execution duration in milliseconds
 	Duration float64 `json:"duration"`
@@ -2919,12 +4637,22 @@ type FlowsInterfaceNodeCompleteMessage struct {
 type FlowsInterfaceNodeCompleteMessageEnvelope struct {
 	Body FlowsInterfaceNodeCompleteMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           FlowsInterfaceNodeCompleteMessageHeader `json:"header"`
 }
 
-// FlowsInterfacePauseMessage is generated from the Port OS contract.
+// FlowsInterfaceNodeCompleteMessageHeader: Identifies this capability message.
+type FlowsInterfaceNodeCompleteMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      FlowsInterfaceNodeCompleteMessageHeaderName      `json:"name"`
+	Namespace FlowsInterfaceNodeCompleteMessageHeaderNamespace `json:"namespace"`
+	Version   FlowsInterfaceNodeCompleteMessageHeaderVersion   `json:"version"`
+}
+
+// FlowsInterfacePauseMessage: Pause a running flow, optionally creating a checkpoint first.
 type FlowsInterfacePauseMessage struct {
 	// Whether to create a checkpoint before pausing
 	Checkpoint *bool `json:"checkpoint,omitempty"`
@@ -2940,12 +4668,22 @@ type FlowsInterfacePauseMessage struct {
 type FlowsInterfacePauseMessageEnvelope struct {
 	Body FlowsInterfacePauseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                          `json:"correlationToken,omitempty"`
+	Header           FlowsInterfacePauseMessageHeader `json:"header"`
 }
 
-// FlowsInterfaceResumeMessage is generated from the Port OS contract.
+// FlowsInterfacePauseMessageHeader: Identifies this capability message.
+type FlowsInterfacePauseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                   `json:"id,omitempty"`
+	Name      FlowsInterfacePauseMessageHeaderName      `json:"name"`
+	Namespace FlowsInterfacePauseMessageHeaderNamespace `json:"namespace"`
+	Version   FlowsInterfacePauseMessageHeaderVersion   `json:"version"`
+}
+
+// FlowsInterfaceResumeMessage: Resume a paused flow, optionally from a checkpoint.
 type FlowsInterfaceResumeMessage struct {
 	// Checkpoint identifier to resume from (optional)
 	CheckpointID *string `json:"checkpointId,omitempty"`
@@ -2959,12 +4697,22 @@ type FlowsInterfaceResumeMessage struct {
 type FlowsInterfaceResumeMessageEnvelope struct {
 	Body FlowsInterfaceResumeMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                           `json:"correlationToken,omitempty"`
+	Header           FlowsInterfaceResumeMessageHeader `json:"header"`
 }
 
-// FlowsInterfaceTerminateMessage is generated from the Port OS contract.
+// FlowsInterfaceResumeMessageHeader: Identifies this capability message.
+type FlowsInterfaceResumeMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                    `json:"id,omitempty"`
+	Name      FlowsInterfaceResumeMessageHeaderName      `json:"name"`
+	Namespace FlowsInterfaceResumeMessageHeaderNamespace `json:"namespace"`
+	Version   FlowsInterfaceResumeMessageHeaderVersion   `json:"version"`
+}
+
+// FlowsInterfaceTerminateMessage: Stop a running flow, optionally gracefully and with cleanup.
 type FlowsInterfaceTerminateMessage struct {
 	// Whether to perform cleanup operations
 	Cleanup *bool `json:"cleanup,omitempty"`
@@ -2982,12 +4730,32 @@ type FlowsInterfaceTerminateMessage struct {
 type FlowsInterfaceTerminateMessageEnvelope struct {
 	Body FlowsInterfaceTerminateMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                              `json:"correlationToken,omitempty"`
+	Header           FlowsInterfaceTerminateMessageHeader `json:"header"`
 }
 
-// FormaldehydeConcentrationSensorMeasuredValueAttribute is generated from the Port OS contract.
+// FlowsInterfaceTerminateMessageHeader: Identifies this capability message.
+type FlowsInterfaceTerminateMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                       `json:"id,omitempty"`
+	Name      FlowsInterfaceTerminateMessageHeaderName      `json:"name"`
+	Namespace FlowsInterfaceTerminateMessageHeaderNamespace `json:"namespace"`
+	Version   FlowsInterfaceTerminateMessageHeaderVersion   `json:"version"`
+}
+
+// FormaldehydeConcMeasInterfaceConfiguration is generated from the Port OS contract.
+type FormaldehydeConcMeasInterfaceConfiguration struct {
+}
+
+// FormaldehydeConcMeasInterfaceMeasuredValueAttribute: The formaldehyde concentration the sensor measures, with its unit.
+type FormaldehydeConcMeasInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// FormaldehydeConcentrationSensorMeasuredValueAttribute: The formaldehyde concentration the sensor measures, with its unit.
 type FormaldehydeConcentrationSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit FormaldehydeConcentrationSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -3003,12 +4771,20 @@ type FormaldehydeConcentrationSensorMeasuredValueAttributeValue struct {
 	Value float64 `json:"value"`
 }
 
-// GenerateOAuthClientSecretResponse: New OAuth client secret returned once. Plaintext must not be retained in ordinary client metadata.
+// GenerateOAuthClientSecretResponse: Created secret metadata and plaintext returned only for its creation or exact idempotent replay.
 type GenerateOAuthClientSecretResponse struct {
-	// Plaintext client secret returned once.
+	// Full OAuth client identifier.
+	ClientID string `json:"clientId"`
+	// Plaintext secret; never included in list or GET responses.
 	ClientSecret string `json:"clientSecret"`
+	// Creation timestamp, or an empty string when not recorded.
+	CreatedAt string `json:"createdAt"`
+	// Strong entity tag of this immutable secret metadata.
+	Etag string `json:"etag"`
 	// Opaque child identifier scoped to the selected OAuth client.
-	SecretID string `json:"secretId"`
+	ID string `json:"id"`
+	// Masked preview that cannot be used to authenticate.
+	MaskedPreview string `json:"maskedPreview"`
 }
 
 // GenerateTokenRequest is generated from the Port OS contract.
@@ -3061,6 +4837,385 @@ type GenerateTokenResponse struct {
 	TokenType string `json:"token_type"`
 }
 
+// GenerativeUiA2uiMessage: One A2UI v1.0 server-to-client message: `version` and exactly one of `createSurface`, `updateComponents` or `updateDataModel`. Use close-surface instead of `deleteSurface`.
+type GenerativeUiA2uiMessage struct {
+	CreateSurface    *GenerativeUiCreateSurface     `json:"createSurface,omitempty"`
+	UpdateComponents *GenerativeUiUpdateComponents  `json:"updateComponents,omitempty"`
+	UpdateDataModel  *GenerativeUiUpdateDataModel   `json:"updateDataModel,omitempty"`
+	Version          GenerativeUiA2uiMessageVersion `json:"version"`
+}
+
+// GenerativeUiComponent: One A2UI component in the flat v1.0 form: `id`, a `component` the route lists in `supportedComponents`, and its properties. get-components returns each component's property schema.
+type GenerativeUiComponent struct {
+	// The component name, for example `Text` or `Column`.
+	Component string `json:"component"`
+	// The component's id, unique on the surface. The root component is `root`; containers name children by id.
+	ID string `json:"id"`
+	// AdditionalProperties holds the keys not declared above; they round-trip unchanged.
+	AdditionalProperties map[string]any `json:"-"`
+}
+
+// MarshalJSON encodes the declared fields followed by AdditionalProperties in key order.
+func (v GenerativeUiComponent) MarshalJSON() ([]byte, error) {
+	type plain GenerativeUiComponent
+	out, err := json.Marshal(plain(v))
+	if err != nil || len(v.AdditionalProperties) == 0 {
+		return out, err
+	}
+	keys := make([]string, 0, len(v.AdditionalProperties))
+	for k := range v.AdditionalProperties {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	out = out[:len(out)-1]
+	for _, k := range keys {
+		kb, _ := json.Marshal(k)
+		vb, err := json.Marshal(v.AdditionalProperties[k])
+		if err != nil {
+			return nil, err
+		}
+		if len(out) > 1 {
+			out = append(out, ',')
+		}
+		out = append(append(append(out, kb...), ':'), vb...)
+	}
+	return append(out, '}'), nil
+}
+
+// UnmarshalJSON decodes the declared fields and keeps every other key in AdditionalProperties.
+func (v *GenerativeUiComponent) UnmarshalJSON(data []byte) error {
+	type plain GenerativeUiComponent
+	var p plain
+	if err := json.Unmarshal(data, &p); err != nil {
+		return err
+	}
+	var all map[string]json.RawMessage
+	if err := json.Unmarshal(data, &all); err != nil {
+		return err
+	}
+	for _, k := range []string{"component", "id"} {
+		delete(all, k)
+	}
+	p.AdditionalProperties = nil
+	if len(all) > 0 {
+		p.AdditionalProperties = make(map[string]any, len(all))
+		for k, raw := range all {
+			var x any
+			if err := json.Unmarshal(raw, &x); err != nil {
+				return err
+			}
+			p.AdditionalProperties[k] = x
+		}
+	}
+	*v = GenerativeUiComponent(p)
+	return nil
+}
+
+// GenerativeUiComponentDescriptor: One component a TV can render, with the JSON Schema of the properties it accepts and how the TV renders it.
+type GenerativeUiComponentDescriptor struct {
+	// The A2UI component name, for example `Text` or `Timer`.
+	Name string `json:"name"`
+	// JSON Schema (draft 2020-12) of the component object as the TV accepts it, including `id` and `component`.
+	Properties map[string]any `json:"properties"`
+	// How the TV renders the component, including which Port OS design tokens it uses.
+	Rendering string `json:"rendering"`
+}
+
+// GenerativeUiConfiguration: Generative UI shows an agent-written screen on a device, such as a cooking timer or a shopping list on a TV. Read the components and screen size first, show a surface, change it in place and close it; read it back to confirm what is on screen.
+type GenerativeUiConfiguration struct {
+	// The A2UI catalogs the device renders, for example the basic catalog, the Port OS TV catalog (which adds Timer) or the device's own catalog. createSurface names one of them.
+	CatalogIDs []string `json:"catalogIds"`
+	// The A2UI version the device renders. Always 1.0.
+	CatalogVersion string `json:"catalogVersion"`
+	// The screen a surface is drawn on: layout size in dp, density, safe-area inset and viewing distance (960 by 540 dp on a 1080p TV; an Echo Show reports its own).
+	Display GenerativeUiConfigurationDisplay `json:"display"`
+	// The most bytes of compact JSON one call's `a2ui` may carry. Port OS refuses a larger call before sending it.
+	MaxPayloadBytes int64 `json:"maxPayloadBytes"`
+	// Names of the components the device can render.
+	SupportedComponents []string `json:"supportedComponents"`
+}
+
+// GenerativeUiConfigurationDisplay: The screen a surface is drawn on: layout size in dp, density, safe-area inset and viewing distance (960 by 540 dp on a 1080p TV; an Echo Show reports its own).
+type GenerativeUiConfigurationDisplay struct {
+	// Pixels per dp.
+	Density float64 `json:"density"`
+	// Layout height in density-independent pixels after the TV scale. 540 on a 1080p TV.
+	HeightDp int64 `json:"heightDp"`
+	// Height in pixels of the panel the app renders to.
+	HeightPx int64 `json:"heightPx"`
+	// The overscan margin, in dp, that the renderer keeps clear on every edge.
+	SafeAreaInsetDp int64 `json:"safeAreaInsetDp"`
+	// How far the viewer sits. TEN_FOOT is a sofa: large text, sparse screens. ARM_LENGTH is a counter-top screen read up close, such as an Echo Show.
+	ViewingDistance GenerativeUiConfigurationDisplayViewingDistance `json:"viewingDistance"`
+	// Layout width in density-independent pixels after the TV scale. 960 on a 1080p TV.
+	WidthDp int64 `json:"widthDp"`
+	// Width in pixels of the panel the app renders to.
+	WidthPx int64 `json:"widthPx"`
+}
+
+// GenerativeUiCreateSurface: Creates the surface. `catalogId` is one of the catalogs the route lists in its `catalogIds` configuration. `components` must define `root`.
+type GenerativeUiCreateSurface struct {
+	// The catalog the surface's components come from, one the route lists in its `catalogIds` configuration.
+	CatalogID  string                  `json:"catalogId"`
+	Components []GenerativeUiComponent `json:"components,omitempty"`
+	// The initial data model. Components read it with @path bindings, for example {"@path": "/pointer"}.
+	DataModel map[string]any `json:"dataModel,omitempty"`
+	SurfaceID string         `json:"surfaceId"`
+}
+
+// GenerativeUiDisplay: The screen a surface is drawn on: layout size in dp, density, safe-area inset and viewing distance (960 by 540 dp on a 1080p TV; an Echo Show reports its own).
+type GenerativeUiDisplay struct {
+	// Pixels per dp.
+	Density float64 `json:"density"`
+	// Layout height in density-independent pixels after the TV scale. 540 on a 1080p TV.
+	HeightDp int64 `json:"heightDp"`
+	// Height in pixels of the panel the app renders to.
+	HeightPx int64 `json:"heightPx"`
+	// The overscan margin, in dp, that the renderer keeps clear on every edge.
+	SafeAreaInsetDp int64 `json:"safeAreaInsetDp"`
+	// How far the viewer sits. TEN_FOOT is a sofa: large text, sparse screens. ARM_LENGTH is a counter-top screen read up close, such as an Echo Show.
+	ViewingDistance GenerativeUiDisplayViewingDistance `json:"viewingDistance"`
+	// Layout width in density-independent pixels after the TV scale. 960 on a 1080p TV.
+	WidthDp int64 `json:"widthDp"`
+	// Width in pixels of the panel the app renders to.
+	WidthPx int64 `json:"widthPx"`
+}
+
+// GenerativeUiInterfaceCloseSurfaceMessage: Remove the surface and return the device to its home screen.
+type GenerativeUiInterfaceCloseSurfaceMessage struct {
+	// The surface to close.
+	SurfaceID string `json:"surfaceId"`
+}
+
+// GenerativeUiInterfaceCloseSurfaceMessageEnvelope: The `close-surface` message (version 1.0) of the `port1/systems/zero/capability-interfaces/generative-ui` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type GenerativeUiInterfaceCloseSurfaceMessageEnvelope struct {
+	Body GenerativeUiInterfaceCloseSurfaceMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           GenerativeUiInterfaceCloseSurfaceMessageHeader `json:"header"`
+}
+
+// GenerativeUiInterfaceCloseSurfaceMessageHeader: Identifies this capability message.
+type GenerativeUiInterfaceCloseSurfaceMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      GenerativeUiInterfaceCloseSurfaceMessageHeaderName      `json:"name"`
+	Namespace GenerativeUiInterfaceCloseSurfaceMessageHeaderNamespace `json:"namespace"`
+	Version   GenerativeUiInterfaceCloseSurfaceMessageHeaderVersion   `json:"version"`
+}
+
+// GenerativeUiInterfaceConfiguration: What the device can render: A2UI catalog version and ids, payload size limit, screen and component names. Call get-components for the component schemas.
+type GenerativeUiInterfaceConfiguration struct {
+	// The A2UI catalogs the device renders, for example the basic catalog, the Port OS TV catalog (which adds Timer) or the device's own catalog. createSurface names one of them.
+	CatalogIDs []string `json:"catalogIds"`
+	// The A2UI version the device renders. Always 1.0.
+	CatalogVersion string              `json:"catalogVersion"`
+	Display        GenerativeUiDisplay `json:"display"`
+	// The most bytes of compact JSON one call's `a2ui` may carry. Port OS refuses a larger call before sending it.
+	MaxPayloadBytes int64 `json:"maxPayloadBytes"`
+	// Names of the components the device can render.
+	SupportedComponents []string `json:"supportedComponents"`
+}
+
+// GenerativeUiInterfaceGetComponentsMessage: List the components, catalog ids, payload limit and screen of this device. Call this first; it works while the device sleeps.
+type GenerativeUiInterfaceGetComponentsMessage struct {
+}
+
+// GenerativeUiInterfaceGetComponentsMessageEnvelope: The `get-components` message (version 1.0) of the `port1/systems/zero/capability-interfaces/generative-ui` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type GenerativeUiInterfaceGetComponentsMessageEnvelope struct {
+	Body GenerativeUiInterfaceGetComponentsMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           GenerativeUiInterfaceGetComponentsMessageHeader `json:"header"`
+}
+
+// GenerativeUiInterfaceGetComponentsMessageHeader: Identifies this capability message.
+type GenerativeUiInterfaceGetComponentsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      GenerativeUiInterfaceGetComponentsMessageHeaderName      `json:"name"`
+	Namespace GenerativeUiInterfaceGetComponentsMessageHeaderNamespace `json:"namespace"`
+	Version   GenerativeUiInterfaceGetComponentsMessageHeaderVersion   `json:"version"`
+}
+
+// GenerativeUiInterfaceGetComponentsResponseMessage: The A2UI version and catalogs, the payload limit, the screen and every component the device can render, with property schemas and rendering notes.
+type GenerativeUiInterfaceGetComponentsResponseMessage struct {
+	// The catalog ids for `createSurface`. On Android TV, a surface that uses Timer names the Port OS TV catalog.
+	CatalogIDs []string `json:"catalogIds"`
+	// The A2UI version. Always 1.0.
+	CatalogVersion string                            `json:"catalogVersion"`
+	Components     []GenerativeUiComponentDescriptor `json:"components"`
+	Display        GenerativeUiDisplay               `json:"display"`
+	// The most A2UI bytes one call may carry.
+	MaxPayloadBytes int64 `json:"maxPayloadBytes"`
+}
+
+// GenerativeUiInterfaceGetComponentsResponseMessageEnvelope: The `get-components-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/generative-ui` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type GenerativeUiInterfaceGetComponentsResponseMessageEnvelope struct {
+	Body GenerativeUiInterfaceGetComponentsResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                 `json:"correlationToken,omitempty"`
+	Header           GenerativeUiInterfaceGetComponentsResponseMessageHeader `json:"header"`
+}
+
+// GenerativeUiInterfaceGetComponentsResponseMessageHeader: Identifies this capability message.
+type GenerativeUiInterfaceGetComponentsResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                          `json:"id,omitempty"`
+	Name      GenerativeUiInterfaceGetComponentsResponseMessageHeaderName      `json:"name"`
+	Namespace GenerativeUiInterfaceGetComponentsResponseMessageHeaderNamespace `json:"namespace"`
+	Version   GenerativeUiInterfaceGetComponentsResponseMessageHeaderVersion   `json:"version"`
+}
+
+// GenerativeUiInterfaceGetSurfaceMessage: Read back the surface on screen: components, data model, last applied sequence, visibility and screen. The reply comes from the device.
+type GenerativeUiInterfaceGetSurfaceMessage struct {
+	// The surface to read. Omit for the surface on screen.
+	SurfaceID *string `json:"surfaceId,omitempty"`
+}
+
+// GenerativeUiInterfaceGetSurfaceMessageEnvelope: The `get-surface` message (version 1.0) of the `port1/systems/zero/capability-interfaces/generative-ui` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type GenerativeUiInterfaceGetSurfaceMessageEnvelope struct {
+	Body GenerativeUiInterfaceGetSurfaceMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                      `json:"correlationToken,omitempty"`
+	Header           GenerativeUiInterfaceGetSurfaceMessageHeader `json:"header"`
+}
+
+// GenerativeUiInterfaceGetSurfaceMessageHeader: Identifies this capability message.
+type GenerativeUiInterfaceGetSurfaceMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                               `json:"id,omitempty"`
+	Name      GenerativeUiInterfaceGetSurfaceMessageHeaderName      `json:"name"`
+	Namespace GenerativeUiInterfaceGetSurfaceMessageHeaderNamespace `json:"namespace"`
+	Version   GenerativeUiInterfaceGetSurfaceMessageHeaderVersion   `json:"version"`
+}
+
+// GenerativeUiInterfaceGetSurfaceResponseMessage: The surface the device holds: components, data model, last applied sequence, visibility, the screen and the device's time zone.
+type GenerativeUiInterfaceGetSurfaceResponseMessage struct {
+	// The components of the surface in the flat A2UI form.
+	Components []GenerativeUiComponent `json:"components"`
+	// The surface's data model.
+	DataModel map[string]any      `json:"dataModel,omitempty"`
+	Display   GenerativeUiDisplay `json:"display"`
+	// The last applied sequence of the surface (0 when none).
+	Sequence int64 `json:"sequence"`
+	// The surface id, or null when the device holds no surface.
+	SurfaceID Opt[string] `json:"surfaceId,omitzero"`
+	// The device's IANA time zone, for example `America/Los_Angeles`. Convert a set time the person asks for ("at 7 pm") to the UTC `endsAt` of a `Timer` with it. Absent when the device app predates it.
+	TimeZone *string `json:"timeZone,omitempty"`
+	// False when the viewer left the surface; it stays held until closed or replaced.
+	Visible bool `json:"visible"`
+}
+
+// GenerativeUiInterfaceGetSurfaceResponseMessageEnvelope: The `get-surface-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/generative-ui` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type GenerativeUiInterfaceGetSurfaceResponseMessageEnvelope struct {
+	Body GenerativeUiInterfaceGetSurfaceResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                              `json:"correlationToken,omitempty"`
+	Header           GenerativeUiInterfaceGetSurfaceResponseMessageHeader `json:"header"`
+}
+
+// GenerativeUiInterfaceGetSurfaceResponseMessageHeader: Identifies this capability message.
+type GenerativeUiInterfaceGetSurfaceResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                       `json:"id,omitempty"`
+	Name      GenerativeUiInterfaceGetSurfaceResponseMessageHeaderName      `json:"name"`
+	Namespace GenerativeUiInterfaceGetSurfaceResponseMessageHeaderNamespace `json:"namespace"`
+	Version   GenerativeUiInterfaceGetSurfaceResponseMessageHeaderVersion   `json:"version"`
+}
+
+// GenerativeUiInterfaceShowSurfaceMessage: Show a UI on the device's screen, replacing any surface already shown, and bring the Port OS app forward. Call get-components first.
+type GenerativeUiInterfaceShowSurfaceMessage struct {
+	// A2UI v1.0 messages that create the surface, starting with `createSurface`.
+	A2ui []GenerativeUiA2uiMessage `json:"a2ui"`
+	// Names the surface. Every A2UI message in `a2ui` must target it.
+	SurfaceID string `json:"surfaceId"`
+}
+
+// GenerativeUiInterfaceShowSurfaceMessageEnvelope: The `show-surface` message (version 1.0) of the `port1/systems/zero/capability-interfaces/generative-ui` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type GenerativeUiInterfaceShowSurfaceMessageEnvelope struct {
+	Body GenerativeUiInterfaceShowSurfaceMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           GenerativeUiInterfaceShowSurfaceMessageHeader `json:"header"`
+}
+
+// GenerativeUiInterfaceShowSurfaceMessageHeader: Identifies this capability message.
+type GenerativeUiInterfaceShowSurfaceMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      GenerativeUiInterfaceShowSurfaceMessageHeaderName      `json:"name"`
+	Namespace GenerativeUiInterfaceShowSurfaceMessageHeaderNamespace `json:"namespace"`
+	Version   GenerativeUiInterfaceShowSurfaceMessageHeaderVersion   `json:"version"`
+}
+
+// GenerativeUiInterfaceUpdateSurfaceMessage: Change the surface on screen in place, adding or replacing components by id or setting data-model values. Send small updates.
+type GenerativeUiInterfaceUpdateSurfaceMessage struct {
+	// A2UI v1.0 `updateComponents` and `updateDataModel` messages for the surface.
+	A2ui []GenerativeUiA2uiMessage `json:"a2ui"`
+	// The surface to change.
+	SurfaceID string `json:"surfaceId"`
+}
+
+// GenerativeUiInterfaceUpdateSurfaceMessageEnvelope: The `update-surface` message (version 1.0) of the `port1/systems/zero/capability-interfaces/generative-ui` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type GenerativeUiInterfaceUpdateSurfaceMessageEnvelope struct {
+	Body GenerativeUiInterfaceUpdateSurfaceMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           GenerativeUiInterfaceUpdateSurfaceMessageHeader `json:"header"`
+}
+
+// GenerativeUiInterfaceUpdateSurfaceMessageHeader: Identifies this capability message.
+type GenerativeUiInterfaceUpdateSurfaceMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      GenerativeUiInterfaceUpdateSurfaceMessageHeaderName      `json:"name"`
+	Namespace GenerativeUiInterfaceUpdateSurfaceMessageHeaderNamespace `json:"namespace"`
+	Version   GenerativeUiInterfaceUpdateSurfaceMessageHeaderVersion   `json:"version"`
+}
+
+// GenerativeUiUpdateComponents: Adds or replaces components by id. A component whose id already exists is replaced whole.
+type GenerativeUiUpdateComponents struct {
+	Components []GenerativeUiComponent `json:"components"`
+	SurfaceID  string                  `json:"surfaceId"`
+}
+
+// GenerativeUiUpdateDataModel: Sets the value at `path` in the data model (the whole model when `path` is omitted or `/`). `value` is required, as in A2UI v1.0; an explicit null deletes the key at `path`.
+type GenerativeUiUpdateDataModel struct {
+	// A JSON Pointer such as `/timer/label`.
+	Path      *string `json:"path,omitempty"`
+	SurfaceID string  `json:"surfaceId"`
+	// Any JSON value. Required; an explicit null deletes the entry at the path.
+	Value any `json:"value"`
+}
+
+// GeoAccuracy: Geographic coordinate accuracy
+type GeoAccuracy struct {
+	Unit  *GeoAccuracyUnit `json:"unit,omitempty"`
+	Value *float64         `json:"value,omitempty"`
+}
+
+// GeoCoordinate: A geographic coordinate
+type GeoCoordinate struct {
+	Accuracy           *GeoAccuracy `json:"accuracy,omitempty"`
+	LatitudeInDegrees  float64      `json:"latitudeInDegrees"`
+	LongitudeInDegrees float64      `json:"longitudeInDegrees"`
+}
+
 // GetAccessControlRuleAuditResponse is generated from the Port OS contract.
 type GetAccessControlRuleAuditResponse struct {
 	PaginationContext *PaginationContext `json:"paginationContext,omitempty"`
@@ -3076,86 +5231,26 @@ type GetAccessControlRulesResponse struct {
 	Results           []AccessControlRule `json:"results"`
 }
 
-// GetJWKSResponse is generated from the Port OS contract.
-type GetJWKSResponse struct {
-	Keys []GetJWKSResponseKeysItem `json:"keys,omitempty"`
-}
-
-// GetJWKSResponseKeysItem is generated from the Port OS contract.
-type GetJWKSResponseKeysItem struct {
-	// Algorithm
-	Alg *string `json:"alg,omitempty"`
-	// RSA exponent (Base64url encoded)
-	E *string `json:"e,omitempty"`
-	// Key ID
-	Kid *string `json:"kid,omitempty"`
-	// Key type
-	Kty *string `json:"kty,omitempty"`
-	// RSA modulus (Base64url encoded)
-	N *string `json:"n,omitempty"`
-	// Public key use
-	Use *string `json:"use,omitempty"`
-}
-
-// GetMCPOAuthProtectedResourceMetadataResponse is generated from the Port OS contract.
-type GetMCPOAuthProtectedResourceMetadataResponse struct {
-	// Authorization servers that can issue tokens for this resource
-	AuthorizationServers []string `json:"authorization_servers,omitempty"`
-	// Methods supported for presenting bearer tokens
-	BearerMethodsSupported []string `json:"bearer_methods_supported,omitempty"`
-	// The protected resource identifier
-	Resource *string `json:"resource,omitempty"`
-	// Scopes supported by this resource
-	ScopesSupported []string `json:"scopes_supported,omitempty"`
-}
-
-// GetOAuthAuthorizationServerMetadataResponse is generated from the Port OS contract.
-type GetOAuthAuthorizationServerMetadataResponse struct {
-	AuthorizationEndpoint                      string                                                                         `json:"authorization_endpoint"`
-	AuthorizationResponseIssParameterSupported *bool                                                                          `json:"authorization_response_iss_parameter_supported,omitempty"`
-	ClientIDMetadataDocumentSupported          *bool                                                                          `json:"client_id_metadata_document_supported,omitempty"`
-	CodeChallengeMethodsSupported              []GetOAuthAuthorizationServerMetadataResponseCodeChallengeMethodsSupportedItem `json:"code_challenge_methods_supported,omitempty"`
-	Issuer                                     string                                                                         `json:"issuer"`
-	JWKSURI                                    *string                                                                        `json:"jwks_uri,omitempty"`
-	// Advertised when new anonymous registration is enabled; omitted when disabled.
-	RegistrationEndpoint              *string  `json:"registration_endpoint,omitempty"`
-	RevocationEndpoint                string   `json:"revocation_endpoint"`
-	ScopesSupported                   []string `json:"scopes_supported"`
-	TokenEndpoint                     string   `json:"token_endpoint"`
-	TokenEndpointAuthMethodsSupported []string `json:"token_endpoint_auth_methods_supported,omitempty"`
-}
-
-// GetOAuthProtectedResourceMetadataResponse is generated from the Port OS contract.
-type GetOAuthProtectedResourceMetadataResponse struct {
-	// Authorization servers that can issue tokens for this resource
-	AuthorizationServers []string `json:"authorization_servers,omitempty"`
-	// Methods supported for presenting bearer tokens
-	BearerMethodsSupported []string `json:"bearer_methods_supported,omitempty"`
-	// The protected resource identifier
-	Resource *string `json:"resource,omitempty"`
-	// Scopes supported by this resource
-	ScopesSupported []string `json:"scopes_supported,omitempty"`
-}
-
-// GroupRoute: A provider-reported group route (for example a vacuum map or room, a lighting room or a speaker group) as carried by discovery. It is shared by the route-discovery report message and `SynchronizationRequest.groupRoutes` so both decode to the same model.
+// GroupRoute: A provider-reported group route (for example a vacuum map or room, a lighting room or a speaker group) as carried by discovery.
 type GroupRoute struct {
-	Interfaces []RouteInterface `json:"interfaces,omitempty"`
-	// List of plugin route IDs that are members of this group route
-	MemberPluginRouteIDs []string `json:"memberPluginRouteIds,omitempty"`
+	Interfaces []RouteInterface `json:"interfaces"`
+	// Full current native membership; an empty array explicitly reports an empty route.
+	MemberPluginRouteIDs []string `json:"memberPluginRouteIds"`
 	// The name of the associated group route
 	Name string `json:"name"`
 	// Actual classifications of the native group route, constrained by its selected plugin profile for V2 discovery.
-	OntologicalTypes []string `json:"ontologicalTypes,omitempty"`
-	// Private plugin metadata (native map, segment or cloud room addressing) returned to the plugin on dispatch; never exposed as application data.
+	OntologicalTypes []string `json:"ontologicalTypes"`
+	// Private plugin metadata returned to the plugin on dispatch, never exposed as application data. A SPATIAL route can carry its geometry attribute here.
 	PluginCustomMetadata map[string]any `json:"pluginCustomMetadata,omitempty"`
 	// Stable group-route profile ID selected from the registered V2 plugin declaration.
-	PluginProfileID *string `json:"pluginProfileId,omitempty"`
+	PluginProfileID string `json:"pluginProfileId"`
 	// Plugin-owned stable identifier of the group route. Must be unique across routes and group routes within one plugin and auth link.
 	PluginRouteID string `json:"pluginRouteId"`
 }
 
-// GroupRouteAttributeState: One attribute value reported for one group route of an endpoint group. A group's state is the set of its group routes' values; values from different providers are never aggregated, so each entry names the group route and the provider that reported it.
+// GroupRouteAttributeState: One attribute value reported for one group route of an endpoint group. A group's state is the set of its group routes' values; values from different providers are never aggregated, so each entry names the group route and the provider that reported it. When a forced read reaches the provider and the provider answers without a value for a declared attribute, the entry carries no `value` and an `error` with code `PROVIDER_NO_STATE` instead of being omitted.
 type GroupRouteAttributeState struct {
+	Error *Error `json:"error,omitempty"`
 	// The typed ID of the group route the value was reported for.
 	GroupRouteID string `json:"groupRouteId"`
 	// The name of the attribute within the namespace
@@ -3168,8 +5263,8 @@ type GroupRouteAttributeState struct {
 	Provider string `json:"provider"`
 	// When the provider observed the value. Omitted when the provider did not say.
 	SampledAt *string `json:"sampledAt,omitempty"`
-	// The attribute value payload, structure depends on the attribute schema
-	Value map[string]any `json:"value"`
+	// The attribute value payload, structure depends on the attribute schema. Omitted when `error` is present.
+	Value map[string]any `json:"value,omitempty"`
 	// The capability interface version the value conforms to.
 	Version string `json:"version"`
 }
@@ -3191,13 +5286,21 @@ type HostedComputePlugin struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	// List of plugin entries
 	Entries []PluginEntry `json:"entries,omitempty"`
+	// Strong opaque revision tag for this persisted plugin. Copy it unchanged to If-Match on replacement or deletion.
+	//
+	// Read-only: set by the server.
+	Etag string `json:"etag"`
 	// Icon identifier from plugin metadata (populated when expand=metadata)
 	Icon *string `json:"icon,omitempty"`
 	// The unique identifier for the plugin
-	ID          string                     `json:"id"`
-	Multifactor *PluginMetadataMultifactor `json:"multifactor,omitempty"`
-	Name        *TypeValue                 `json:"name,omitempty"`
-	OAuth       *PluginMetadataOAuth       `json:"oauth,omitempty"`
+	ID string `json:"id"`
+	// The admitted public declaration for a registered external plugin; no credentials or executable implementation are included.
+	//
+	// Read-only: set by the server.
+	ManifestDocument *PluginManifestDocument    `json:"manifestDocument,omitempty"`
+	Multifactor      *PluginMetadataMultifactor `json:"multifactor,omitempty"`
+	Name             *TypeValue                 `json:"name,omitempty"`
+	OAuth            *PluginMetadataOAuth       `json:"oauth,omitempty"`
 	// OAuth2 connection data for the hosted compute plugin
 	Oauth2ConnectionData OAuth2ConnectionData `json:"oauth2ConnectionData"`
 	Owner                *Principal           `json:"owner,omitempty"`
@@ -3212,9 +5315,17 @@ type HostedComputePlugin struct {
 
 // HsbColor: A color in HSB (Hue, Saturation, Brightness) color space
 type HsbColor struct {
+	// Brightness in percent: 0 is dark, 100 is full brightness.
 	Brightness float64 `json:"brightness"`
-	Hue        float64 `json:"hue"`
+	// Hue in degrees around the color wheel: 0 red, 120 green, 240 blue.
+	Hue float64 `json:"hue"`
+	// Saturation in percent: 0 is white, 100 is the full color.
 	Saturation float64 `json:"saturation"`
+}
+
+// HttpConnectionPluginConstraint: Restricts a connection registration to the canonical HTTP transport; the enclosing request defines its complete writable fields.
+type HttpConnectionPluginConstraint struct {
+	Type *PluginType `json:"type,omitempty"`
 }
 
 // HttpPlugin is generated from the Port OS contract.
@@ -3232,13 +5343,21 @@ type HttpPlugin struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	// List of plugin entries
 	Entries []PluginEntry `json:"entries,omitempty"`
+	// Strong opaque revision tag for this persisted plugin. Copy it unchanged to If-Match on replacement or deletion.
+	//
+	// Read-only: set by the server.
+	Etag string `json:"etag"`
 	// Icon identifier from plugin metadata (populated when expand=metadata)
 	Icon *string `json:"icon,omitempty"`
 	// The unique identifier for the plugin
-	ID          string                     `json:"id"`
-	Multifactor *PluginMetadataMultifactor `json:"multifactor,omitempty"`
-	Name        *TypeValue                 `json:"name,omitempty"`
-	OAuth       *PluginMetadataOAuth       `json:"oauth,omitempty"`
+	ID string `json:"id"`
+	// The admitted public declaration for a registered external plugin; no credentials or executable implementation are included.
+	//
+	// Read-only: set by the server.
+	ManifestDocument *PluginManifestDocument    `json:"manifestDocument,omitempty"`
+	Multifactor      *PluginMetadataMultifactor `json:"multifactor,omitempty"`
+	Name             *TypeValue                 `json:"name,omitempty"`
+	OAuth            *PluginMetadataOAuth       `json:"oauth,omitempty"`
 	// OAuth2 connection data for the HTTP plugin
 	OAuthConnectionData OAuth2ConnectionData `json:"oauthConnectionData"`
 	Owner               *Principal           `json:"owner,omitempty"`
@@ -3251,9 +5370,87 @@ type HttpPlugin struct {
 	Type                      string `json:"type"`
 }
 
-// HumiditySensorRelativeHumidityAttribute is generated from the Port OS contract.
+// HumiditySensorInterfaceConfiguration is generated from the Port OS contract.
+type HumiditySensorInterfaceConfiguration struct {
+}
+
+// HumiditySensorInterfaceRelativeHumidityAttribute: The relative humidity the sensor measures.
+type HumiditySensorInterfaceRelativeHumidityAttribute struct {
+	Value float64 `json:"value"`
+}
+
+// HumiditySensorRelativeHumidityAttribute: The relative humidity the sensor measures.
 type HumiditySensorRelativeHumidityAttribute struct {
 	Value float64 `json:"value"`
+}
+
+// ImageGenerationInterfaceConfiguration is generated from the Port OS contract.
+type ImageGenerationInterfaceConfiguration struct {
+}
+
+// ImageGenerationInterfaceGenerateImageMessage: Generates one image from a text prompt
+type ImageGenerationInterfaceGenerateImageMessage struct {
+	// Aspect ratio as width:height, for example 16:9. Must be one the model lists in the model catalog.
+	AspectRatio *string `json:"aspectRatio,omitempty"`
+	// Model identifier from the model catalog (query-models). An unknown model is rejected.
+	Model string `json:"model"`
+	// Text describing the image to generate
+	Prompt         string                `json:"prompt"`
+	Resolution     *ImageResolution      `json:"resolution,omitempty"`
+	ResponseFormat *BinaryResponseFormat `json:"responseFormat,omitempty"`
+}
+
+// ImageGenerationInterfaceGenerateImageMessageEnvelope: The `generate-image` message (version 1.0) of the `port1/systems/zero/capability-interfaces/image-generation` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type ImageGenerationInterfaceGenerateImageMessageEnvelope struct {
+	Body ImageGenerationInterfaceGenerateImageMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           ImageGenerationInterfaceGenerateImageMessageHeader `json:"header"`
+}
+
+// ImageGenerationInterfaceGenerateImageMessageHeader: Identifies this capability message.
+type ImageGenerationInterfaceGenerateImageMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      ImageGenerationInterfaceGenerateImageMessageHeaderName      `json:"name"`
+	Namespace ImageGenerationInterfaceGenerateImageMessageHeaderNamespace `json:"namespace"`
+	Version   ImageGenerationInterfaceGenerateImageMessageHeaderVersion   `json:"version"`
+}
+
+// ImageGenerationInterfaceImageGeneratedMessage: The image produced by generate-image, as a short-lived URL or inline base64 according to the responseFormat of the request
+type ImageGenerationInterfaceImageGeneratedMessage struct {
+	Image MediaContent `json:"image"`
+}
+
+// ImageGenerationInterfaceImageGeneratedMessageEnvelope: The `image-generated` message (version 1.0) of the `port1/systems/zero/capability-interfaces/image-generation` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type ImageGenerationInterfaceImageGeneratedMessageEnvelope struct {
+	Body ImageGenerationInterfaceImageGeneratedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           ImageGenerationInterfaceImageGeneratedMessageHeader `json:"header"`
+}
+
+// ImageGenerationInterfaceImageGeneratedMessageHeader: Identifies this capability message.
+type ImageGenerationInterfaceImageGeneratedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      ImageGenerationInterfaceImageGeneratedMessageHeaderName      `json:"name"`
+	Namespace ImageGenerationInterfaceImageGeneratedMessageHeaderNamespace `json:"namespace"`
+	Version   ImageGenerationInterfaceImageGeneratedMessageHeaderVersion   `json:"version"`
+}
+
+// InferenceNodeConfiguration is generated from the Port OS contract.
+type InferenceNodeConfiguration struct {
+	// Maximum number of tokens to generate
+	MaxTokens *int64 `json:"maxTokens,omitempty"`
+	// The AI model to use for inference
+	Model *string `json:"model,omitempty"`
+	// Sampling temperature (0.0 to 2.0)
+	Temperature *float64 `json:"temperature,omitempty"`
 }
 
 // InputConfiguration: Input controls select or navigate between the inputs on a connected device. Read the current input to show which source is selected.
@@ -3270,7 +5467,7 @@ type InputConfigurationSupportedInputsItem struct {
 	Name      string                                          `json:"name"`
 }
 
-// InputInputAttribute is generated from the Port OS contract.
+// InputInputAttribute: The input the device is using now, by name and index.
 type InputInputAttribute struct {
 	// Current input index
 	Index *int64 `json:"index,omitempty"`
@@ -3278,7 +5475,20 @@ type InputInputAttribute struct {
 	Value string `json:"value"`
 }
 
-// InputInterfaceNavigateInputMessage is generated from the Port OS contract.
+// InputInterfaceConfiguration is generated from the Port OS contract.
+type InputInterfaceConfiguration struct {
+	SupportedInputs []SupportedInput `json:"supportedInputs,omitempty"`
+}
+
+// InputInterfaceInputAttribute: The input the device is using now, by name and index.
+type InputInterfaceInputAttribute struct {
+	// Current input index
+	Index *int64 `json:"index,omitempty"`
+	// Current input name
+	Value string `json:"value"`
+}
+
+// InputInterfaceNavigateInputMessage: Move to the next or previous input in the device's input list.
 type InputInterfaceNavigateInputMessage struct {
 	Direction InputInterfaceNavigateInputMessageDirection `json:"direction"`
 }
@@ -3287,12 +5497,22 @@ type InputInterfaceNavigateInputMessage struct {
 type InputInterfaceNavigateInputMessageEnvelope struct {
 	Body InputInterfaceNavigateInputMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                  `json:"correlationToken,omitempty"`
+	Header           InputInterfaceNavigateInputMessageHeader `json:"header"`
 }
 
-// InputInterfaceSelectInputMessage is generated from the Port OS contract.
+// InputInterfaceNavigateInputMessageHeader: Identifies this capability message.
+type InputInterfaceNavigateInputMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                           `json:"id,omitempty"`
+	Name      InputInterfaceNavigateInputMessageHeaderName      `json:"name"`
+	Namespace InputInterfaceNavigateInputMessageHeaderNamespace `json:"namespace"`
+	Version   InputInterfaceNavigateInputMessageHeaderVersion   `json:"version"`
+}
+
+// InputInterfaceSelectInputMessage: Switch the device to an input. Provide the input name or its index.
 type InputInterfaceSelectInputMessage struct {
 	// Input index to select
 	Index *int64 `json:"index,omitempty"`
@@ -3304,25 +5524,40 @@ type InputInterfaceSelectInputMessage struct {
 type InputInterfaceSelectInputMessageEnvelope struct {
 	Body InputInterfaceSelectInputMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                `json:"correlationToken,omitempty"`
+	Header           InputInterfaceSelectInputMessageHeader `json:"header"`
+}
+
+// InputInterfaceSelectInputMessageHeader: Identifies this capability message.
+type InputInterfaceSelectInputMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                         `json:"id,omitempty"`
+	Name      InputInterfaceSelectInputMessageHeaderName      `json:"name"`
+	Namespace InputInterfaceSelectInputMessageHeaderNamespace `json:"namespace"`
+	Version   InputInterfaceSelectInputMessageHeaderVersion   `json:"version"`
 }
 
-// IntegrationRequest: Email and explicit consent for updates about a future integration. Custom requests also require the manufacturer or device name.
-type IntegrationRequest struct {
-	Consent bool   `json:"consent"`
-	Email   string `json:"email"`
-	// Manufacturer or device to add. Required only for the Custom provider (port1/systems/zero/plugins/50161180-0a4a-483d-8e31-24ff480615cf); omit for all other providers.
-	Manufacturer *string `json:"manufacturer,omitempty"`
-	// Stable provider ID from the device catalog or supported AI client ID. The server accepts only registered waitlist identities.
-	PluginID string `json:"pluginId"`
+// JsonWebKey is generated from the Port OS contract.
+type JsonWebKey struct {
+	// Algorithm
+	Alg *string `json:"alg,omitempty"`
+	// RSA exponent (Base64url encoded)
+	E *string `json:"e,omitempty"`
+	// Key ID
+	Kid *string `json:"kid,omitempty"`
+	// Key type
+	Kty *string `json:"kty,omitempty"`
+	// RSA modulus (Base64url encoded)
+	N *string `json:"n,omitempty"`
+	// Public key use
+	Use *string `json:"use,omitempty"`
 }
 
-// InvalidateTokenResponse is generated from the Port OS contract.
-type InvalidateTokenResponse struct {
-	// Confirmation message (e.g. "Token invalidated successfully").
-	Message string `json:"message"`
+// JsonWebKeySet is generated from the Port OS contract.
+type JsonWebKeySet struct {
+	Keys []JsonWebKey `json:"keys,omitempty"`
 }
 
 // KeypadInputConfiguration: Keypad input sends a key to a connected device. Use it to build remote controls that send individual button presses.
@@ -3331,9 +5566,15 @@ type KeypadInputConfiguration struct {
 	SupportedKeys []KeypadInputConfigurationSupportedKeysItem `json:"supportedKeys,omitempty"`
 }
 
-// KeypadInputInterfaceSendKeyMessage is generated from the Port OS contract.
+// KeypadInputInterfaceConfiguration is generated from the Port OS contract.
+type KeypadInputInterfaceConfiguration struct {
+	// List of supported keys
+	SupportedKeys []KeypadInputInterfaceConfigurationSupportedKeysItem `json:"supportedKeys,omitempty"`
+}
+
+// KeypadInputInterfaceSendKeyMessage: Send a key press to the device, as a remote control would.
 type KeypadInputInterfaceSendKeyMessage struct {
-	// Key code to send
+	// Key code to send. The route configuration supportedKeys lists the keys this device accepts; any other key is refused before dispatch.
 	KeyCode KeypadInputInterfaceSendKeyMessageKeyCode `json:"keyCode"`
 }
 
@@ -3341,24 +5582,62 @@ type KeypadInputInterfaceSendKeyMessage struct {
 type KeypadInputInterfaceSendKeyMessageEnvelope struct {
 	Body KeypadInputInterfaceSendKeyMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                  `json:"correlationToken,omitempty"`
+	Header           KeypadInputInterfaceSendKeyMessageHeader `json:"header"`
 }
 
-// LaundryDryerOperationalStateAttribute is generated from the Port OS contract.
+// KeypadInputInterfaceSendKeyMessageHeader: Identifies this capability message.
+type KeypadInputInterfaceSendKeyMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                           `json:"id,omitempty"`
+	Name      KeypadInputInterfaceSendKeyMessageHeaderName      `json:"name"`
+	Namespace KeypadInputInterfaceSendKeyMessageHeaderNamespace `json:"namespace"`
+	Version   KeypadInputInterfaceSendKeyMessageHeaderVersion   `json:"version"`
+}
+
+// LaundryDryerInterfaceConfiguration is generated from the Port OS contract.
+type LaundryDryerInterfaceConfiguration struct {
+}
+
+// LaundryDryerInterfaceOperationalStateAttribute: The current operational state of the dryer.
+type LaundryDryerInterfaceOperationalStateAttribute struct {
+	Value OperationalState `json:"value"`
+}
+
+// LaundryDryerOperationalStateAttribute: The current operational state of the dryer.
 type LaundryDryerOperationalStateAttribute struct {
-	// Operational state of a device. RETURNING_TO_DOCK means a robot is driving back to its dock; DOCKED means it is on the dock and not charging; DOCK_MAINTENANCE means it is on the dock while the dock services it (emptying the dust bin, washing or drying the mop), and it does not start cleaning until that finishes.
+	// Operational state of a device. DOCKED is on the dock and not charging; DOCK_MAINTENANCE is on the dock while it services the robot; GOING_TO_POINT is driving to a requested map point.
 	Value LaundryDryerOperationalStateAttributeValue `json:"value"`
 }
 
-// LaundryWasherOperationalStateAttribute is generated from the Port OS contract.
+// LaundryWasherInterfaceConfiguration is generated from the Port OS contract.
+type LaundryWasherInterfaceConfiguration struct {
+}
+
+// LaundryWasherInterfaceOperationalStateAttribute: The current operational state of the washer.
+type LaundryWasherInterfaceOperationalStateAttribute struct {
+	Value OperationalState `json:"value"`
+}
+
+// LaundryWasherOperationalStateAttribute: The current operational state of the washer.
 type LaundryWasherOperationalStateAttribute struct {
-	// Operational state of a device. RETURNING_TO_DOCK means a robot is driving back to its dock; DOCKED means it is on the dock and not charging; DOCK_MAINTENANCE means it is on the dock while the dock services it (emptying the dust bin, washing or drying the mop), and it does not start cleaning until that finishes.
+	// Operational state of a device. DOCKED is on the dock and not charging; DOCK_MAINTENANCE is on the dock while it services the robot; GOING_TO_POINT is driving to a requested map point.
 	Value LaundryWasherOperationalStateAttributeValue `json:"value"`
 }
 
-// LeafWetnessSensorMeasuredValueAttribute is generated from the Port OS contract.
+// LeafWetnessSensorInterfaceConfiguration is generated from the Port OS contract.
+type LeafWetnessSensorInterfaceConfiguration struct {
+}
+
+// LeafWetnessSensorInterfaceMeasuredValueAttribute: The leaf wetness the sensor measures, with its unit.
+type LeafWetnessSensorInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// LeafWetnessSensorMeasuredValueAttribute: The leaf wetness the sensor measures, with its unit.
 type LeafWetnessSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit LeafWetnessSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -3374,25 +5653,29 @@ type LeafWetnessSensorMeasuredValueAttributeValue struct {
 	Value float64 `json:"value"`
 }
 
-// LightSensorIlluminanceAttribute is generated from the Port OS contract.
+// LightSensorIlluminanceAttribute: The light level the sensor measures, in lux.
 type LightSensorIlluminanceAttribute struct {
-	// The illuminance value is a number between 1 and 65533. This attribute SHALL indicate the illuminance in Lux (symbol lx) as follows:
-	//   • MeasuredValue = 10,000 x log10(illuminance) + 1,
-	//     where 1 lx <= illuminance <= 3.576 Mlx, corresponding to a MeasuredValue in the range 1 to 0xFFFE.
-	//     The MeasuredValue attribute can take the following values:
-	//   • 0 indicates a value of illuminance that is too low to be measured,
-	//   • MinMeasuredValue <= MeasuredValue <= MaxMeasuredValue under normal circumstances,
-	//   • null indicates that the illuminance measurement is invalid.
-	//     The MeasuredValue attribute is updated continuously as new measurements are made
+	// Illuminance as the Matter MeasuredValue, 10000 x log10(lux) + 1. 0 means too low to measure; null means the measurement is invalid.
 	Value float64 `json:"value"`
 }
 
-// ListOAuthClientSecretsResponse is generated from the Port OS contract.
-type ListOAuthClientSecretsResponse struct {
-	Secrets []OAuthClientSecretInfo `json:"secrets"`
+// LightSensorInterfaceConfiguration is generated from the Port OS contract.
+type LightSensorInterfaceConfiguration struct {
 }
 
-// LocationGeolocationAttribute is generated from the Port OS contract.
+// LightSensorInterfaceIlluminanceAttribute: The light level the sensor measures, in lux.
+type LightSensorInterfaceIlluminanceAttribute struct {
+	// Illuminance as the Matter MeasuredValue, 10000 x log10(lux) + 1. 0 means too low to measure; null means the measurement is invalid.
+	Value float64 `json:"value"`
+}
+
+// ListOAuthClientSecretsResponse: One cursor page of immutable masked OAuth client secret metadata. Plaintext and hashes are never included; pass paginationContext.nextToken unchanged to read another page.
+type ListOAuthClientSecretsResponse struct {
+	PaginationContext PaginationContext       `json:"paginationContext"`
+	Results           []OAuthClientSecretInfo `json:"results"`
+}
+
+// LocationGeolocationAttribute: The geographic coordinates the device reports.
 type LocationGeolocationAttribute struct {
 	// A geographic coordinate
 	Coordinate LocationGeolocationAttributeCoordinate `json:"coordinate"`
@@ -3412,7 +5695,25 @@ type LocationGeolocationAttributeCoordinateAccuracy struct {
 	Value *float64                                            `json:"value,omitempty"`
 }
 
-// LocationTrackerInterfaceStartLocatorMessage is generated from the Port OS contract.
+// LocationInterfaceConfiguration is generated from the Port OS contract.
+type LocationInterfaceConfiguration struct {
+}
+
+// LocationInterfaceGeolocationAttribute: The geographic coordinates the device reports.
+type LocationInterfaceGeolocationAttribute struct {
+	Coordinate GeoCoordinate `json:"coordinate"`
+}
+
+// LocationTrackerInterfaceConfiguration is generated from the Port OS contract.
+type LocationTrackerInterfaceConfiguration struct {
+}
+
+// LocationTrackerInterfaceLocatorSignalAttribute: Whether the tracker's locator signal, such as a beep or light, is on or off.
+type LocationTrackerInterfaceLocatorSignalAttribute struct {
+	Value LocationTrackerInterfaceLocatorSignalAttributeValue `json:"value"`
+}
+
+// LocationTrackerInterfaceStartLocatorMessage: Start the tracker's locator signal so you can find it.
 type LocationTrackerInterfaceStartLocatorMessage struct {
 }
 
@@ -3420,17 +5721,31 @@ type LocationTrackerInterfaceStartLocatorMessage struct {
 type LocationTrackerInterfaceStartLocatorMessageEnvelope struct {
 	Body LocationTrackerInterfaceStartLocatorMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           LocationTrackerInterfaceStartLocatorMessageHeader `json:"header"`
 }
 
-// LocationTrackerLocatorSignalAttribute is generated from the Port OS contract.
+// LocationTrackerInterfaceStartLocatorMessageHeader: Identifies this capability message.
+type LocationTrackerInterfaceStartLocatorMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      LocationTrackerInterfaceStartLocatorMessageHeaderName      `json:"name"`
+	Namespace LocationTrackerInterfaceStartLocatorMessageHeaderNamespace `json:"namespace"`
+	Version   LocationTrackerInterfaceStartLocatorMessageHeaderVersion   `json:"version"`
+}
+
+// LocationTrackerLocatorSignalAttribute: Whether the tracker's locator signal, such as a beep or light, is on or off.
 type LocationTrackerLocatorSignalAttribute struct {
 	Value LocationTrackerLocatorSignalAttributeValue `json:"value"`
 }
 
-// LockInterfaceLockMessage is generated from the Port OS contract.
+// LockInterfaceConfiguration is generated from the Port OS contract.
+type LockInterfaceConfiguration struct {
+}
+
+// LockInterfaceLockMessage: Lock the lock.
 type LockInterfaceLockMessage struct {
 }
 
@@ -3438,12 +5753,27 @@ type LockInterfaceLockMessage struct {
 type LockInterfaceLockMessageEnvelope struct {
 	Body LockInterfaceLockMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                        `json:"correlationToken,omitempty"`
+	Header           LockInterfaceLockMessageHeader `json:"header"`
 }
 
-// LockInterfaceUnlockMessage is generated from the Port OS contract.
+// LockInterfaceLockMessageHeader: Identifies this capability message.
+type LockInterfaceLockMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                 `json:"id,omitempty"`
+	Name      LockInterfaceLockMessageHeaderName      `json:"name"`
+	Namespace LockInterfaceLockMessageHeaderNamespace `json:"namespace"`
+	Version   LockInterfaceLockMessageHeaderVersion   `json:"version"`
+}
+
+// LockInterfaceLockStateAttribute: Whether the lock is locked or unlocked.
+type LockInterfaceLockStateAttribute struct {
+	Value LockInterfaceLockStateAttributeValue `json:"value"`
+}
+
+// LockInterfaceUnlockMessage: Unlock the lock.
 type LockInterfaceUnlockMessage struct {
 }
 
@@ -3451,17 +5781,62 @@ type LockInterfaceUnlockMessage struct {
 type LockInterfaceUnlockMessageEnvelope struct {
 	Body LockInterfaceUnlockMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                          `json:"correlationToken,omitempty"`
+	Header           LockInterfaceUnlockMessageHeader `json:"header"`
 }
 
-// LockLockStateAttribute is generated from the Port OS contract.
+// LockInterfaceUnlockMessageHeader: Identifies this capability message.
+type LockInterfaceUnlockMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                   `json:"id,omitempty"`
+	Name      LockInterfaceUnlockMessageHeaderName      `json:"name"`
+	Namespace LockInterfaceUnlockMessageHeaderNamespace `json:"namespace"`
+	Version   LockInterfaceUnlockMessageHeaderVersion   `json:"version"`
+}
+
+// LockLockStateAttribute: Whether the lock is locked or unlocked.
 type LockLockStateAttribute struct {
 	Value LockLockStateAttributeValue `json:"value"`
 }
 
-// MediaContent: One binary media result (audio or image). Exactly one of `data` (base64, inline) or `url` (a short-lived Port OS URL with its `expiresAt`) is present; the host rejects a result that carries both or neither. A plugin may return the vendor's fetchable `url` without `expiresAt`; the host always fetches it, republishes or inlines the bytes as the caller's `responseFormat` asks, and fills `byteLength`, so callers never see a vendor URL.
+// MeasurementRange: Range of measurement values (min and max)
+type MeasurementRange struct {
+	// Maximum measured value
+	Max float64 `json:"max"`
+	// Minimum measured value
+	Min float64 `json:"min"`
+}
+
+// MeasurementValue: A measurement value with optional null support
+type MeasurementValue struct {
+	// True if the measurement is invalid/null
+	IsNull bool `json:"isNull"`
+	// The measured value
+	Value float64 `json:"value"`
+}
+
+// MediaClipObservation: Bounded passive telemetry for an exactly correlated physical-player command. This observation cannot authorize controls, retry playback or establish audible delivery.
+type MediaClipObservation struct {
+	// Port OS correlation for the latest admitted command, not a vendor media identifier or authorization token.
+	AttemptID  string              `json:"attemptId"`
+	ErrorCode  *MediaClipErrorCode `json:"errorCode,omitempty"`
+	Provenance MediaClipProvenance `json:"provenance"`
+	Status     MediaClipState      `json:"status"`
+}
+
+// MediaClipProvenance: Assurance of passive Sonos telemetry. The body is not authenticated, so it is never proof of audible delivery.
+type MediaClipProvenance struct {
+	// Signed headers were verified against configured application credentials; the body remains unsigned.
+	Assurance MediaClipProvenanceAssurance `json:"assurance"`
+	// Integration that supplied the observation.
+	Integration MediaClipProvenanceIntegration `json:"integration"`
+	// Always false because Sonos does not sign the callback payload.
+	PayloadIntegrity bool `json:"payloadIntegrity"`
+}
+
+// MediaContent: One binary media result (audio, image or video). Exactly one of `data` (inline base64) or `url` (a short-lived Port OS URL with `expiresAt`) is present.
 type MediaContent struct {
 	// Size of the decoded bytes. Always present on host responses.
 	ByteLength *int64 `json:"byteLength,omitempty"`
@@ -3481,7 +5856,24 @@ type MediaContent struct {
 	Width *int64 `json:"width,omitempty"`
 }
 
-// MediaPlayerClipStatusAttribute: Latest admitted vendor observation for the latest physical-player clip attempt. This is separate from ordinary group playback. Missing, expired or revoked observations are unavailable, never inferred completion. Command acceptance alone supplies no value; physical clips do not support pause or resume.
+// MediaCurrentContent: Metadata for the media currently selected by a provider.
+type MediaCurrentContent struct {
+	// Artist or creator supplied by the media provider.
+	Artist *string `json:"artist,omitempty"`
+	// HTTP or HTTPS URL of provider artwork. Consumers must treat this as untrusted display data, never executable content.
+	ArtworkURL *string `json:"artworkUrl,omitempty"`
+	// Reported duration of the selected media in seconds.
+	DurationSeconds *float64 `json:"durationSeconds,omitempty"`
+	// Provider media identifier for the selected content.
+	MediaID        *string                   `json:"mediaId,omitempty"`
+	NativeIdentity *MediaSonosNativeIdentity `json:"nativeIdentity,omitempty"`
+	// Observed playback position in seconds; not a command acknowledgement.
+	PositionSeconds *float64 `json:"positionSeconds,omitempty"`
+	// Display title supplied by the media provider.
+	Title *string `json:"title,omitempty"`
+}
+
+// MediaPlayerClipStatusAttribute: Latest vendor observation for the latest clip attempt on the physical player, separate from group playback. Unavailable when missing or expired; completion is never inferred.
 type MediaPlayerClipStatusAttribute struct {
 	// Bounded passive telemetry for an exactly correlated physical-player command. This observation cannot authorize controls, retry playback or establish audible delivery.
 	Value MediaPlayerClipStatusAttributeValue `json:"value"`
@@ -3493,13 +5885,13 @@ type MediaPlayerClipStatusAttributeValue struct {
 	AttemptID string `json:"attemptId"`
 	// Allowlisted Sonos clip error identifier. Omit unrecognized codes and vendor error text rather than exposing arbitrary payloads.
 	ErrorCode *MediaPlayerClipStatusAttributeValueErrorCode `json:"errorCode,omitempty"`
-	// Assurance of passive Sonos telemetry. Header authentication, exact issued-command correlation and ordering do not authenticate the event body. This is never proof of audible delivery or authority for automatic controls.
+	// Assurance of passive Sonos telemetry. The body is not authenticated, so it is never proof of audible delivery.
 	Provenance MediaPlayerClipStatusAttributeValueProvenance `json:"provenance"`
 	// Vendor-reported physical clip lifecycle. SCHEDULED is command acceptance and is excluded. Unknown values and silence do not imply DONE.
 	Status MediaPlayerClipStatusAttributeValueStatus `json:"status"`
 }
 
-// MediaPlayerClipStatusAttributeValueProvenance: Assurance of passive Sonos telemetry. Header authentication, exact issued-command correlation and ordering do not authenticate the event body. This is never proof of audible delivery or authority for automatic controls.
+// MediaPlayerClipStatusAttributeValueProvenance: Assurance of passive Sonos telemetry. The body is not authenticated, so it is never proof of audible delivery.
 type MediaPlayerClipStatusAttributeValueProvenance struct {
 	// Signed headers were verified against configured application credentials; the body remains unsigned.
 	Assurance MediaPlayerClipStatusAttributeValueProvenanceAssurance `json:"assurance"`
@@ -3511,7 +5903,7 @@ type MediaPlayerClipStatusAttributeValueProvenance struct {
 
 // MediaPlayerConfiguration: Media players select media by its Port OS media ID, play supplied audio or a URI, and control playback. Read playback state and use only the commands supported by the connected player.
 type MediaPlayerConfiguration struct {
-	// CLIP means finite immediate play-audio playback, which may interrupt or duck current content. QUEUE means finite controllable play-audio playback that replaces the current playback session. Neither mode appends to an existing queue, resolves a provider track, or establishes a live stream.
+	// How play-audio plays. CLIP is an immediate finite clip that may interrupt or duck current content; QUEUE is controllable finite playback that replaces the current session.
 	AudioPlaybackMode *MediaPlayerConfigurationAudioPlaybackMode `json:"audioPlaybackMode,omitempty"`
 	// Default service for an audio search. Must be in supportedAudioProviders.
 	DefaultAudioProvider *MediaPlayerConfigurationSupportedAudioProvidersItem `json:"defaultAudioProvider,omitempty"`
@@ -3527,21 +5919,23 @@ type MediaPlayerConfiguration struct {
 	SeekRange *MediaPlayerConfigurationSeekRange `json:"seekRange,omitempty"`
 	// Audio MIME types accepted by play-audio. Advertise play-audio only when audio output is supported.
 	SupportedAudioMimeTypes []string `json:"supportedAudioMimeTypes,omitempty"`
-	// Audio services accepted by search-and-play on this endpoint. These describe command support, not active subscriptions.
+	// Search-and-play audio services, not active subscriptions.
 	SupportedAudioProviders []MediaPlayerConfigurationSupportedAudioProvidersItem `json:"supportedAudioProviders,omitempty"`
-	// List of supported media formats
+	// Formats the route accepts per command. FILE and LIVE_STREAM can differ; see supportedMediaResources and the per-command MIME type lists.
 	SupportedFormats []MediaPlayerConfigurationSupportedFormatsItem `json:"supportedFormats,omitempty"`
-	// Exact play-media URI combinations accepted by this route. Member or endpoint unions do not imply support by every route.
+	// Image MIME types accepted by show-images and add-images. Advertise those messages only when the endpoint has a screen that shows them.
+	SupportedImageMimeTypes []string `json:"supportedImageMimeTypes,omitempty"`
+	// Accepted play-media URIs for this route only, not member or endpoint unions.
 	SupportedMediaResources []MediaPlayerConfigurationSupportedMediaResourcesItem `json:"supportedMediaResources,omitempty"`
-	// List of supported media types
-	SupportedMediaTypes []MediaPlayerConfigurationSupportedMediaTypesItem `json:"supportedMediaTypes,omitempty"`
+	SupportedMediaTypes     []MediaPlayerConfigurationSupportedMediaTypesItem     `json:"supportedMediaTypes,omitempty"`
 	// Supported playback speeds (e.g., 0.5, 1.0, 1.5, 2.0)
-	SupportedPlaybackSpeeds []float64 `json:"supportedPlaybackSpeeds,omitempty"`
-	// Supported playback states
+	SupportedPlaybackSpeeds []float64                                             `json:"supportedPlaybackSpeeds,omitempty"`
 	SupportedPlaybackStates []MediaPlayerConfigurationSupportedPlaybackStatesItem `json:"supportedPlaybackStates,omitempty"`
-	// Exact source kinds accepted by play-uri on this route. With URI support, omission admits FILE only; an empty list admits none. LIVE_STREAM must be explicitly listed. This does not resolve provider catalog identities.
+	// Source kinds play-uri accepts on this route. Omitted admits FILE only; an empty list admits none. LIVE_STREAM must be listed explicitly.
 	SupportedURISourceTypes []MediaPlayerConfigurationSupportedURISourceTypesItem `json:"supportedURISourceTypes,omitempty"`
-	// Video services accepted by search-and-play on this endpoint. These describe command support, not installed applications or active subscriptions.
+	// Video MIME types accepted by play-video. Advertise play-video only when the endpoint has a screen that plays them.
+	SupportedVideoMimeTypes []string `json:"supportedVideoMimeTypes,omitempty"`
+	// Search-and-play video services, not installed apps/subscriptions.
 	SupportedVideoProviders []MediaPlayerConfigurationSupportedAudioProvidersItem `json:"supportedVideoProviders,omitempty"`
 	// Whether the endpoint can play an audio URI.
 	SupportsPlayURI *bool `json:"supportsPlayURI,omitempty"`
@@ -3578,7 +5972,7 @@ type MediaPlayerCurrentContentAttributeValue struct {
 	DurationSeconds *float64 `json:"durationSeconds,omitempty"`
 	// Provider media identifier for the selected content.
 	MediaID *string `json:"mediaId,omitempty"`
-	// Observed Sonos music-service coordinates for the current item, scoped to the reporting route and authorized connection. This identity is not a portable catalog ID, playable URL or authorization to play content. Preserve opaque values exactly; do not decode or log them.
+	// Observed Sonos music-service coordinates for the current item. Not a portable catalog ID or playable URL; keep the opaque values exactly as reported.
 	NativeIdentity *MediaPlayerCurrentContentAttributeValueNativeIdentity `json:"nativeIdentity,omitempty"`
 	// Observed playback position in seconds; not a command acknowledgement.
 	PositionSeconds *float64 `json:"positionSeconds,omitempty"`
@@ -3586,7 +5980,7 @@ type MediaPlayerCurrentContentAttributeValue struct {
 	Title *string `json:"title,omitempty"`
 }
 
-// MediaPlayerCurrentContentAttributeValueNativeIdentity: Observed Sonos music-service coordinates for the current item, scoped to the reporting route and authorized connection. This identity is not a portable catalog ID, playable URL or authorization to play content. Preserve opaque values exactly; do not decode or log them.
+// MediaPlayerCurrentContentAttributeValueNativeIdentity: Observed Sonos music-service coordinates for the current item. Not a portable catalog ID or playable URL; keep the opaque values exactly as reported.
 type MediaPlayerCurrentContentAttributeValueNativeIdentity struct {
 	// Exact Sonos music-service account coordinate, when present. This is not a credential and must not authorize subsequent playback by itself.
 	AccountID *string `json:"accountId,omitempty"`
@@ -3598,7 +5992,34 @@ type MediaPlayerCurrentContentAttributeValueNativeIdentity struct {
 	ServiceID *string `json:"serviceId,omitempty"`
 }
 
-// MediaPlayerInterfaceAudioMessage is generated from the Port OS contract.
+// MediaPlayerInterfaceAddImagesMessage: Add base64 images to the slideshow started by show-images, keeping its settings. Refused when no slideshow shows or it would pass 30 images.
+type MediaPlayerInterfaceAddImagesMessage struct {
+	// The images to add, in the order they show.
+	Images []PlayableImage `json:"images"`
+	// The 1-based slideshow position the first added image takes; the images at and after it move back. Omitted, or past the end, appends the images.
+	Position *int64 `json:"position,omitempty"`
+}
+
+// MediaPlayerInterfaceAddImagesMessageEnvelope: The `add-images` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-player` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type MediaPlayerInterfaceAddImagesMessageEnvelope struct {
+	Body MediaPlayerInterfaceAddImagesMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceAddImagesMessageHeader `json:"header"`
+}
+
+// MediaPlayerInterfaceAddImagesMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceAddImagesMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceAddImagesMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceAddImagesMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceAddImagesMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceAudioMessage: Audio data the player sends, with the stream ID, sequence, and whether it is the final chunk.
 type MediaPlayerInterfaceAudioMessage struct {
 	// Base64 encoded audio data
 	AudioData *string `json:"audioData,omitempty"`
@@ -3610,7 +6031,7 @@ type MediaPlayerInterfaceAudioMessage struct {
 	MimeType *string `json:"mimeType,omitempty"`
 	// Audio raw bytes
 	RawBytes []byte `json:"rawBytes,omitempty"`
-	// Number of audio channels
+	// Sequence ID for this audio stream
 	SequenceID *int64 `json:"sequenceId,omitempty"`
 	// Audio stream ID
 	StreamID *string `json:"streamId,omitempty"`
@@ -3622,12 +6043,22 @@ type MediaPlayerInterfaceAudioMessage struct {
 type MediaPlayerInterfaceAudioMessageEnvelope struct {
 	Body MediaPlayerInterfaceAudioMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceAudioMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfaceAudioStreamMessage is generated from the Port OS contract.
+// MediaPlayerInterfaceAudioMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceAudioMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                         `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceAudioMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceAudioMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceAudioMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceAudioStreamMessage: A chunk of an audio stream the player sends, with its stream ID and sequence, and whether it is the final chunk.
 type MediaPlayerInterfaceAudioStreamMessage struct {
 	// Base64 encoded audio data
 	AudioData *string `json:"audioData,omitempty"`
@@ -3645,9 +6076,69 @@ type MediaPlayerInterfaceAudioStreamMessage struct {
 type MediaPlayerInterfaceAudioStreamMessageEnvelope struct {
 	Body MediaPlayerInterfaceAudioStreamMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                      `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceAudioStreamMessageHeader `json:"header"`
+}
+
+// MediaPlayerInterfaceAudioStreamMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceAudioStreamMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                               `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceAudioStreamMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceAudioStreamMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceAudioStreamMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceClipStatusAttribute: Latest vendor observation for the latest clip attempt on the physical player, separate from group playback. Unavailable when missing or expired; completion is never inferred.
+type MediaPlayerInterfaceClipStatusAttribute struct {
+	Value MediaClipObservation `json:"value"`
+}
+
+// MediaPlayerInterfaceConfiguration: Advertise only implemented media controls.
+type MediaPlayerInterfaceConfiguration struct {
+	// How play-audio plays. CLIP is an immediate finite clip that may interrupt or duck current content; QUEUE is controllable finite playback that replaces the current session.
+	AudioPlaybackMode *MediaPlayerInterfaceConfigurationAudioPlaybackMode `json:"audioPlaybackMode,omitempty"`
+	// Default service for an audio search. Must be in supportedAudioProviders.
+	DefaultAudioProvider *MediaProvider `json:"defaultAudioProvider,omitempty"`
+	// Default quality setting for media playback
+	DefaultQuality *MediaPlayerInterfaceConfigurationDefaultQuality `json:"defaultQuality,omitempty"`
+	// Default service for a video search. Must be in supportedVideoProviders.
+	DefaultVideoProvider *MediaProvider `json:"defaultVideoProvider,omitempty"`
+	// Maximum encoded duration accepted by play-audio. Longer inputs are rejected without truncation.
+	MaxAudioDurationSeconds *int64 `json:"maxAudioDurationSeconds,omitempty"`
+	// Maximum number of items in a playlist
+	MaxPlaylistSize *int64 `json:"maxPlaylistSize,omitempty"`
+	// Seek range in seconds
+	SeekRange *MeasurementRange `json:"seekRange,omitempty"`
+	// Audio MIME types accepted by play-audio. Advertise play-audio only when audio output is supported.
+	SupportedAudioMimeTypes []string `json:"supportedAudioMimeTypes,omitempty"`
+	// Search-and-play audio services, not active subscriptions.
+	SupportedAudioProviders []MediaProvider `json:"supportedAudioProviders,omitempty"`
+	// Formats the route accepts per command. FILE and LIVE_STREAM can differ; see supportedMediaResources and the per-command MIME type lists.
+	SupportedFormats []MediaPlayerInterfaceConfigurationSupportedFormatsItem `json:"supportedFormats,omitempty"`
+	// Image MIME types accepted by show-images and add-images. Advertise those messages only when the endpoint has a screen that shows them.
+	SupportedImageMimeTypes []string `json:"supportedImageMimeTypes,omitempty"`
+	// Accepted play-media URIs for this route only, not member or endpoint unions.
+	SupportedMediaResources []SupportedMediaResource                                   `json:"supportedMediaResources,omitempty"`
+	SupportedMediaTypes     []MediaPlayerInterfaceConfigurationSupportedMediaTypesItem `json:"supportedMediaTypes,omitempty"`
+	// Supported playback speeds (e.g., 0.5, 1.0, 1.5, 2.0)
+	SupportedPlaybackSpeeds []float64       `json:"supportedPlaybackSpeeds,omitempty"`
+	SupportedPlaybackStates []PlaybackState `json:"supportedPlaybackStates,omitempty"`
+	// Source kinds play-uri accepts on this route. Omitted admits FILE only; an empty list admits none. LIVE_STREAM must be listed explicitly.
+	SupportedURISourceTypes []AudioUriSourceType `json:"supportedURISourceTypes,omitempty"`
+	// Video MIME types accepted by play-video. Advertise play-video only when the endpoint has a screen that plays them.
+	SupportedVideoMimeTypes []string `json:"supportedVideoMimeTypes,omitempty"`
+	// Search-and-play video services, not installed apps/subscriptions.
+	SupportedVideoProviders []MediaProvider `json:"supportedVideoProviders,omitempty"`
+	// Whether the endpoint can play an audio URI.
+	SupportsPlayURI *bool `json:"supportsPlayURI,omitempty"`
+}
+
+// MediaPlayerInterfaceCurrentContentAttribute: Currently selected media metadata. Report only metadata supplied by the media provider; omission means unknown, not an empty playback session.
+type MediaPlayerInterfaceCurrentContentAttribute struct {
+	Value MediaCurrentContent `json:"value"`
 }
 
 // MediaPlayerInterfaceFastForwardMessage: Begin provider-defined fast-forward playback. This does not seek by a specific duration; use skip-forward or seek for a known position change.
@@ -3658,12 +6149,22 @@ type MediaPlayerInterfaceFastForwardMessage struct {
 type MediaPlayerInterfaceFastForwardMessageEnvelope struct {
 	Body MediaPlayerInterfaceFastForwardMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                      `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceFastForwardMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfaceNextMessage is generated from the Port OS contract.
+// MediaPlayerInterfaceFastForwardMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceFastForwardMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                               `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceFastForwardMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceFastForwardMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceFastForwardMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceNextMessage: Skip to the next item.
 type MediaPlayerInterfaceNextMessage struct {
 }
 
@@ -3671,12 +6172,40 @@ type MediaPlayerInterfaceNextMessage struct {
 type MediaPlayerInterfaceNextMessageEnvelope struct {
 	Body MediaPlayerInterfaceNextMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                               `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceNextMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfacePauseMessage is generated from the Port OS contract.
+// MediaPlayerInterfaceNextMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceNextMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                        `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceNextMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceNextMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceNextMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceNowPlayingAttribute: Media identity observed on this route. Active false means the provider session is on another target; it does not prove the speaker is silent through other providers.
+type MediaPlayerInterfaceNowPlayingAttribute struct {
+	Active bool `json:"active"`
+	// Device-native identifier of the app that holds the session, such as an Android package name (com.google.android.youtube.tv). Opaque; compare for equality only.
+	AppID          *string  `json:"appId,omitempty"`
+	ContextMediaID *MediaId `json:"contextMediaId,omitempty"`
+	MediaID        *MediaId `json:"mediaId,omitempty"`
+	Name           *string  `json:"name,omitempty"`
+	// Provider-observed position within the current media item, in milliseconds. Omitted when unknown.
+	PositionMs *int64 `json:"positionMs,omitempty"`
+	// Media service holding the active session, when the route can name it. Omitted when the app is not a known service; use appId then.
+	Provider *MediaProvider `json:"provider,omitempty"`
+	// Number of items in the session's queue, such as the images of a show-images slideshow. Omitted when the session has no queue the route can read.
+	QueueLength *int64 `json:"queueLength,omitempty"`
+	// 1-based position of the current item in the session's queue, such as the image a show-images slideshow shows. Omitted when the session has no queue the route can read.
+	QueuePosition *int64 `json:"queuePosition,omitempty"`
+}
+
+// MediaPlayerInterfacePauseMessage: Pause playback.
 type MediaPlayerInterfacePauseMessage struct {
 }
 
@@ -3684,26 +6213,48 @@ type MediaPlayerInterfacePauseMessage struct {
 type MediaPlayerInterfacePauseMessageEnvelope struct {
 	Body MediaPlayerInterfacePauseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfacePauseMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfacePlayAudioMessage: Play a base64 encoded audio object on the endpoint. Requires audio output support; RTSP or SDP alone does not establish playback support.
+// MediaPlayerInterfacePauseMessageHeader: Identifies this capability message.
+type MediaPlayerInterfacePauseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                         `json:"id,omitempty"`
+	Name      MediaPlayerInterfacePauseMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfacePauseMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfacePauseMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfacePlayAudioMessage: Play audio on the endpoint, given as base64 data with its mimeType or as the Port OS media url of audio the host already holds. Requires audio output support.
 type MediaPlayerInterfacePlayAudioMessage struct {
 	Audio PlayableAudio `json:"audio"`
+	// Optional name an endpoint may show as now-playing name; endpoints without a display ignore it.
+	Title *string `json:"title,omitempty"`
 }
 
 // MediaPlayerInterfacePlayAudioMessageEnvelope: The `play-audio` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-player` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
 type MediaPlayerInterfacePlayAudioMessageEnvelope struct {
 	Body MediaPlayerInterfacePlayAudioMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfacePlayAudioMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfacePlayMediaMessage is generated from the Port OS contract.
+// MediaPlayerInterfacePlayAudioMessageHeader: Identifies this capability message.
+type MediaPlayerInterfacePlayAudioMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      MediaPlayerInterfacePlayAudioMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfacePlayAudioMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfacePlayAudioMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfacePlayMediaMessage: Play a media item by its media ID. SUCCEEDED means the command was delivered, not that the app is playing it; confirm with a fresh read of the media-player state.
 type MediaPlayerInterfacePlayMediaMessage struct {
 	MediaID MediaId `json:"mediaId"`
 }
@@ -3712,12 +6263,22 @@ type MediaPlayerInterfacePlayMediaMessage struct {
 type MediaPlayerInterfacePlayMediaMessageEnvelope struct {
 	Body MediaPlayerInterfacePlayMediaMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfacePlayMediaMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfacePlayMessage is generated from the Port OS contract.
+// MediaPlayerInterfacePlayMediaMessageHeader: Identifies this capability message.
+type MediaPlayerInterfacePlayMediaMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      MediaPlayerInterfacePlayMediaMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfacePlayMediaMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfacePlayMediaMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfacePlayMessage: Start or resume playback.
 type MediaPlayerInterfacePlayMessage struct {
 }
 
@@ -3725,20 +6286,30 @@ type MediaPlayerInterfacePlayMessage struct {
 type MediaPlayerInterfacePlayMessageEnvelope struct {
 	Body MediaPlayerInterfacePlayMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                               `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfacePlayMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfacePlayUriMessage is generated from the Port OS contract.
+// MediaPlayerInterfacePlayMessageHeader: Identifies this capability message.
+type MediaPlayerInterfacePlayMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                        `json:"id,omitempty"`
+	Name      MediaPlayerInterfacePlayMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfacePlayMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfacePlayMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfacePlayUriMessage: Play route-supported public HTTPS audio without transcoding or catalog-page resolution. Delivery does not prove audible playback.
 type MediaPlayerInterfacePlayUriMessage struct {
 	// Playback start position in milliseconds
 	OffsetInMilliseconds *int64 `json:"offsetInMilliseconds,omitempty"`
-	// URI transport semantics. Omission retains FILE behavior. LIVE_STREAM requires explicit live source support on the selected route; it must not be interpreted as a finite clip.
+	// FILE by default. LIVE_STREAM requires declared live support, with separate formats; it is not a finite clip.
 	SourceType *AudioUriSourceType `json:"sourceType,omitempty"`
 	// Optional title for display or logging purposes
 	Title *string `json:"title,omitempty"`
-	// Public HTTPS URI of the audio to play
+	// Public HTTPS audio URI without credentials.
 	URI string `json:"uri"`
 }
 
@@ -3746,12 +6317,95 @@ type MediaPlayerInterfacePlayUriMessage struct {
 type MediaPlayerInterfacePlayUriMessageEnvelope struct {
 	Body MediaPlayerInterfacePlayUriMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                  `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfacePlayUriMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfacePreviousMessage is generated from the Port OS contract.
+// MediaPlayerInterfacePlayUriMessageHeader: Identifies this capability message.
+type MediaPlayerInterfacePlayUriMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                           `json:"id,omitempty"`
+	Name      MediaPlayerInterfacePlayUriMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfacePlayUriMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfacePlayUriMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfacePlayVideoMessage: Play a base64 video on the endpoint's screen, replacing what its own player plays. Requires a supportedVideoMimeTypes entry for the video's mimeType.
+type MediaPlayerInterfacePlayVideoMessage struct {
+	// Repeat the video until it is paused or stopped. False plays it once.
+	Loop *bool `json:"loop,omitempty"`
+	// Optional name shown as now-playing name, so a state read can tell which video plays.
+	Title *string       `json:"title,omitempty"`
+	Video PlayableVideo `json:"video"`
+}
+
+// MediaPlayerInterfacePlayVideoMessageEnvelope: The `play-video` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-player` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type MediaPlayerInterfacePlayVideoMessageEnvelope struct {
+	Body MediaPlayerInterfacePlayVideoMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfacePlayVideoMessageHeader `json:"header"`
+}
+
+// MediaPlayerInterfacePlayVideoMessageHeader: Identifies this capability message.
+type MediaPlayerInterfacePlayVideoMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      MediaPlayerInterfacePlayVideoMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfacePlayVideoMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfacePlayVideoMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfacePlaybackResultMessage: State of the endpoint's own player right after play-video, play-audio, show-images, add-images or remove-images took effect, for endpoints that reply to those commands.
+type MediaPlayerInterfacePlaybackResultMessage struct {
+	// Whether the slideshow or video starts over after its last item.
+	Loop *bool `json:"loop,omitempty"`
+	// The now-playing name, such as the slideshow title.
+	Name          *string       `json:"name,omitempty"`
+	PlaybackState PlaybackState `json:"playbackState"`
+	// How many items the queue holds, such as the images in the slideshow.
+	QueueLength *int64 `json:"queueLength,omitempty"`
+	// The 1-based position of the current item in the queue, such as the image on screen.
+	QueuePosition *int64 `json:"queuePosition,omitempty"`
+	// How long each image of a slideshow shows.
+	SecondsPerImage *int64 `json:"secondsPerImage,omitempty"`
+}
+
+// MediaPlayerInterfacePlaybackResultMessageEnvelope: The `playback-result` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-player` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type MediaPlayerInterfacePlaybackResultMessageEnvelope struct {
+	Body MediaPlayerInterfacePlaybackResultMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfacePlaybackResultMessageHeader `json:"header"`
+}
+
+// MediaPlayerInterfacePlaybackResultMessageHeader: Identifies this capability message.
+type MediaPlayerInterfacePlaybackResultMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      MediaPlayerInterfacePlaybackResultMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfacePlaybackResultMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfacePlaybackResultMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfacePlaybackSpeedAttribute: The playback speed as a multiplier, where 1.0 is normal speed.
+type MediaPlayerInterfacePlaybackSpeedAttribute struct {
+	// Playback speed multiplier (1.0 = normal speed)
+	Value float64 `json:"value"`
+}
+
+// MediaPlayerInterfacePlaybackStateAttribute: Whether the player is playing, paused or stopped.
+type MediaPlayerInterfacePlaybackStateAttribute struct {
+	Value PlaybackState `json:"value"`
+}
+
+// MediaPlayerInterfacePreviousMessage: Go back to the previous item.
 type MediaPlayerInterfacePreviousMessage struct {
 }
 
@@ -3759,12 +6413,47 @@ type MediaPlayerInterfacePreviousMessage struct {
 type MediaPlayerInterfacePreviousMessageEnvelope struct {
 	Body MediaPlayerInterfacePreviousMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfacePreviousMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfaceRewindMessage is generated from the Port OS contract.
+// MediaPlayerInterfacePreviousMessageHeader: Identifies this capability message.
+type MediaPlayerInterfacePreviousMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      MediaPlayerInterfacePreviousMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfacePreviousMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfacePreviousMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceRemoveImagesMessage: Remove images from the show-images slideshow by their 1-based positions. Refused when no slideshow shows or a position is past its end; removing every image stops it.
+type MediaPlayerInterfaceRemoveImagesMessage struct {
+	// The 1-based positions of the images to remove, all counted before any is removed.
+	Positions []int64 `json:"positions"`
+}
+
+// MediaPlayerInterfaceRemoveImagesMessageEnvelope: The `remove-images` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-player` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type MediaPlayerInterfaceRemoveImagesMessageEnvelope struct {
+	Body MediaPlayerInterfaceRemoveImagesMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceRemoveImagesMessageHeader `json:"header"`
+}
+
+// MediaPlayerInterfaceRemoveImagesMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceRemoveImagesMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceRemoveImagesMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceRemoveImagesMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceRemoveImagesMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceRewindMessage: Rewind the current item.
 type MediaPlayerInterfaceRewindMessage struct {
 }
 
@@ -3772,9 +6461,19 @@ type MediaPlayerInterfaceRewindMessage struct {
 type MediaPlayerInterfaceRewindMessageEnvelope struct {
 	Body MediaPlayerInterfaceRewindMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceRewindMessageHeader `json:"header"`
+}
+
+// MediaPlayerInterfaceRewindMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceRewindMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceRewindMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceRewindMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceRewindMessageHeaderVersion   `json:"version"`
 }
 
 // MediaPlayerInterfaceSearchAndPlayMessage: Search for and play media by title or query using a service advertised by the endpoint. Omitting mediaType retains audio search behavior; video-only endpoints may default to video.
@@ -3792,12 +6491,22 @@ type MediaPlayerInterfaceSearchAndPlayMessage struct {
 type MediaPlayerInterfaceSearchAndPlayMessageEnvelope struct {
 	Body MediaPlayerInterfaceSearchAndPlayMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceSearchAndPlayMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfaceSeekMessage is generated from the Port OS contract.
+// MediaPlayerInterfaceSearchAndPlayMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceSearchAndPlayMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceSearchAndPlayMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceSearchAndPlayMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceSearchAndPlayMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceSeekMessage: Jump to a position in the current item, in milliseconds.
 type MediaPlayerInterfaceSeekMessage struct {
 	// Position to seek to in milliseconds
 	PositionMilliseconds int64 `json:"positionMilliseconds"`
@@ -3807,12 +6516,53 @@ type MediaPlayerInterfaceSeekMessage struct {
 type MediaPlayerInterfaceSeekMessageEnvelope struct {
 	Body MediaPlayerInterfaceSeekMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                               `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceSeekMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfaceSkipBackwardMessage is generated from the Port OS contract.
+// MediaPlayerInterfaceSeekMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceSeekMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                        `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceSeekMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceSeekMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceSeekMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceShowImagesMessage: Show base64 images as a slideshow on the endpoint's screen, replacing what its own player plays. Requires a supportedImageMimeTypes entry for every image's mimeType.
+type MediaPlayerInterfaceShowImagesMessage struct {
+	// The images in the order they show.
+	Images []PlayableImage `json:"images"`
+	// Start over after the last image. False stops paused on the last image.
+	Loop *bool `json:"loop,omitempty"`
+	// How long each image shows before the next.
+	SecondsPerImage *int64 `json:"secondsPerImage,omitempty"`
+	// Optional name shown as now-playing name, so a state read can tell which slideshow shows.
+	Title *string `json:"title,omitempty"`
+}
+
+// MediaPlayerInterfaceShowImagesMessageEnvelope: The `show-images` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-player` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type MediaPlayerInterfaceShowImagesMessageEnvelope struct {
+	Body MediaPlayerInterfaceShowImagesMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                     `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceShowImagesMessageHeader `json:"header"`
+}
+
+// MediaPlayerInterfaceShowImagesMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceShowImagesMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                              `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceShowImagesMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceShowImagesMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceShowImagesMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceSkipBackwardMessage: Skip backward in the current item by a number of milliseconds.
 type MediaPlayerInterfaceSkipBackwardMessage struct {
 	// Number of milliseconds to skip backward
 	DeltaPositionMilliseconds *int64 `json:"deltaPositionMilliseconds,omitempty"`
@@ -3822,12 +6572,22 @@ type MediaPlayerInterfaceSkipBackwardMessage struct {
 type MediaPlayerInterfaceSkipBackwardMessageEnvelope struct {
 	Body MediaPlayerInterfaceSkipBackwardMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceSkipBackwardMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfaceSkipForwardMessage is generated from the Port OS contract.
+// MediaPlayerInterfaceSkipBackwardMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceSkipBackwardMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceSkipBackwardMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceSkipBackwardMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceSkipBackwardMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceSkipForwardMessage: Skip forward in the current item by a number of milliseconds.
 type MediaPlayerInterfaceSkipForwardMessage struct {
 	// Number of milliseconds to skip forward
 	DeltaPositionMilliseconds *int64 `json:"deltaPositionMilliseconds,omitempty"`
@@ -3837,12 +6597,22 @@ type MediaPlayerInterfaceSkipForwardMessage struct {
 type MediaPlayerInterfaceSkipForwardMessageEnvelope struct {
 	Body MediaPlayerInterfaceSkipForwardMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                      `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceSkipForwardMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfaceStartOverMessage is generated from the Port OS contract.
+// MediaPlayerInterfaceSkipForwardMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceSkipForwardMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                               `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceSkipForwardMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceSkipForwardMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceSkipForwardMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceStartOverMessage: Restart the current item from the beginning.
 type MediaPlayerInterfaceStartOverMessage struct {
 }
 
@@ -3850,12 +6620,22 @@ type MediaPlayerInterfaceStartOverMessage struct {
 type MediaPlayerInterfaceStartOverMessageEnvelope struct {
 	Body MediaPlayerInterfaceStartOverMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceStartOverMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfaceStopMessage is generated from the Port OS contract.
+// MediaPlayerInterfaceStartOverMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceStartOverMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceStartOverMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceStartOverMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceStartOverMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceStopMessage: Stop playback.
 type MediaPlayerInterfaceStopMessage struct {
 }
 
@@ -3863,12 +6643,22 @@ type MediaPlayerInterfaceStopMessage struct {
 type MediaPlayerInterfaceStopMessageEnvelope struct {
 	Body MediaPlayerInterfaceStopMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                               `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceStopMessageHeader `json:"header"`
 }
 
-// MediaPlayerInterfaceTransferPlaybackMessage: Move the current playback session of the destination route's connected provider account to this one destination, preserving playing or paused state and media context. Select an advertised destination route. This affects that account's current session; it does not copy media, restart playback, transfer between providers or accounts, or fan out to group members. Read fresh source and destination state before and after dispatch to verify the move. An unavailable target requires an explicit choice of another destination.
+// MediaPlayerInterfaceStopMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceStopMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                        `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceStopMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceStopMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceStopMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlayerInterfaceTransferPlaybackMessage: Move the destination route's current playback session, with its playing or paused state and media context, to this destination. Does not copy media or cross providers or accounts.
 type MediaPlayerInterfaceTransferPlaybackMessage struct {
 }
 
@@ -3876,35 +6666,53 @@ type MediaPlayerInterfaceTransferPlaybackMessage struct {
 type MediaPlayerInterfaceTransferPlaybackMessageEnvelope struct {
 	Body MediaPlayerInterfaceTransferPlaybackMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           MediaPlayerInterfaceTransferPlaybackMessageHeader `json:"header"`
+}
+
+// MediaPlayerInterfaceTransferPlaybackMessageHeader: Identifies this capability message.
+type MediaPlayerInterfaceTransferPlaybackMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      MediaPlayerInterfaceTransferPlaybackMessageHeaderName      `json:"name"`
+	Namespace MediaPlayerInterfaceTransferPlaybackMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlayerInterfaceTransferPlaybackMessageHeaderVersion   `json:"version"`
 }
 
 // MediaPlayerNowPlayingAttribute: Media identity observed on this route. Active false means the provider session is on another target; it does not prove the speaker is silent through other providers.
 type MediaPlayerNowPlayingAttribute struct {
-	Active         bool    `json:"active"`
+	Active bool `json:"active"`
+	// Device-native identifier of the app that holds the session, such as an Android package name (com.google.android.youtube.tv). Opaque; compare for equality only.
+	AppID          *string `json:"appId,omitempty"`
 	ContextMediaID *string `json:"contextMediaId,omitempty"`
-	// Exact provider resource identity. The canonical form is portos-media://portoperatingsystem.com/provider/media-type/resource-kind/resource-id, with no URI version. Spotify emits audio track, playlist, album, artist, show and episode identities. The prior authority remains readable. YouTube and YouTube Music share provider youtube, with video/video and video/channel resource kinds. Copy an ID returned by search or library discovery; do not send a search phrase as an ID. See https://portoperatingsystem.com/docs/media.
+	// Exact provider resource identity, portos-media://portoperatingsystem.com/provider/media-type/resource-kind/resource-id. Copy it from search or library discovery; never send a search phrase.
 	MediaID *string `json:"mediaId,omitempty"`
 	Name    *string `json:"name,omitempty"`
-	// Provider-observed position within the current media item in milliseconds. Omitted when unknown. Compare fresh observations with media identity and playback state; a track transition does not prove continuity.
+	// Provider-observed position within the current media item, in milliseconds. Omitted when unknown.
 	PositionMs *int64 `json:"positionMs,omitempty"`
+	// Media service holding the active session, when the route can name it. Omitted when the app is not a known service; use appId then.
+	Provider *MediaPlayerNowPlayingAttributeProvider `json:"provider,omitempty"`
+	// Number of items in the session's queue, such as the images of a show-images slideshow. Omitted when the session has no queue the route can read.
+	QueueLength *int64 `json:"queueLength,omitempty"`
+	// 1-based position of the current item in the session's queue, such as the image a show-images slideshow shows. Omitted when the session has no queue the route can read.
+	QueuePosition *int64 `json:"queuePosition,omitempty"`
 }
 
-// MediaPlayerPlaybackSpeedAttribute is generated from the Port OS contract.
+// MediaPlayerPlaybackSpeedAttribute: The playback speed as a multiplier, where 1.0 is normal speed.
 type MediaPlayerPlaybackSpeedAttribute struct {
 	// Playback speed multiplier (1.0 = normal speed)
 	Value float64 `json:"value"`
 }
 
-// MediaPlayerPlaybackStateAttribute is generated from the Port OS contract.
+// MediaPlayerPlaybackStateAttribute: Whether the player is playing, paused or stopped.
 type MediaPlayerPlaybackStateAttribute struct {
 	// The current playback state
 	Value MediaPlayerPlaybackStateAttributeValue `json:"value"`
 }
 
-// MediaPlaylistInterfaceAddToPlaylistMessage is generated from the Port OS contract.
+// MediaPlaylistInterfaceAddToPlaylistMessage: Add tracks to a playlist.
 type MediaPlaylistInterfaceAddToPlaylistMessage struct {
 	// ID of the playlist to add tracks to
 	PlaylistID string `json:"playlistId"`
@@ -3916,12 +6724,26 @@ type MediaPlaylistInterfaceAddToPlaylistMessage struct {
 type MediaPlaylistInterfaceAddToPlaylistMessageEnvelope struct {
 	Body MediaPlaylistInterfaceAddToPlaylistMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfaceAddToPlaylistMessageHeader `json:"header"`
 }
 
-// MediaPlaylistInterfaceCreatePlaylistMessage is generated from the Port OS contract.
+// MediaPlaylistInterfaceAddToPlaylistMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfaceAddToPlaylistMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      MediaPlaylistInterfaceAddToPlaylistMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfaceAddToPlaylistMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfaceAddToPlaylistMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlaylistInterfaceConfiguration is generated from the Port OS contract.
+type MediaPlaylistInterfaceConfiguration struct {
+}
+
+// MediaPlaylistInterfaceCreatePlaylistMessage: Create a playlist, optionally with an initial list of tracks.
 type MediaPlaylistInterfaceCreatePlaylistMessage struct {
 	// Name of the playlist to create
 	Name string `json:"name"`
@@ -3933,12 +6755,22 @@ type MediaPlaylistInterfaceCreatePlaylistMessage struct {
 type MediaPlaylistInterfaceCreatePlaylistMessageEnvelope struct {
 	Body MediaPlaylistInterfaceCreatePlaylistMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfaceCreatePlaylistMessageHeader `json:"header"`
 }
 
-// MediaPlaylistInterfaceGetPlaylistMessage is generated from the Port OS contract.
+// MediaPlaylistInterfaceCreatePlaylistMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfaceCreatePlaylistMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      MediaPlaylistInterfaceCreatePlaylistMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfaceCreatePlaylistMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfaceCreatePlaylistMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlaylistInterfaceGetPlaylistMessage: Retrieve the contents of a playlist. Use the continuation token to read further pages.
 type MediaPlaylistInterfaceGetPlaylistMessage struct {
 	MaxResults *int64 `json:"maxResults,omitempty"`
 	// Opaque continuation for the same playlist.
@@ -3951,9 +6783,19 @@ type MediaPlaylistInterfaceGetPlaylistMessage struct {
 type MediaPlaylistInterfaceGetPlaylistMessageEnvelope struct {
 	Body MediaPlaylistInterfaceGetPlaylistMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfaceGetPlaylistMessageHeader `json:"header"`
+}
+
+// MediaPlaylistInterfaceGetPlaylistMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfaceGetPlaylistMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      MediaPlaylistInterfaceGetPlaylistMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfaceGetPlaylistMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfaceGetPlaylistMessageHeaderVersion   `json:"version"`
 }
 
 // MediaPlaylistInterfaceListPlaylistsMessage: List the connected customer's owned or followed playlists; use search-media for catalog search.
@@ -3966,12 +6808,22 @@ type MediaPlaylistInterfaceListPlaylistsMessage struct {
 type MediaPlaylistInterfaceListPlaylistsMessageEnvelope struct {
 	Body MediaPlaylistInterfaceListPlaylistsMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfaceListPlaylistsMessageHeader `json:"header"`
 }
 
-// MediaPlaylistInterfacePlayPlaylistMessage is generated from the Port OS contract.
+// MediaPlaylistInterfaceListPlaylistsMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfaceListPlaylistsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      MediaPlaylistInterfaceListPlaylistsMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfaceListPlaylistsMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfaceListPlaylistsMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlaylistInterfacePlayPlaylistMessage: Play a playlist, optionally on a specific endpoint.
 type MediaPlaylistInterfacePlayPlaylistMessage struct {
 	// Optional target endpoint to play the playlist on
 	EndpointID *string `json:"endpointId,omitempty"`
@@ -3983,9 +6835,19 @@ type MediaPlaylistInterfacePlayPlaylistMessage struct {
 type MediaPlaylistInterfacePlayPlaylistMessageEnvelope struct {
 	Body MediaPlaylistInterfacePlayPlaylistMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfacePlayPlaylistMessageHeader `json:"header"`
+}
+
+// MediaPlaylistInterfacePlayPlaylistMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfacePlayPlaylistMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      MediaPlaylistInterfacePlayPlaylistMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfacePlayPlaylistMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfacePlayPlaylistMessageHeaderVersion   `json:"version"`
 }
 
 // MediaPlaylistInterfacePlaylistContentsMessage: A bounded playlist page containing playable tracks or episodes.
@@ -4000,9 +6862,19 @@ type MediaPlaylistInterfacePlaylistContentsMessage struct {
 type MediaPlaylistInterfacePlaylistContentsMessageEnvelope struct {
 	Body MediaPlaylistInterfacePlaylistContentsMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfacePlaylistContentsMessageHeader `json:"header"`
+}
+
+// MediaPlaylistInterfacePlaylistContentsMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfacePlaylistContentsMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      MediaPlaylistInterfacePlaylistContentsMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfacePlaylistContentsMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfacePlaylistContentsMessageHeaderVersion   `json:"version"`
 }
 
 // MediaPlaylistInterfacePlaylistMutationResultMessage: Provider acknowledgement for one playlist mutation. Re-read contents to verify the requested outcome. A partial result must not be retried automatically.
@@ -4019,9 +6891,19 @@ type MediaPlaylistInterfacePlaylistMutationResultMessage struct {
 type MediaPlaylistInterfacePlaylistMutationResultMessageEnvelope struct {
 	Body MediaPlaylistInterfacePlaylistMutationResultMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                   `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfacePlaylistMutationResultMessageHeader `json:"header"`
+}
+
+// MediaPlaylistInterfacePlaylistMutationResultMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfacePlaylistMutationResultMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                            `json:"id,omitempty"`
+	Name      MediaPlaylistInterfacePlaylistMutationResultMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfacePlaylistMutationResultMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfacePlaylistMutationResultMessageHeaderVersion   `json:"version"`
 }
 
 // MediaPlaylistInterfacePlaylistsMessage: A page of the connected customer's playlists with exact resource IDs.
@@ -4034,12 +6916,22 @@ type MediaPlaylistInterfacePlaylistsMessage struct {
 type MediaPlaylistInterfacePlaylistsMessageEnvelope struct {
 	Body MediaPlaylistInterfacePlaylistsMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                      `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfacePlaylistsMessageHeader `json:"header"`
 }
 
-// MediaPlaylistInterfaceRemoveFromPlaylistMessage is generated from the Port OS contract.
+// MediaPlaylistInterfacePlaylistsMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfacePlaylistsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                               `json:"id,omitempty"`
+	Name      MediaPlaylistInterfacePlaylistsMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfacePlaylistsMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfacePlaylistsMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlaylistInterfaceRemoveFromPlaylistMessage: Remove a track from a playlist, by its index or its URI.
 type MediaPlaylistInterfaceRemoveFromPlaylistMessage struct {
 	// ID of the playlist to remove a track from
 	PlaylistID string `json:"playlistId"`
@@ -4053,9 +6945,19 @@ type MediaPlaylistInterfaceRemoveFromPlaylistMessage struct {
 type MediaPlaylistInterfaceRemoveFromPlaylistMessageEnvelope struct {
 	Body MediaPlaylistInterfaceRemoveFromPlaylistMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfaceRemoveFromPlaylistMessageHeader `json:"header"`
+}
+
+// MediaPlaylistInterfaceRemoveFromPlaylistMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfaceRemoveFromPlaylistMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      MediaPlaylistInterfaceRemoveFromPlaylistMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfaceRemoveFromPlaylistMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfaceRemoveFromPlaylistMessageHeaderVersion   `json:"version"`
 }
 
 // MediaPlaylistInterfaceRenamePlaylistMessage: Rename the selected playlist when the connected account owns it. Does not change visibility or contents.
@@ -4070,12 +6972,22 @@ type MediaPlaylistInterfaceRenamePlaylistMessage struct {
 type MediaPlaylistInterfaceRenamePlaylistMessageEnvelope struct {
 	Body MediaPlaylistInterfaceRenamePlaylistMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfaceRenamePlaylistMessageHeader `json:"header"`
 }
 
-// MediaPlaylistInterfaceShufflePlaylistMessage is generated from the Port OS contract.
+// MediaPlaylistInterfaceRenamePlaylistMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfaceRenamePlaylistMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      MediaPlaylistInterfaceRenamePlaylistMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfaceRenamePlaylistMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfaceRenamePlaylistMessageHeaderVersion   `json:"version"`
+}
+
+// MediaPlaylistInterfaceShufflePlaylistMessage: Shuffle the order of a playlist.
 type MediaPlaylistInterfaceShufflePlaylistMessage struct {
 	// ID of the playlist to shuffle
 	PlaylistID string `json:"playlistId"`
@@ -4085,9 +6997,19 @@ type MediaPlaylistInterfaceShufflePlaylistMessage struct {
 type MediaPlaylistInterfaceShufflePlaylistMessageEnvelope struct {
 	Body MediaPlaylistInterfaceShufflePlaylistMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfaceShufflePlaylistMessageHeader `json:"header"`
+}
+
+// MediaPlaylistInterfaceShufflePlaylistMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfaceShufflePlaylistMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      MediaPlaylistInterfaceShufflePlaylistMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfaceShufflePlaylistMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfaceShufflePlaylistMessageHeaderVersion   `json:"version"`
 }
 
 // MediaPlaylistInterfaceUnfollowPlaylistMessage: Remove only the selected playlist from the current account library. This does not permanently delete the provider playlist or change another account library.
@@ -4100,12 +7022,178 @@ type MediaPlaylistInterfaceUnfollowPlaylistMessage struct {
 type MediaPlaylistInterfaceUnfollowPlaylistMessageEnvelope struct {
 	Body MediaPlaylistInterfaceUnfollowPlaylistMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           MediaPlaylistInterfaceUnfollowPlaylistMessageHeader `json:"header"`
 }
 
-// MediaSearchInterfaceAudioMediaResultsMessage is generated from the Port OS contract.
+// MediaPlaylistInterfaceUnfollowPlaylistMessageHeader: Identifies this capability message.
+type MediaPlaylistInterfaceUnfollowPlaylistMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      MediaPlaylistInterfaceUnfollowPlaylistMessageHeaderName      `json:"name"`
+	Namespace MediaPlaylistInterfaceUnfollowPlaylistMessageHeaderNamespace `json:"namespace"`
+	Version   MediaPlaylistInterfaceUnfollowPlaylistMessageHeaderVersion   `json:"version"`
+}
+
+// MediaQueueConfiguration: Active audio queue controls on one playback route. Saved playlists use media-playlist. Advertise only implemented messages; a read may return a provider-limited window.
+type MediaQueueConfiguration struct {
+	// Maximum ordered items accepted by play-queue in one request.
+	MaxItemsPerPlay *int64 `json:"maxItemsPerPlay,omitempty"`
+	// Whether add-to-queue requires queueVersion copied from a fresh get-queue result to reject concurrent edits.
+	RequiresQueueVersion *bool `json:"requiresQueueVersion,omitempty"`
+	// Exact media identities accepted by this route's queue controls.
+	SupportedMediaResources []MediaQueueConfigurationSupportedMediaResourcesItem `json:"supportedMediaResources,omitempty"`
+}
+
+// MediaQueueConfigurationSupportedMediaResourcesItem: A provider, media type and resource-kind combination accepted by a control route.
+type MediaQueueConfigurationSupportedMediaResourcesItem struct {
+	MediaType MediaQueueConfigurationSupportedMediaResourcesItemMediaType `json:"mediaType"`
+	// Media service identifier. A provider enum value does not imply that every endpoint supports that service; use the endpoint's advertised provider lists.
+	Provider      MediaQueueConfigurationSupportedMediaResourcesItemProvider `json:"provider"`
+	ResourceKinds []string                                                   `json:"resourceKinds"`
+}
+
+// MediaQueueInterfaceAddToQueueMessage: Append one audio item to the active queue on the addressed playback route without restarting playback. Repeated requests add duplicates.
+type MediaQueueInterfaceAddToQueueMessage struct {
+	MediaID MediaId `json:"mediaId"`
+	// Opaque revision from get-queue, required when the route declares requiresQueueVersion. A conflict requires a fresh read, not automatic replay.
+	QueueVersion *string `json:"queueVersion,omitempty"`
+}
+
+// MediaQueueInterfaceAddToQueueMessageEnvelope: The `add-to-queue` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-queue` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type MediaQueueInterfaceAddToQueueMessageEnvelope struct {
+	Body MediaQueueInterfaceAddToQueueMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           MediaQueueInterfaceAddToQueueMessageHeader `json:"header"`
+}
+
+// MediaQueueInterfaceAddToQueueMessageHeader: Identifies this capability message.
+type MediaQueueInterfaceAddToQueueMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      MediaQueueInterfaceAddToQueueMessageHeaderName      `json:"name"`
+	Namespace MediaQueueInterfaceAddToQueueMessageHeaderNamespace `json:"namespace"`
+	Version   MediaQueueInterfaceAddToQueueMessageHeaderVersion   `json:"version"`
+}
+
+// MediaQueueInterfaceConfiguration: Active audio queue controls on one playback route. Saved playlists use media-playlist. Advertise only implemented messages; a read may return a provider-limited window.
+type MediaQueueInterfaceConfiguration struct {
+	// Maximum ordered items accepted by play-queue in one request.
+	MaxItemsPerPlay *int64 `json:"maxItemsPerPlay,omitempty"`
+	// Whether add-to-queue requires queueVersion copied from a fresh get-queue result to reject concurrent edits.
+	RequiresQueueVersion *bool `json:"requiresQueueVersion,omitempty"`
+	// Exact media identities accepted by this route's queue controls.
+	SupportedMediaResources []SupportedMediaResource `json:"supportedMediaResources,omitempty"`
+}
+
+// MediaQueueInterfaceGetQueueMessage: Read the active audio queue for the addressed playback route. Returns queue-contents. Does not activate a device or transfer playback; a different active target is an error.
+type MediaQueueInterfaceGetQueueMessage struct {
+}
+
+// MediaQueueInterfaceGetQueueMessageEnvelope: The `get-queue` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-queue` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type MediaQueueInterfaceGetQueueMessageEnvelope struct {
+	Body MediaQueueInterfaceGetQueueMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                  `json:"correlationToken,omitempty"`
+	Header           MediaQueueInterfaceGetQueueMessageHeader `json:"header"`
+}
+
+// MediaQueueInterfaceGetQueueMessageHeader: Identifies this capability message.
+type MediaQueueInterfaceGetQueueMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                           `json:"id,omitempty"`
+	Name      MediaQueueInterfaceGetQueueMessageHeaderName      `json:"name"`
+	Namespace MediaQueueInterfaceGetQueueMessageHeaderNamespace `json:"namespace"`
+	Version   MediaQueueInterfaceGetQueueMessageHeaderVersion   `json:"version"`
+}
+
+// MediaQueueInterfacePlayQueueMessage: Start an ordered audio selection on the addressed playback route, possibly interrupting playback. It is a playback sequence, not a saved playlist; acceptance does not prove playback.
+type MediaQueueInterfacePlayQueueMessage struct {
+	// Exact playable media IDs in playback order. Repeated IDs intentionally repeat an item.
+	MediaIDs []MediaId `json:"mediaIds"`
+}
+
+// MediaQueueInterfacePlayQueueMessageEnvelope: The `play-queue` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-queue` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type MediaQueueInterfacePlayQueueMessageEnvelope struct {
+	Body MediaQueueInterfacePlayQueueMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           MediaQueueInterfacePlayQueueMessageHeader `json:"header"`
+}
+
+// MediaQueueInterfacePlayQueueMessageHeader: Identifies this capability message.
+type MediaQueueInterfacePlayQueueMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      MediaQueueInterfacePlayQueueMessageHeaderName      `json:"name"`
+	Namespace MediaQueueInterfacePlayQueueMessageHeaderNamespace `json:"namespace"`
+	Version   MediaQueueInterfacePlayQueueMessageHeaderVersion   `json:"version"`
+}
+
+// MediaQueueInterfaceQueueContentsMessage: Observed queue items in playback order, including intentional duplicates. This is a point-in-time provider observation; it is not a saved playlist or proof of audible output.
+type MediaQueueInterfaceQueueContentsMessage struct {
+	// True only when these items describe the whole upcoming queue. False means the provider supplies a bounded window without a continuation cursor; do not treat omitted items as absent.
+	Complete       bool     `json:"complete"`
+	CurrentMediaID *MediaId `json:"currentMediaId,omitempty"`
+	// Upcoming media IDs in provider playback order. The currently playing item is separate.
+	MediaIDs []MediaId `json:"mediaIds"`
+	// Opaque queue revision for conditional edits when the route requires it. A revision describes hosted contents, not audible playback or player refresh completion.
+	QueueVersion *string `json:"queueVersion,omitempty"`
+}
+
+// MediaQueueInterfaceQueueContentsMessageEnvelope: The `queue-contents` message (version 1.0) of the `port1/systems/zero/capability-interfaces/media-queue` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type MediaQueueInterfaceQueueContentsMessageEnvelope struct {
+	Body MediaQueueInterfaceQueueContentsMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           MediaQueueInterfaceQueueContentsMessageHeader `json:"header"`
+}
+
+// MediaQueueInterfaceQueueContentsMessageHeader: Identifies this capability message.
+type MediaQueueInterfaceQueueContentsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      MediaQueueInterfaceQueueContentsMessageHeaderName      `json:"name"`
+	Namespace MediaQueueInterfaceQueueContentsMessageHeaderNamespace `json:"namespace"`
+	Version   MediaQueueInterfaceQueueContentsMessageHeaderVersion   `json:"version"`
+}
+
+// MediaSearchCapabilityInterfaceConfiguration: Configuration schema for media search capability interface
+type MediaSearchCapabilityInterfaceConfiguration struct {
+	// Maximum number of search results to return
+	MaxResults int64 `json:"maxResults"`
+	// Timeout for search operations in milliseconds
+	SearchTimeoutMs int64 `json:"searchTimeoutMs"`
+	// List of supported media providers
+	SupportedProviders []MediaSearchCapabilityInterfaceConfigurationSupportedProvidersItem `json:"supportedProviders"`
+	// List of supported search types, in upper case. The search-media type field takes the same kind in lower case (TRACK means send track).
+	SupportedSearchTypes []MediaSearchCapabilityInterfaceConfigurationSupportedSearchTypesItem `json:"supportedSearchTypes"`
+}
+
+// MediaSearchConfiguration: Media search requests content matching a search and returns audio media results. Use it to find an item before asking a player to play it.
+type MediaSearchConfiguration struct {
+	// Maximum number of search results to return
+	MaxResults int64 `json:"maxResults"`
+	// Timeout for search operations in milliseconds
+	SearchTimeoutMs int64 `json:"searchTimeoutMs"`
+	// List of supported media providers
+	SupportedProviders []MediaSearchConfigurationSupportedProvidersItem `json:"supportedProviders"`
+	// List of supported search types, in upper case. The search-media type field takes the same kind in lower case (TRACK means send track).
+	SupportedSearchTypes []MediaSearchConfigurationSupportedSearchTypesItem `json:"supportedSearchTypes"`
+}
+
+// MediaSearchInterfaceAudioMediaResultsMessage: The results of an audio search: matching artists, albums, tracks, playlists, shows and episodes.
 type MediaSearchInterfaceAudioMediaResultsMessage struct {
 	// Album results
 	Albums []Album `json:"albums"`
@@ -4125,9 +7213,19 @@ type MediaSearchInterfaceAudioMediaResultsMessage struct {
 type MediaSearchInterfaceAudioMediaResultsMessageEnvelope struct {
 	Body MediaSearchInterfaceAudioMediaResultsMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           MediaSearchInterfaceAudioMediaResultsMessageHeader `json:"header"`
+}
+
+// MediaSearchInterfaceAudioMediaResultsMessageHeader: Identifies this capability message.
+type MediaSearchInterfaceAudioMediaResultsMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      MediaSearchInterfaceAudioMediaResultsMessageHeaderName      `json:"name"`
+	Namespace MediaSearchInterfaceAudioMediaResultsMessageHeaderNamespace `json:"namespace"`
+	Version   MediaSearchInterfaceAudioMediaResultsMessageHeaderVersion   `json:"version"`
 }
 
 // MediaSearchInterfaceGetMediaMessage: Inspect an exact media resource or traverse an album/show. Use get-playlist for playlist contents.
@@ -4142,9 +7240,19 @@ type MediaSearchInterfaceGetMediaMessage struct {
 type MediaSearchInterfaceGetMediaMessageEnvelope struct {
 	Body MediaSearchInterfaceGetMediaMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           MediaSearchInterfaceGetMediaMessageHeader `json:"header"`
+}
+
+// MediaSearchInterfaceGetMediaMessageHeader: Identifies this capability message.
+type MediaSearchInterfaceGetMediaMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      MediaSearchInterfaceGetMediaMessageHeaderName      `json:"name"`
+	Namespace MediaSearchInterfaceGetMediaMessageHeaderNamespace `json:"namespace"`
+	Version   MediaSearchInterfaceGetMediaMessageHeaderVersion   `json:"version"`
 }
 
 // MediaSearchInterfaceMediaDetailsMessage: Exact media resource details and a bounded page of its children.
@@ -4162,12 +7270,22 @@ type MediaSearchInterfaceMediaDetailsMessage struct {
 type MediaSearchInterfaceMediaDetailsMessageEnvelope struct {
 	Body MediaSearchInterfaceMediaDetailsMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           MediaSearchInterfaceMediaDetailsMessageHeader `json:"header"`
 }
 
-// MediaSearchInterfaceSearchMediaMessage is generated from the Port OS contract.
+// MediaSearchInterfaceMediaDetailsMessageHeader: Identifies this capability message.
+type MediaSearchInterfaceMediaDetailsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      MediaSearchInterfaceMediaDetailsMessageHeaderName      `json:"name"`
+	Namespace MediaSearchInterfaceMediaDetailsMessageHeaderNamespace `json:"namespace"`
+	Version   MediaSearchInterfaceMediaDetailsMessageHeaderVersion   `json:"version"`
+}
+
+// MediaSearchInterfaceSearchMediaMessage: Search for tracks, albums, artists, playlists, shows or episodes with a query.
 type MediaSearchInterfaceSearchMediaMessage struct {
 	// Search by album name, can only be used when searching albums, and tracks
 	Album *string `json:"album,omitempty"`
@@ -4179,9 +7297,9 @@ type MediaSearchInterfaceSearchMediaMessage struct {
 	NextToken *string `json:"nextToken,omitempty"`
 	// Freeform query string
 	Query string `json:"query"`
-	// Resource kind: track, album, artist, playlist, show or episode when advertised. Defaults to track
+	// Resource kind in lower case (track, album, artist, playlist, show or episode), when advertised. Defaults to track. supportedSearchTypes lists the same kinds in upper case.
 	Type *string `json:"type,omitempty"`
-	// Search by year, can only be used when searching albums, years, and tracks. You can pass a range like 1990-2000
+	// Search by year. It can only be used when searching albums, artists and tracks. You can pass a range such as 1990-2000.
 	Year *string `json:"year,omitempty"`
 }
 
@@ -4189,9 +7307,74 @@ type MediaSearchInterfaceSearchMediaMessage struct {
 type MediaSearchInterfaceSearchMediaMessageEnvelope struct {
 	Body MediaSearchInterfaceSearchMediaMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                      `json:"correlationToken,omitempty"`
+	Header           MediaSearchInterfaceSearchMediaMessageHeader `json:"header"`
+}
+
+// MediaSearchInterfaceSearchMediaMessageHeader: Identifies this capability message.
+type MediaSearchInterfaceSearchMediaMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                               `json:"id,omitempty"`
+	Name      MediaSearchInterfaceSearchMediaMessageHeaderName      `json:"name"`
+	Namespace MediaSearchInterfaceSearchMediaMessageHeaderNamespace `json:"namespace"`
+	Version   MediaSearchInterfaceSearchMediaMessageHeaderVersion   `json:"version"`
+}
+
+// MediaSonosNativeIdentity: Observed Sonos music-service coordinates for the current item. Not a portable catalog ID or playable URL; keep the opaque values exactly as reported.
+type MediaSonosNativeIdentity struct {
+	// Exact Sonos music-service account coordinate, when present. This is not a credential and must not authorize subsequent playback by itself.
+	AccountID *string `json:"accountId,omitempty"`
+	// Integration defining this native identity format, independent of the source catalog provider.
+	Integration MediaSonosNativeIdentityIntegration `json:"integration"`
+	// Exact opaque content identifier reported by Sonos, including its original case and percent escapes.
+	ObjectID string `json:"objectId"`
+	// Exact service identifier reported by Sonos, when present.
+	ServiceID *string `json:"serviceId,omitempty"`
+}
+
+// Message: A message is an object that can be received and sent to endpoints.
+type Message struct {
+	// Port OS bearer token available to plugins during dispatch when they need to call Port OS APIs.
+	AuthToken *string `json:"auth-token,omitempty"`
+	// The message body, which can be any valid JSON object
+	Body map[string]any `json:"body"`
+	// Message context including authorization and input plugin
+	Context *MessageContext `json:"context,omitempty"`
+	// Token used for correlating related messages
+	CorrelationToken *string          `json:"correlationToken,omitempty"`
+	Endpoint         *MessageEndpoint `json:"endpoint,omitempty"`
+	// Message header with namespace, name, and version
+	Header *MessageHeader `json:"header,omitempty"`
+	// The ID of the owner of the message
+	OwnerID *string `json:"ownerId,omitempty"`
+	// The secrets associated with the authorization link between the port OS principal and the plugin.
+	Secrets []Secret `json:"secrets,omitempty"`
+	// The target of the message
+	Target *MessageTarget `json:"target,omitempty"`
+	Type   *MessageType   `json:"type,omitempty"`
+}
+
+// MessageAuthorizationContext is generated from the Port OS contract.
+type MessageAuthorizationContext struct {
+	// The ID of the application that sent the message
+	SenderApplicationID string `json:"senderApplicationId"`
+}
+
+// MessageContext is generated from the Port OS contract.
+type MessageContext struct {
+	// Authorization context for the message
+	Authorization *MessageAuthorizationContext `json:"authorization,omitempty"`
+	InputPlugin   *PluginType                  `json:"inputPlugin,omitempty"`
+}
+
+// MessageEndpoint is generated from the Port OS contract.
+type MessageEndpoint struct {
+	// Route custom metadata available to plugins during message dispatch.
+	CustomMetadata map[string]any `json:"customMetadata,omitempty"`
+	// The ID of an endpoint associated with the message
+	ID string `json:"id"`
 }
 
 // MessageHeader is generated from the Port OS contract.
@@ -4206,6 +7389,65 @@ type MessageHeader struct {
 	Namespace string `json:"namespace"`
 	// The version of the message
 	Version string `json:"version"`
+}
+
+// MessageInterfaceConfiguration is generated from the Port OS contract.
+type MessageInterfaceConfiguration struct {
+	// Whether checkpoints are enabled
+	CheckpointEnabled bool `json:"checkpointEnabled"`
+	// Default flow timeout in milliseconds
+	DefaultTimeout int64 `json:"defaultTimeout"`
+	// Maximum length for flow IDs
+	MaxFlowIDLength int64 `json:"maxFlowIdLength"`
+	// Maximum length for node IDs
+	MaxNodeIDLength int64 `json:"maxNodeIdLength"`
+	// Maximum flow timeout in milliseconds
+	MaxTimeout int64 `json:"maxTimeout"`
+	// Supported flow priorities
+	SupportedPriorities []MessageInterfaceConfigurationSupportedPrioritiesItem `json:"supportedPriorities"`
+	SupportedReasons    FlowSupportedReasons                                   `json:"supportedReasons"`
+	SupportedStatuses   FlowSupportedStatuses                                  `json:"supportedStatuses"`
+}
+
+// MessageRequest is generated from the Port OS contract.
+type MessageRequest struct {
+	// Outstanding deliveries end TIMED_OUT at this deadline; their external outcome remains unknown.
+	Deadline string                `json:"deadline"`
+	Errors   []MessageRequestError `json:"errors"`
+	// Server assigned durable request identifier.
+	ID      string                 `json:"id"`
+	Results []MessageRequestResult `json:"results"`
+	Status  MessageRequestStatus   `json:"status"`
+	// Configured delivery deadline in seconds, visible to callers.
+	SyncDeadlineSeconds int64 `json:"syncDeadlineSeconds"`
+}
+
+// MessageRequestError is generated from the Port OS contract.
+type MessageRequestError struct {
+	Code     MessageRequestErrorCode `json:"code"`
+	Error    *Error                  `json:"error,omitempty"`
+	RouteID  *string                 `json:"routeId,omitempty"`
+	TargetID string                  `json:"targetId"`
+}
+
+// MessageRequestHoldEnd: Why a session hold ended.
+type MessageRequestHoldEnd struct {
+	// DETACHED: the subscriber left (disconnect-session, its peer went away, or no hold was open for 30 seconds). SESSION_CLOSED: the shared session ended for every subscriber. EXPIRED: the subscriber reached its session duration.
+	Reason MessageRequestHoldEndReason `json:"reason"`
+}
+
+// MessageRequestResult is generated from the Port OS contract.
+type MessageRequestResult struct {
+	Message  CapabilityResponseMessage `json:"message,omitzero"`
+	RouteID  string                    `json:"routeId"`
+	TargetID string                    `json:"targetId"`
+}
+
+// MessageSourceNodeConfiguration is generated from the Port OS contract.
+type MessageSourceNodeConfiguration struct {
+	Query *Query `json:"query,omitempty"`
+	// Semantic source trigger type for compatibility with consolidated message trigger nodes
+	TriggerType *MessageSourceNodeConfigurationTriggerType `json:"triggerType,omitempty"`
 }
 
 // MessageTarget is generated from the Port OS contract.
@@ -4243,27 +7485,172 @@ type MessageTargetGroupRouteReference struct {
 	PluginRouteID string `json:"pluginRouteId"`
 }
 
-// MicrowaveOvenOperationalStateAttribute is generated from the Port OS contract.
+// MicrowaveOvenInterfaceConfiguration is generated from the Port OS contract.
+type MicrowaveOvenInterfaceConfiguration struct {
+}
+
+// MicrowaveOvenInterfaceOperationalStateAttribute: The current operational state of the microwave oven.
+type MicrowaveOvenInterfaceOperationalStateAttribute struct {
+	Value OperationalState `json:"value"`
+}
+
+// MicrowaveOvenOperationalStateAttribute: The current operational state of the microwave oven.
 type MicrowaveOvenOperationalStateAttribute struct {
-	// Operational state of a device. RETURNING_TO_DOCK means a robot is driving back to its dock; DOCKED means it is on the dock and not charging; DOCK_MAINTENANCE means it is on the dock while the dock services it (emptying the dust bin, washing or drying the mop), and it does not start cleaning until that finishes.
+	// Operational state of a device. DOCKED is on the dock and not charging; DOCK_MAINTENANCE is on the dock while it services the robot; GOING_TO_POINT is driving to a requested map point.
 	Value MicrowaveOvenOperationalStateAttributeValue `json:"value"`
 }
 
-// ModifyEndpointRequest is generated from the Port OS contract.
-type ModifyEndpointRequest struct {
-	Enablement *Enablement `json:"enablement,omitempty"`
-	// Endpoint to modify; merge source when mergeInto is provided.
-	ID string `json:"id"`
-	// Same-owner surviving endpoint. Routes and supported dependencies transfer atomically; the source remains disabled. Other supplied fields modify the survivor. No redirect from the source ID is created.
-	MergeInto *string `json:"mergeInto,omitempty"`
-	Name      *string `json:"name,omitempty"`
-	// A supported endpoint ontological type, such as light or plug.
-	Type *string `json:"type,omitempty"`
+// ModelCatalogInterfaceConfiguration is generated from the Port OS contract.
+type ModelCatalogInterfaceConfiguration struct {
 }
 
-// MotionSensorDetectionStateAttribute is generated from the Port OS contract.
+// ModelCatalogInterfaceModelsListedMessage: The models matching query-models
+type ModelCatalogInterfaceModelsListedMessage struct {
+	Models []ModelDescriptor `json:"models"`
+}
+
+// ModelCatalogInterfaceModelsListedMessageEnvelope: The `models-listed` message (version 1.0) of the `port1/systems/zero/capability-interfaces/model-catalog` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type ModelCatalogInterfaceModelsListedMessageEnvelope struct {
+	Body ModelCatalogInterfaceModelsListedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           ModelCatalogInterfaceModelsListedMessageHeader `json:"header"`
+}
+
+// ModelCatalogInterfaceModelsListedMessageHeader: Identifies this capability message.
+type ModelCatalogInterfaceModelsListedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      ModelCatalogInterfaceModelsListedMessageHeaderName      `json:"name"`
+	Namespace ModelCatalogInterfaceModelsListedMessageHeaderNamespace `json:"namespace"`
+	Version   ModelCatalogInterfaceModelsListedMessageHeaderVersion   `json:"version"`
+}
+
+// ModelCatalogInterfaceQueryModelsMessage: Lists the models a provider offers for its generation capability interfaces, with the configuration each supports and how to prompt it
+type ModelCatalogInterfaceQueryModelsMessage struct {
+	// Canonical name of a generation capability interface, for example port1/systems/zero/capability-interfaces/image-generation. Omit to list every model.
+	CapabilityInterface *string `json:"capabilityInterface,omitempty"`
+}
+
+// ModelCatalogInterfaceQueryModelsMessageEnvelope: The `query-models` message (version 1.0) of the `port1/systems/zero/capability-interfaces/model-catalog` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type ModelCatalogInterfaceQueryModelsMessageEnvelope struct {
+	Body ModelCatalogInterfaceQueryModelsMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           ModelCatalogInterfaceQueryModelsMessageHeader `json:"header"`
+}
+
+// ModelCatalogInterfaceQueryModelsMessageHeader: Identifies this capability message.
+type ModelCatalogInterfaceQueryModelsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      ModelCatalogInterfaceQueryModelsMessageHeaderName      `json:"name"`
+	Namespace ModelCatalogInterfaceQueryModelsMessageHeaderNamespace `json:"namespace"`
+	Version   ModelCatalogInterfaceQueryModelsMessageHeaderVersion   `json:"version"`
+}
+
+// ModelDescriptor: One model offered for one capability interface, with its supported configuration and prompting guidance. Only the section matching the interface is present.
+type ModelDescriptor struct {
+	// Canonical name of the capability interface the model serves, for example port1/systems/zero/capability-interfaces/speech-audio-generation.
+	CapabilityInterface string `json:"capabilityInterface"`
+	// Human readable model name.
+	DisplayName string                   `json:"displayName"`
+	Image       *ModelImageConfiguration `json:"image,omitempty"`
+	// Longest accepted text or prompt in characters, when the vendor documents one.
+	MaxPromptCharacters *int64 `json:"maxPromptCharacters,omitempty"`
+	// The model identifier to pass as `model` in the interface generation message.
+	Model string                   `json:"model"`
+	Music *ModelMusicConfiguration `json:"music,omitempty"`
+	// Free text on how to prompt the model, for example whether lyrics go in the prompt or in a separate field and which emotion or sound tags the model understands.
+	PromptingInstructions string                            `json:"promptingInstructions"`
+	Provenance            ModelProvenance                   `json:"provenance"`
+	Speech                *ModelSpeechConfiguration         `json:"speech,omitempty"`
+	SpeechToSpeech        *ModelSpeechToSpeechConfiguration `json:"speechToSpeech,omitempty"`
+}
+
+// ModelImageConfiguration: Image generation configuration.
+type ModelImageConfiguration struct {
+	// True when any width:height ratio is accepted, not only `aspectRatios`.
+	ArbitraryAspectRatio *bool `json:"arbitraryAspectRatio,omitempty"`
+	// Accepted values of `aspectRatio`, written as width:height.
+	AspectRatios []string `json:"aspectRatios,omitempty"`
+	// The ratio the vendor uses when `aspectRatio` is omitted, when it documents one.
+	DefaultAspectRatio *string `json:"defaultAspectRatio,omitempty"`
+	// Accepted values of `resolution`.
+	Resolutions []ImageResolution `json:"resolutions,omitempty"`
+}
+
+// ModelMusicConfiguration: Music generation configuration.
+type ModelMusicConfiguration struct {
+	// Accepted values of `genres`. Empty when `genres` is unsupported.
+	Genres []string `json:"genres,omitempty"`
+	// Longest accepted `durationSeconds`, when the model takes a duration.
+	MaxDurationSeconds *int64 `json:"maxDurationSeconds,omitempty"`
+	// Longest accepted `lyrics`, when the vendor documents one.
+	MaxLyricsCharacters *int64 `json:"maxLyricsCharacters,omitempty"`
+	// True when `durationSeconds` is accepted.
+	SupportsDuration bool `json:"supportsDuration"`
+	// True when `genres` is accepted. When false, name the genre in the prompt.
+	SupportsGenres bool `json:"supportsGenres"`
+	// True when `lyrics` is accepted as a separate field. When false, put the lyrics in the prompt.
+	SupportsLyrics bool `json:"supportsLyrics"`
+	// True when `vocalGender` is accepted.
+	SupportsVocalGender bool `json:"supportsVocalGender"`
+}
+
+// ModelProvenance: Where the catalog entry came from.
+type ModelProvenance struct {
+	// The date (YYYY-MM-DD) the entry was last checked.
+	CheckedOn string `json:"checkedOn"`
+	// The vendor model page the entry was checked against.
+	SourceURL string `json:"sourceUrl"`
+}
+
+// ModelSpeakerReference: Reference audio of the voice to convert to.
+type ModelSpeakerReference struct {
+	Limits *AudioInputLimits `json:"limits,omitempty"`
+	// True when `speakerReference` is accepted.
+	Supported bool `json:"supported"`
+}
+
+// ModelSpeechConfiguration: Text to speech configuration.
+type ModelSpeechConfiguration struct {
+	// True when `voice` also accepts a voice name that is not in `voices`.
+	CustomVoicesAccepted *bool `json:"customVoicesAccepted,omitempty"`
+	// The voice the vendor uses when `voice` is omitted, when the vendor documents one.
+	DefaultVoice *string `json:"defaultVoice,omitempty"`
+	// Emotion or sound tags the model documents, written as they appear inline in the text, such as [whispering]. Documented examples, not a filter.
+	SoundTags []string `json:"soundTags,omitempty"`
+	// True when `styleInstructions` steers the delivery.
+	SupportsStyleInstructions *bool `json:"supportsStyleInstructions,omitempty"`
+	// Voices the model offers.
+	Voices []string `json:"voices,omitempty"`
+}
+
+// ModelSpeechToSpeechConfiguration: Speech to speech (voice conversion) configuration.
+type ModelSpeechToSpeechConfiguration struct {
+	InputAudio       AudioInputLimits      `json:"inputAudio"`
+	SpeakerReference ModelSpeakerReference `json:"speakerReference"`
+	// Preset target voices; `voice` selects one when no speaker reference is given.
+	Voices []string `json:"voices,omitempty"`
+}
+
+// MotionSensorDetectionStateAttribute: Whether the sensor detects motion.
 type MotionSensorDetectionStateAttribute struct {
 	Value MotionSensorDetectionStateAttributeValue `json:"value"`
+}
+
+// MotionSensorInterfaceConfiguration is generated from the Port OS contract.
+type MotionSensorInterfaceConfiguration struct {
+}
+
+// MotionSensorInterfaceDetectionStateAttribute: Whether the sensor detects motion.
+type MotionSensorInterfaceDetectionStateAttribute struct {
+	Value MotionSensorInterfaceDetectionStateAttributeValue `json:"value"`
 }
 
 // MotionSensorInterfaceMotionDetectedMessage: A distinct motion occurrence, independent of cached detection state.
@@ -4275,22 +7662,110 @@ type MotionSensorInterfaceMotionDetectedMessage struct {
 type MotionSensorInterfaceMotionDetectedMessageEnvelope struct {
 	Body MotionSensorInterfaceMotionDetectedMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           MotionSensorInterfaceMotionDetectedMessageHeader `json:"header"`
+}
+
+// MotionSensorInterfaceMotionDetectedMessageHeader: Identifies this capability message.
+type MotionSensorInterfaceMotionDetectedMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      MotionSensorInterfaceMotionDetectedMessageHeaderName      `json:"name"`
+	Namespace MotionSensorInterfaceMotionDetectedMessageHeaderNamespace `json:"namespace"`
+	Version   MotionSensorInterfaceMotionDetectedMessageHeaderVersion   `json:"version"`
 }
 
-// MovementInstruction: A movement instruction for remote control
-type MovementInstruction struct {
-	// Duration in milliseconds
-	Duration int64 `json:"duration"`
-	// Angular velocity for turning
-	Omega float64 `json:"omega"`
-	// Forward/backward speed
-	Velocity float64 `json:"velocity"`
+// MusicGenerationInterfaceConfiguration is generated from the Port OS contract.
+type MusicGenerationInterfaceConfiguration struct {
 }
 
-// NitrogenDioxideConcentrationSensorMeasuredValueAttribute is generated from the Port OS contract.
+// MusicGenerationInterfaceGenerateMusicMessage: Generates a piece of music from a prompt and optional lyrics, genres and vocal gender. Fields the model does not support are rejected; the model catalog says which it supports.
+type MusicGenerationInterfaceGenerateMusicMessage struct {
+	// Target length in seconds, for models whose catalog entry supports a duration
+	DurationSeconds *int64 `json:"durationSeconds,omitempty"`
+	// Genres from the model catalog list
+	Genres []string `json:"genres,omitempty"`
+	// Lyrics to sing, for models whose catalog entry supports a separate lyrics field
+	Lyrics *string `json:"lyrics,omitempty"`
+	// Model identifier from the model catalog (query-models). An unknown model is rejected.
+	Model string `json:"model"`
+	// Describes the music: mood, instrumentation, tempo and, for models without a lyrics field, the lyrics. Required unless the model takes lyrics and they are given.
+	Prompt         *string               `json:"prompt,omitempty"`
+	ResponseFormat *BinaryResponseFormat `json:"responseFormat,omitempty"`
+	VocalGender    *VocalGender          `json:"vocalGender,omitempty"`
+}
+
+// MusicGenerationInterfaceGenerateMusicMessageEnvelope: The `generate-music` message (version 1.0) of the `port1/systems/zero/capability-interfaces/music-generation` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type MusicGenerationInterfaceGenerateMusicMessageEnvelope struct {
+	Body MusicGenerationInterfaceGenerateMusicMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           MusicGenerationInterfaceGenerateMusicMessageHeader `json:"header"`
+}
+
+// MusicGenerationInterfaceGenerateMusicMessageHeader: Identifies this capability message.
+type MusicGenerationInterfaceGenerateMusicMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      MusicGenerationInterfaceGenerateMusicMessageHeaderName      `json:"name"`
+	Namespace MusicGenerationInterfaceGenerateMusicMessageHeaderNamespace `json:"namespace"`
+	Version   MusicGenerationInterfaceGenerateMusicMessageHeaderVersion   `json:"version"`
+}
+
+// MusicGenerationInterfaceMusicGeneratedMessage: The music produced by generate-music, as a short-lived URL or inline base64 according to the responseFormat of the request
+type MusicGenerationInterfaceMusicGeneratedMessage struct {
+	Audio MediaContent `json:"audio"`
+	// The lyrics of the track when the model returns them
+	Lyrics *string `json:"lyrics,omitempty"`
+}
+
+// MusicGenerationInterfaceMusicGeneratedMessageEnvelope: The `music-generated` message (version 1.0) of the `port1/systems/zero/capability-interfaces/music-generation` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type MusicGenerationInterfaceMusicGeneratedMessageEnvelope struct {
+	Body MusicGenerationInterfaceMusicGeneratedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           MusicGenerationInterfaceMusicGeneratedMessageHeader `json:"header"`
+}
+
+// MusicGenerationInterfaceMusicGeneratedMessageHeader: Identifies this capability message.
+type MusicGenerationInterfaceMusicGeneratedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      MusicGenerationInterfaceMusicGeneratedMessageHeaderName      `json:"name"`
+	Namespace MusicGenerationInterfaceMusicGeneratedMessageHeaderNamespace `json:"namespace"`
+	Version   MusicGenerationInterfaceMusicGeneratedMessageHeaderVersion   `json:"version"`
+}
+
+// NO2ConcMeasInterfaceConfiguration is generated from the Port OS contract.
+type NO2ConcMeasInterfaceConfiguration struct {
+}
+
+// NO2ConcMeasInterfaceMeasuredValueAttribute: The nitrogen dioxide concentration the sensor measures, with its unit.
+type NO2ConcMeasInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// NestDeviceAccessConfiguration: Google Nest Device Access configuration.
+type NestDeviceAccessConfiguration struct {
+	// The Device Access project ID.
+	ProjectID *string `json:"projectId,omitempty"`
+}
+
+// NewOAuthClient is generated from the Port OS contract.
+type NewOAuthClient struct {
+	ClientID string `json:"clientId"`
+	// Required for a new client or a changed clientId. Omit on replacement to retain the encrypted secret for the unchanged clientId.
+	ClientSecret *string `json:"clientSecret,omitempty"`
+}
+
+// NitrogenDioxideConcentrationSensorMeasuredValueAttribute: The nitrogen dioxide concentration the sensor measures, with its unit.
 type NitrogenDioxideConcentrationSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit NitrogenDioxideConcentrationSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -4306,6 +7781,185 @@ type NitrogenDioxideConcentrationSensorMeasuredValueAttributeValue struct {
 	Value float64 `json:"value"`
 }
 
+// NoteFolder: A folder available from a notes provider.
+type NoteFolder struct {
+	FolderID       string  `json:"folderId"`
+	ParentFolderID *string `json:"parentFolderId,omitempty"`
+	Title          string  `json:"title"`
+}
+
+// NoteSummary: Identifying information for a note.
+type NoteSummary struct {
+	FolderID *string `json:"folderId,omitempty"`
+	NoteID   string  `json:"noteId"`
+	Snippet  *string `json:"snippet,omitempty"`
+	Title    *string `json:"title,omitempty"`
+}
+
+// NotesProviderInterfaceGetNoteMessage: Read the body of an individual note.
+type NotesProviderInterfaceGetNoteMessage struct {
+	// Note identifier from list-notes.
+	NoteID string `json:"noteId"`
+}
+
+// NotesProviderInterfaceGetNoteMessageEnvelope: The `get-note` message (version 1.0) of the `port1/systems/zero/capability-interfaces/notes-provider` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type NotesProviderInterfaceGetNoteMessageEnvelope struct {
+	Body NotesProviderInterfaceGetNoteMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           NotesProviderInterfaceGetNoteMessageHeader `json:"header"`
+}
+
+// NotesProviderInterfaceGetNoteMessageHeader: Identifies this capability message.
+type NotesProviderInterfaceGetNoteMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      NotesProviderInterfaceGetNoteMessageHeaderName      `json:"name"`
+	Namespace NotesProviderInterfaceGetNoteMessageHeaderNamespace `json:"namespace"`
+	Version   NotesProviderInterfaceGetNoteMessageHeaderVersion   `json:"version"`
+}
+
+// NotesProviderInterfaceGetNoteResponseMessage: A note and its plain-text body.
+type NotesProviderInterfaceGetNoteResponseMessage struct {
+	Body string      `json:"body"`
+	Note NoteSummary `json:"note"`
+}
+
+// NotesProviderInterfaceGetNoteResponseMessageEnvelope: The `get-note-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/notes-provider` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type NotesProviderInterfaceGetNoteResponseMessageEnvelope struct {
+	Body NotesProviderInterfaceGetNoteResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           NotesProviderInterfaceGetNoteResponseMessageHeader `json:"header"`
+}
+
+// NotesProviderInterfaceGetNoteResponseMessageHeader: Identifies this capability message.
+type NotesProviderInterfaceGetNoteResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      NotesProviderInterfaceGetNoteResponseMessageHeaderName      `json:"name"`
+	Namespace NotesProviderInterfaceGetNoteResponseMessageHeaderNamespace `json:"namespace"`
+	Version   NotesProviderInterfaceGetNoteResponseMessageHeaderVersion   `json:"version"`
+}
+
+// NotesProviderInterfaceListNoteFoldersMessage: List note folders.
+type NotesProviderInterfaceListNoteFoldersMessage struct {
+	// Opaque next-page cursor.
+	Cursor *string `json:"cursor,omitempty"`
+}
+
+// NotesProviderInterfaceListNoteFoldersMessageEnvelope: The `list-note-folders` message (version 1.0) of the `port1/systems/zero/capability-interfaces/notes-provider` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type NotesProviderInterfaceListNoteFoldersMessageEnvelope struct {
+	Body NotesProviderInterfaceListNoteFoldersMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           NotesProviderInterfaceListNoteFoldersMessageHeader `json:"header"`
+}
+
+// NotesProviderInterfaceListNoteFoldersMessageHeader: Identifies this capability message.
+type NotesProviderInterfaceListNoteFoldersMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      NotesProviderInterfaceListNoteFoldersMessageHeaderName      `json:"name"`
+	Namespace NotesProviderInterfaceListNoteFoldersMessageHeaderNamespace `json:"namespace"`
+	Version   NotesProviderInterfaceListNoteFoldersMessageHeaderVersion   `json:"version"`
+}
+
+// NotesProviderInterfaceListNoteFoldersResponseMessage: List note folders.
+type NotesProviderInterfaceListNoteFoldersResponseMessage struct {
+	Folders    []NoteFolder `json:"folders"`
+	NextCursor *string      `json:"nextCursor,omitempty"`
+}
+
+// NotesProviderInterfaceListNoteFoldersResponseMessageEnvelope: The `list-note-folders-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/notes-provider` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type NotesProviderInterfaceListNoteFoldersResponseMessageEnvelope struct {
+	Body NotesProviderInterfaceListNoteFoldersResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                    `json:"correlationToken,omitempty"`
+	Header           NotesProviderInterfaceListNoteFoldersResponseMessageHeader `json:"header"`
+}
+
+// NotesProviderInterfaceListNoteFoldersResponseMessageHeader: Identifies this capability message.
+type NotesProviderInterfaceListNoteFoldersResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                             `json:"id,omitempty"`
+	Name      NotesProviderInterfaceListNoteFoldersResponseMessageHeaderName      `json:"name"`
+	Namespace NotesProviderInterfaceListNoteFoldersResponseMessageHeaderNamespace `json:"namespace"`
+	Version   NotesProviderInterfaceListNoteFoldersResponseMessageHeaderVersion   `json:"version"`
+}
+
+// NotesProviderInterfaceListNotesMessage: List note summaries.
+type NotesProviderInterfaceListNotesMessage struct {
+	// Opaque next-page cursor.
+	Cursor *string `json:"cursor,omitempty"`
+	// Select a folder returned by list-note-folders.
+	FolderID *string `json:"folderId,omitempty"`
+}
+
+// NotesProviderInterfaceListNotesMessageEnvelope: The `list-notes` message (version 1.0) of the `port1/systems/zero/capability-interfaces/notes-provider` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type NotesProviderInterfaceListNotesMessageEnvelope struct {
+	Body NotesProviderInterfaceListNotesMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                      `json:"correlationToken,omitempty"`
+	Header           NotesProviderInterfaceListNotesMessageHeader `json:"header"`
+}
+
+// NotesProviderInterfaceListNotesMessageHeader: Identifies this capability message.
+type NotesProviderInterfaceListNotesMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                               `json:"id,omitempty"`
+	Name      NotesProviderInterfaceListNotesMessageHeaderName      `json:"name"`
+	Namespace NotesProviderInterfaceListNotesMessageHeaderNamespace `json:"namespace"`
+	Version   NotesProviderInterfaceListNotesMessageHeaderVersion   `json:"version"`
+}
+
+// NotesProviderInterfaceListNotesResponseMessage: List note summaries.
+type NotesProviderInterfaceListNotesResponseMessage struct {
+	NextCursor *string       `json:"nextCursor,omitempty"`
+	Notes      []NoteSummary `json:"notes"`
+}
+
+// NotesProviderInterfaceListNotesResponseMessageEnvelope: The `list-notes-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/notes-provider` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type NotesProviderInterfaceListNotesResponseMessageEnvelope struct {
+	Body NotesProviderInterfaceListNotesResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                              `json:"correlationToken,omitempty"`
+	Header           NotesProviderInterfaceListNotesResponseMessageHeader `json:"header"`
+}
+
+// NotesProviderInterfaceListNotesResponseMessageHeader: Identifies this capability message.
+type NotesProviderInterfaceListNotesResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                       `json:"id,omitempty"`
+	Name      NotesProviderInterfaceListNotesResponseMessageHeaderName      `json:"name"`
+	Namespace NotesProviderInterfaceListNotesResponseMessageHeaderNamespace `json:"namespace"`
+	Version   NotesProviderInterfaceListNotesResponseMessageHeaderVersion   `json:"version"`
+}
+
+// NotificationCapabilityInterfaceConfiguration: Limits and defaults for the notification capability interface, which schedules, triggers and delivers notifications to users.
+type NotificationCapabilityInterfaceConfiguration struct {
+	// Default priority for notifications
+	DefaultPriority NotificationCapabilityInterfaceConfigurationDefaultPriority `json:"defaultPriority"`
+	// Maximum length of notification body text
+	MaxBodyLength int64 `json:"maxBodyLength"`
+	// Maximum length of notification titles
+	MaxTitleLength int64 `json:"maxTitleLength"`
+	// Supported notification channels
+	SupportedChannels []NotificationCapabilityInterfaceConfigurationSupportedChannelsItem `json:"supportedChannels"`
+}
+
 // NotificationConditions: Conditions for triggering a notification
 type NotificationConditions struct {
 	// Data that must match for the event to trigger
@@ -4315,7 +7969,19 @@ type NotificationConditions struct {
 	TimeWindow *NotificationTimeWindow `json:"timeWindow,omitempty"`
 }
 
-// NotificationInterfaceNotificationMessage is generated from the Port OS contract.
+// NotificationConfiguration: Notifications can be triggered immediately or scheduled. Follow notification events to connect the delivery flow to the rest of an integration.
+type NotificationConfiguration struct {
+	// Default priority for notifications
+	DefaultPriority NotificationConfigurationDefaultPriority `json:"defaultPriority"`
+	// Maximum length of notification body text
+	MaxBodyLength int64 `json:"maxBodyLength"`
+	// Maximum length of notification titles
+	MaxTitleLength int64 `json:"maxTitleLength"`
+	// Supported notification channels
+	SupportedChannels []NotificationConfigurationSupportedChannelsItem `json:"supportedChannels"`
+}
+
+// NotificationInterfaceNotificationMessage: A notification delivered to target users, with its title, body, priority and delivery channels.
 type NotificationInterfaceNotificationMessage struct {
 	// Notification body text
 	Body string `json:"body"`
@@ -4337,12 +8003,22 @@ type NotificationInterfaceNotificationMessage struct {
 type NotificationInterfaceNotificationMessageEnvelope struct {
 	Body NotificationInterfaceNotificationMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           NotificationInterfaceNotificationMessageHeader `json:"header"`
 }
 
-// NotificationInterfaceNotificationScheduleMessage is generated from the Port OS contract.
+// NotificationInterfaceNotificationMessageHeader: Identifies this capability message.
+type NotificationInterfaceNotificationMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      NotificationInterfaceNotificationMessageHeaderName      `json:"name"`
+	Namespace NotificationInterfaceNotificationMessageHeaderNamespace `json:"namespace"`
+	Version   NotificationInterfaceNotificationMessageHeaderVersion   `json:"version"`
+}
+
+// NotificationInterfaceNotificationScheduleMessage: Schedule recurring or future push notifications.
 type NotificationInterfaceNotificationScheduleMessage struct {
 	// Whether the schedule is enabled
 	Enabled      *bool                `json:"enabled,omitempty"`
@@ -4356,12 +8032,22 @@ type NotificationInterfaceNotificationScheduleMessage struct {
 type NotificationInterfaceNotificationScheduleMessageEnvelope struct {
 	Body NotificationInterfaceNotificationScheduleMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                `json:"correlationToken,omitempty"`
+	Header           NotificationInterfaceNotificationScheduleMessageHeader `json:"header"`
 }
 
-// NotificationInterfaceNotificationTriggerMessage is generated from the Port OS contract.
+// NotificationInterfaceNotificationScheduleMessageHeader: Identifies this capability message.
+type NotificationInterfaceNotificationScheduleMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                         `json:"id,omitempty"`
+	Name      NotificationInterfaceNotificationScheduleMessageHeaderName      `json:"name"`
+	Namespace NotificationInterfaceNotificationScheduleMessageHeaderNamespace `json:"namespace"`
+	Version   NotificationInterfaceNotificationScheduleMessageHeaderVersion   `json:"version"`
+}
+
+// NotificationInterfaceNotificationTriggerMessage: Trigger a push notification immediately or when conditions are met.
 type NotificationInterfaceNotificationTriggerMessage struct {
 	Conditions   *NotificationConditions `json:"conditions,omitempty"`
 	Notification NotificationPayload     `json:"notification"`
@@ -4376,9 +8062,19 @@ type NotificationInterfaceNotificationTriggerMessage struct {
 type NotificationInterfaceNotificationTriggerMessageEnvelope struct {
 	Body NotificationInterfaceNotificationTriggerMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           NotificationInterfaceNotificationTriggerMessageHeader `json:"header"`
+}
+
+// NotificationInterfaceNotificationTriggerMessageHeader: Identifies this capability message.
+type NotificationInterfaceNotificationTriggerMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      NotificationInterfaceNotificationTriggerMessageHeaderName      `json:"name"`
+	Namespace NotificationInterfaceNotificationTriggerMessageHeaderNamespace `json:"namespace"`
+	Version   NotificationInterfaceNotificationTriggerMessageHeaderVersion   `json:"version"`
 }
 
 // NotificationInterval: Interval between notifications
@@ -4424,16 +8120,54 @@ type NotificationTimeWindow struct {
 	StartTime *string `json:"startTime,omitempty"`
 }
 
+// O3ConcMeasInterfaceConfiguration is generated from the Port OS contract.
+type O3ConcMeasInterfaceConfiguration struct {
+}
+
+// O3ConcMeasInterfaceMeasuredValueAttribute: The ozone concentration the sensor measures, with its unit.
+type O3ConcMeasInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
 // OAuth2ConnectionData is generated from the Port OS contract.
 type OAuth2ConnectionData struct {
 	// The OAuth2 client ID
 	ClientID string `json:"clientId"`
 	// The OAuth2 client secret
-	ClientSecret string `json:"clientSecret"`
+	ClientSecret *string `json:"clientSecret,omitempty"`
 	// The OAuth2 redirect URI
 	RedirectURI string `json:"redirectUri"`
 	// The OAuth2 token endpoint URL used for token exchange and refresh
 	TokenURL *string `json:"tokenUrl,omitempty"`
+}
+
+// OAuthAuthorizationClient: Registration display identity bound to a valid pending authorization request. Display names are client claims, not a verification badge.
+type OAuthAuthorizationClient struct {
+	// The registered OAuth client identifier.
+	ClientID string `json:"client_id"`
+	// Display name captured from the client registration, including CIMD metadata.
+	ClientName string `json:"client_name"`
+}
+
+// OAuthAuthorizationServerMetadata is generated from the Port OS contract.
+type OAuthAuthorizationServerMetadata struct {
+	AuthorizationEndpoint                      string                                                              `json:"authorization_endpoint"`
+	AuthorizationResponseIssParameterSupported *bool                                                               `json:"authorization_response_iss_parameter_supported,omitempty"`
+	ClientIDMetadataDocumentSupported          *bool                                                               `json:"client_id_metadata_document_supported,omitempty"`
+	CodeChallengeMethodsSupported              []OAuthAuthorizationServerMetadataCodeChallengeMethodsSupportedItem `json:"code_challenge_methods_supported,omitempty"`
+	// The RFC 8628 device authorization endpoint.
+	DeviceAuthorizationEndpoint string `json:"device_authorization_endpoint"`
+	// JWS algorithms a DPoP proof may be signed with (RFC 9449 section 5.1).
+	DPoPSigningAlgValuesSupported []string `json:"dpop_signing_alg_values_supported"`
+	Issuer                        string   `json:"issuer"`
+	JWKSURI                       *string  `json:"jwks_uri,omitempty"`
+	// Advertised when new anonymous registration is enabled; omitted when disabled.
+	RegistrationEndpoint              *string  `json:"registration_endpoint,omitempty"`
+	RevocationEndpoint                string   `json:"revocation_endpoint"`
+	ScopesSupported                   []string `json:"scopes_supported"`
+	TokenEndpoint                     string   `json:"token_endpoint"`
+	TokenEndpointAuthMethodsSupported []string `json:"token_endpoint_auth_methods_supported,omitempty"`
 }
 
 // OAuthClient: An OAuth 2.0 client registration conforming to RFC 7591 with Port OS extensions.
@@ -4454,11 +8188,12 @@ type OAuthClient struct {
 	Contacts []string `json:"contacts,omitempty"`
 	// The timestamp when the OAuth client was created (Port OS specific field)
 	CreatedAt *string `json:"createdAt,omitempty"`
-	// An array of OAuth 2.0 grant type strings that the client can use at the token endpoint. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	// Opaque strong entity tag for optimistic concurrency.
+	Etag string `json:"etag"`
+	// An array of OAuth 2.0 grant type strings that the client can use at the token endpoint. The token endpoint refuses any other grant with `unauthorized_client`, and a refresh token is issued only to a client that registered refresh_token. Registration stores authorization_code and refresh_token (client_credentials for a private_key_jwt client) when the request omits grant types; a stored client with an empty list may use only authorization_code (the RFC 7591 default). See https://datatracker.ietf.org/doc/html/rfc7591#section-2
 	GrantTypes []OAuthClientGrantTypesItem `json:"grantTypes,omitempty"`
 	// Stable query result identifier for the OAuth client. Mirrors clientId.
-	ID *string `json:"id,omitempty"`
-	// The client's JSON Web Key Set document value, which contains the client's public keys. This parameter is intended to be used by clients that cannot use the "jwks_uri" parameter, such as native clients that cannot host public URLs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	ID   string           `json:"id"`
 	JWKS *OAuthClientJwks `json:"jwks,omitempty"`
 	// A URL string referencing the client's JSON Web Key (JWK) Set document, which contains the client's public keys. These keys can be used by higher-level protocols that use signing or encryption. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
 	JWKSURI *string `json:"jwksUri,omitempty"`
@@ -4472,9 +8207,11 @@ type OAuthClient struct {
 	PolicyURILocalized map[string]string `json:"policyUriLocalized,omitempty"`
 	// An array of redirection URI strings for use in redirect-based flows such as the authorization code and implicit flows. Clients using these flows must register their redirection URI values. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
 	RedirectUris []string `json:"redirectUris,omitempty"`
+	// Whether this client requires PKCE.
+	RequiresPKCE *bool `json:"requiresPkce,omitempty"`
 	// An array of OAuth 2.0 response type strings that the client can use at the authorization endpoint. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
 	ResponseTypes []OAuthClientResponseTypesItem `json:"responseTypes,omitempty"`
-	// A string containing a space-separated list of scope values that the client can use when requesting access tokens. Valid scopes are: endpoint:read, endpoint:write, message:read, message:send, secret:read, secret:write, flow:read, flow:write, flow:trigger, principal:read, principal:write, subscription:read, subscription:write, access-control-rule:read, access-control-rule:write. Scopes are mapped to Cedar permissions (e.g., "endpoint:read" maps to "endpoint.read"). See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	// A string containing a space-separated list of scope values that the client can use when requesting access tokens. Valid scopes are: endpoint:read, endpoint:write, message:read, message:send, secret:read, secret:write, principal:read, principal:write, subscription:read, subscription:write, access-control-rule:read, access-control-rule:write. Scopes are mapped to Cedar permissions (e.g., "endpoint:read" maps to "endpoint.read"). See https://datatracker.ietf.org/doc/html/rfc7591#section-2
 	Scope *string `json:"scope,omitempty"`
 	// List of OAuth scopes that this client can request (array representation of scope). This is a convenience field that represents the space-separated scope string as an array. Scopes are mapped to Cedar permissions (e.g., "endpoint:read" maps to "endpoint.read").
 	Scopes []OAuthScope `json:"scopes,omitempty"`
@@ -4500,124 +8237,18 @@ type OAuthClientJwks struct {
 	Keys []map[string]any `json:"keys"`
 }
 
-// OAuthClientRegistrationRequest: Request payload for registering a new OAuth 2.0 client per RFC 7591.
-type OAuthClientRegistrationRequest struct {
-	// An array of authorized JavaScript origin strings. When set, the server validates the Origin header on token requests against this list. Origins are scheme + host (+ optional port), with no path.
-	AllowedOrigins []string `json:"allowedOrigins,omitempty"`
-	// A human-readable string name of the client to be presented to the end-user during authorization. If omitted, the authorization server may display the raw "client_id" value to the end-user instead. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	ClientName string `json:"clientName"`
-	// A URL string of a web page providing information about the client. If present, the server should display this URL to the end-user in a clickable fashion. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	ClientURI *string `json:"clientUri,omitempty"`
-	// Localized versions of the client URI using language tags as keys (BCP 47 format). The keys are language tags and values are the localized URIs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	ClientURILocalized map[string]string `json:"clientUriLocalized,omitempty"`
-	// An array of strings representing ways to contact people responsible for this client, typically email addresses. The authorization server may make these contact addresses available to end-users for support requests for the client. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	Contacts []string `json:"contacts,omitempty"`
-	// An array of OAuth 2.0 grant type strings that the client can use at the token endpoint. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	GrantTypes []OAuthClientRegistrationRequestGrantTypesItem `json:"grantTypes,omitempty"`
-	// The client's JSON Web Key Set document value, which contains the client's public keys. This parameter is intended to be used by clients that cannot use the "jwks_uri" parameter, such as native clients that cannot host public URLs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	JWKS *OAuthClientRegistrationRequestJwks `json:"jwks,omitempty"`
-	// A URL string referencing the client's JSON Web Key (JWK) Set document, which contains the client's public keys. These keys can be used by higher-level protocols that use signing or encryption. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	JWKSURI *string `json:"jwksUri,omitempty"`
-	// A URL string that references a logo for the client. If present, the server should display this image to the end-user during approval. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	LogoURI *string `json:"logoUri,omitempty"`
-	// Localized versions of the logo URI using language tags as keys (BCP 47 format). The keys are language tags and values are the localized logo URIs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	LogoURILocalized map[string]string `json:"logoUriLocalized,omitempty"`
-	// A URL string that points to a human-readable privacy policy document that describes how the deployment organization collects, uses, retains, and discloses personal data. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	PolicyURI *string `json:"policyUri,omitempty"`
-	// Localized versions of the privacy policy URI using language tags as keys (BCP 47 format). The keys are language tags and values are the localized privacy policy URIs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	PolicyURILocalized map[string]string `json:"policyUriLocalized,omitempty"`
-	// An array of redirection URI strings for use in redirect-based flows such as the authorization code and implicit flows. Clients using these flows must register their redirection URI values. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	RedirectUris []string `json:"redirectUris,omitempty"`
-	// An array of OAuth 2.0 response type strings that the client can use at the authorization endpoint. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	ResponseTypes []OAuthClientRegistrationRequestResponseTypesItem `json:"responseTypes,omitempty"`
-	// A string containing a space-separated list of scope values that the client can use when requesting access tokens. This is a convenience field that represents the scopes array as a space-separated string. If both scope and scopes are provided, scopes takes precedence. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	Scope *string `json:"scope,omitempty"`
-	// List of OAuth scopes that this client can request. This is the primary field for specifying scopes. Scopes are mapped to Cedar permissions (e.g., "endpoint:read" maps to "endpoint.read"). See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	Scopes []OAuthScope `json:"scopes,omitempty"`
-	// A unique identifier string assigned by the client developer or software publisher used by registration endpoints to identify the client software to be dynamically registered. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	SoftwareID *string `json:"softwareId,omitempty"`
-	// A version identifier string for the client software identified by "software_id". The value of the "software_version" should change on any update to the client software identified by the same "software_id". See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	SoftwareVersion *string `json:"softwareVersion,omitempty"`
-	// A string indicating the requested authentication method for the token endpoint. Values defined by this specification are "client_secret_post", "client_secret_basic", "client_secret_jwt", "private_key_jwt", and "none". See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	TokenEndpointAuthMethod *OAuthClientRegistrationRequestTokenEndpointAuthMethod `json:"tokenEndpointAuthMethod,omitempty"`
-	// A string containing a JWS signing algorithm (alg value) that MUST be used for signing the JWT used to authenticate the client at the token endpoint for the "private_key_jwt" and "client_secret_jwt" authentication methods. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	TokenEndpointAuthSigningAlg *OAuthClientRegistrationRequestTokenEndpointAuthSigningAlg `json:"tokenEndpointAuthSigningAlg,omitempty"`
-	// A URL string that points to a human-readable terms of service document for the client that describes a contractual relationship between the end-user and the client that the end-user accepts when authorizing the client. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	TosURI *string `json:"tosUri,omitempty"`
-	// Localized versions of the terms of service URI using language tags as keys (BCP 47 format). The keys are language tags and values are the localized terms of service URIs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	TosURILocalized map[string]string `json:"tosUriLocalized,omitempty"`
-}
-
-// OAuthClientRegistrationRequestJwks: The client's JSON Web Key Set document value, which contains the client's public keys. This parameter is intended to be used by clients that cannot use the "jwks_uri" parameter, such as native clients that cannot host public URLs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-type OAuthClientRegistrationRequestJwks struct {
-	// The JSON Web Keys (RFC 7517) of the set.
-	Keys []map[string]any `json:"keys"`
-}
-
 // OAuthClientSecretInfo: Active masked OAuth client secret metadata. No plaintext or hash is returned.
 type OAuthClientSecretInfo struct {
 	// Full OAuth client identifier.
 	ClientID string `json:"clientId"`
 	// Creation timestamp, or an empty string when not recorded.
 	CreatedAt string `json:"createdAt"`
+	// Strong entity tag of this immutable secret metadata.
+	Etag string `json:"etag"`
 	// Opaque child identifier scoped to the selected OAuth client.
 	ID string `json:"id"`
 	// Masked preview that cannot be used to authenticate.
 	MaskedPreview string `json:"maskedPreview"`
-}
-
-// OAuthClientUpdateRequest: Request payload for updating an existing OAuth 2.0 client registration.
-type OAuthClientUpdateRequest struct {
-	// An array of authorized JavaScript origin strings. When set, the server validates the Origin header on token requests against this list. Origins are scheme + host (+ optional port), with no path.
-	AllowedOrigins []string `json:"allowedOrigins,omitempty"`
-	// A human-readable string name of the client to be presented to the end-user during authorization. If omitted, the authorization server may display the raw "client_id" value to the end-user instead. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	ClientName *string `json:"clientName,omitempty"`
-	// A URL string of a web page providing information about the client. If present, the server should display this URL to the end-user in a clickable fashion. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	ClientURI *string `json:"clientUri,omitempty"`
-	// Localized versions of the client URI using language tags as keys (BCP 47 format). The keys are language tags and values are the localized URIs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	ClientURILocalized map[string]string `json:"clientUriLocalized,omitempty"`
-	// An array of strings representing ways to contact people responsible for this client, typically email addresses. The authorization server may make these contact addresses available to end-users for support requests for the client. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	Contacts []string `json:"contacts,omitempty"`
-	// An array of OAuth 2.0 grant type strings that the client can use at the token endpoint. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	GrantTypes []OAuthClientUpdateRequestGrantTypesItem `json:"grantTypes,omitempty"`
-	// The client's JSON Web Key Set document value, which contains the client's public keys. This parameter is intended to be used by clients that cannot use the "jwks_uri" parameter, such as native clients that cannot host public URLs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	JWKS *OAuthClientUpdateRequestJwks `json:"jwks,omitempty"`
-	// A URL string referencing the client's JSON Web Key (JWK) Set document, which contains the client's public keys. These keys can be used by higher-level protocols that use signing or encryption. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	JWKSURI *string `json:"jwksUri,omitempty"`
-	// A URL string that references a logo for the client. If present, the server should display this image to the end-user during approval. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	LogoURI *string `json:"logoUri,omitempty"`
-	// Localized versions of the logo URI using language tags as keys (BCP 47 format). The keys are language tags and values are the localized logo URIs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	LogoURILocalized map[string]string `json:"logoUriLocalized,omitempty"`
-	// A URL string that points to a human-readable privacy policy document that describes how the deployment organization collects, uses, retains, and discloses personal data. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	PolicyURI *string `json:"policyUri,omitempty"`
-	// Localized versions of the privacy policy URI using language tags as keys (BCP 47 format). The keys are language tags and values are the localized privacy policy URIs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	PolicyURILocalized map[string]string `json:"policyUriLocalized,omitempty"`
-	// An array of redirection URI strings for use in redirect-based flows such as the authorization code and implicit flows. Clients using these flows must register their redirection URI values. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	RedirectUris []string `json:"redirectUris,omitempty"`
-	// An array of OAuth 2.0 response type strings that the client can use at the authorization endpoint. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	ResponseTypes []OAuthClientUpdateRequestResponseTypesItem `json:"responseTypes,omitempty"`
-	// A string containing a space-separated list of scope values that the client can use when requesting access tokens. This is a convenience field that represents the scopes array as a space-separated string. If both scope and scopes are provided, scopes takes precedence. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	Scope *string `json:"scope,omitempty"`
-	// List of OAuth scopes that this client can request. This is the primary field for specifying scopes. Scopes are mapped to Cedar permissions (e.g., "endpoint:read" maps to "endpoint.read"). See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	Scopes []OAuthScope `json:"scopes,omitempty"`
-	// A unique identifier string assigned by the client developer or software publisher used by registration endpoints to identify the client software to be dynamically registered. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	SoftwareID *string `json:"softwareId,omitempty"`
-	// A version identifier string for the client software identified by "software_id". The value of the "software_version" should change on any update to the client software identified by the same "software_id". See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	SoftwareVersion *string `json:"softwareVersion,omitempty"`
-	// A string indicating the requested authentication method for the token endpoint. Values defined by this specification are "client_secret_post", "client_secret_basic", "client_secret_jwt", "private_key_jwt", and "none". See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	TokenEndpointAuthMethod *OAuthClientUpdateRequestTokenEndpointAuthMethod `json:"tokenEndpointAuthMethod,omitempty"`
-	// A string containing a JWS signing algorithm (alg value) that MUST be used for signing the JWT used to authenticate the client at the token endpoint for the "private_key_jwt" and "client_secret_jwt" authentication methods. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	TokenEndpointAuthSigningAlg *OAuthClientUpdateRequestTokenEndpointAuthSigningAlg `json:"tokenEndpointAuthSigningAlg,omitempty"`
-	// A URL string that points to a human-readable terms of service document for the client that describes a contractual relationship between the end-user and the client that the end-user accepts when authorizing the client. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-	TosURI *string `json:"tosUri,omitempty"`
-	// Localized versions of the terms of service URI using language tags as keys (BCP 47 format). The keys are language tags and values are the localized terms of service URIs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2.2
-	TosURILocalized map[string]string `json:"tosUriLocalized,omitempty"`
-}
-
-// OAuthClientUpdateRequestJwks: The client's JSON Web Key Set document value, which contains the client's public keys. This parameter is intended to be used by clients that cannot use the "jwks_uri" parameter, such as native clients that cannot host public URLs. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
-type OAuthClientUpdateRequestJwks struct {
-	// The JSON Web Keys (RFC 7517) of the set.
-	Keys []map[string]any `json:"keys"`
 }
 
 // OAuthErrorResponse: Standard OAuth 2.0 error response format. Used for error responses in OAuth-related endpoints.
@@ -4626,6 +8257,18 @@ type OAuthErrorResponse struct {
 	Error OAuthErrorResponseError `json:"error"`
 	// Human-readable description of the error
 	ErrorDescription string `json:"error_description"`
+}
+
+// OAuthProtectedResourceMetadata is generated from the Port OS contract.
+type OAuthProtectedResourceMetadata struct {
+	// Authorization servers that can issue tokens for this resource
+	AuthorizationServers []string `json:"authorization_servers,omitempty"`
+	// Methods supported for presenting bearer tokens
+	BearerMethodsSupported []string `json:"bearer_methods_supported,omitempty"`
+	// The protected resource identifier
+	Resource *string `json:"resource,omitempty"`
+	// Scopes supported by this resource
+	ScopesSupported []string `json:"scopes_supported,omitempty"`
 }
 
 // OAuthProtocolError is generated from the Port OS contract.
@@ -4641,81 +8284,150 @@ type OauthClientCredentialSecret struct {
 	// The OAuth client ID
 	ClientID string `json:"clientId"`
 	// The OAuth client secret
-	ClientSecret string `json:"clientSecret"`
+	ClientSecret *string `json:"clientSecret,omitempty"`
 	// The quoted strong entity tag of the secret, derived from its stored version
 	//
 	// Read-only: set by the server.
 	Etag *string `json:"etag,omitempty"`
-	// The unique identifier for the secret
-	ID    string     `json:"id"`
+	// Server-assigned identifier; omit to create, name an existing secret to replace
+	ID *string `json:"id,omitempty"`
+	// Read-only: set by the server.
 	Owner *Principal `json:"owner,omitempty"`
 	// The owner ID of the secret
+	//
+	// Read-only: set by the server.
 	OwnerID *string `json:"ownerId,omitempty"`
-	// The secret type
-	Type string `json:"type"`
+	// The canonical secret discriminator
+	Type OauthClientCredentialSecretType `json:"type"`
 }
 
 // OauthTokenSecret is generated from the Port OS contract.
 type OauthTokenSecret struct {
 	// The OAuth access token
-	AccessToken string `json:"accessToken"`
+	AccessToken *string `json:"accessToken,omitempty"`
 	// The quoted strong entity tag of the secret, derived from its stored version
 	//
 	// Read-only: set by the server.
 	Etag *string `json:"etag,omitempty"`
 	// The token expiration time in seconds
 	ExpiresIn int64 `json:"expiresIn"`
-	// The unique identifier for the secret
-	ID    string     `json:"id"`
+	// Server-assigned identifier; omit to create, name an existing secret to replace
+	ID *string `json:"id,omitempty"`
+	// Read-only: set by the server.
 	Owner *Principal `json:"owner,omitempty"`
 	// The owner ID of the secret
+	//
+	// Read-only: set by the server.
 	OwnerID *string `json:"ownerId,omitempty"`
 	// A set of custom metadata that the plugin uses and attaches to the token, this is meant specifically for the plugin to use.
 	PluginCustomMetadata map[string]any `json:"pluginCustomMetadata,omitempty"`
 	// The OAuth refresh token
-	RefreshToken string `json:"refreshToken"`
+	RefreshToken *string `json:"refreshToken,omitempty"`
 	// The OAuth scopes
 	Scopes string `json:"scopes"`
-	// The secret type
-	Type string `json:"type"`
+	// The canonical secret discriminator
+	Type OauthTokenSecretType `json:"type"`
 }
 
-// OvenModeAttribute is generated from the Port OS contract.
+// OvenInterfaceConfiguration is generated from the Port OS contract.
+type OvenInterfaceConfiguration struct {
+}
+
+// OvenInterfaceModeAttribute: The cooking mode the oven is in. Mode names are the provider's own, for example Bake or Broil.
+type OvenInterfaceModeAttribute struct {
+	Value string `json:"value"`
+}
+
+// OvenInterfaceOperationalStateAttribute: The current operational state of the oven.
+type OvenInterfaceOperationalStateAttribute struct {
+	Value OperationalState `json:"value"`
+}
+
+// OvenInterfaceSetTargetTemperatureMessage: Set the temperature the oven should reach.
+type OvenInterfaceSetTargetTemperatureMessage struct {
+	TargetSetpoint TemperatureSetpoint `json:"targetSetpoint"`
+}
+
+// OvenInterfaceSetTargetTemperatureMessageEnvelope: The `set-target-temperature` message (version 1.0) of the `port1/systems/zero/capability-interfaces/oven` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type OvenInterfaceSetTargetTemperatureMessageEnvelope struct {
+	Body OvenInterfaceSetTargetTemperatureMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           OvenInterfaceSetTargetTemperatureMessageHeader `json:"header"`
+}
+
+// OvenInterfaceSetTargetTemperatureMessageHeader: Identifies this capability message.
+type OvenInterfaceSetTargetTemperatureMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      OvenInterfaceSetTargetTemperatureMessageHeaderName      `json:"name"`
+	Namespace OvenInterfaceSetTargetTemperatureMessageHeaderNamespace `json:"namespace"`
+	Version   OvenInterfaceSetTargetTemperatureMessageHeaderVersion   `json:"version"`
+}
+
+// OvenInterfaceStopMessage: Stop the current operation of the selected oven or oven cavity. The target must advertise this command. Provider acceptance does not prove the oven has stopped; read its operational-state to verify.
+type OvenInterfaceStopMessage struct {
+}
+
+// OvenInterfaceStopMessageEnvelope: The `stop` message (version 1.0) of the `port1/systems/zero/capability-interfaces/oven` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type OvenInterfaceStopMessageEnvelope struct {
+	Body OvenInterfaceStopMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                        `json:"correlationToken,omitempty"`
+	Header           OvenInterfaceStopMessageHeader `json:"header"`
+}
+
+// OvenInterfaceStopMessageHeader: Identifies this capability message.
+type OvenInterfaceStopMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                 `json:"id,omitempty"`
+	Name      OvenInterfaceStopMessageHeaderName      `json:"name"`
+	Namespace OvenInterfaceStopMessageHeaderNamespace `json:"namespace"`
+	Version   OvenInterfaceStopMessageHeaderVersion   `json:"version"`
+}
+
+// OvenInterfaceTargetTemperatureAttribute: The temperature the oven is set to reach. The scale is the one the device reports its setpoint in.
+type OvenInterfaceTargetTemperatureAttribute struct {
+	Scale OvenInterfaceTargetTemperatureAttributeScale `json:"scale"`
+	Value float64                                      `json:"value"`
+}
+
+// OvenInterfaceTemperatureAttribute: The oven's current temperature, in the scale the device reports (Celsius or Fahrenheit).
+type OvenInterfaceTemperatureAttribute struct {
+	Scale OvenInterfaceTemperatureAttributeScale `json:"scale"`
+	// Temperature in the reported scale
+	Value float64 `json:"value"`
+}
+
+// OvenModeAttribute: The cooking mode the oven is in. Mode names are the provider's own, for example Bake or Broil.
 type OvenModeAttribute struct {
 	Value string `json:"value"`
 }
 
-// OvenOperationalStateAttribute is generated from the Port OS contract.
+// OvenOperationalStateAttribute: The current operational state of the oven.
 type OvenOperationalStateAttribute struct {
-	// Operational state of a device. RETURNING_TO_DOCK means a robot is driving back to its dock; DOCKED means it is on the dock and not charging; DOCK_MAINTENANCE means it is on the dock while the dock services it (emptying the dust bin, washing or drying the mop), and it does not start cleaning until that finishes.
+	// Operational state of a device. DOCKED is on the dock and not charging; DOCK_MAINTENANCE is on the dock while it services the robot; GOING_TO_POINT is driving to a requested map point.
 	Value OvenOperationalStateAttributeValue `json:"value"`
 }
 
-// OvenSetTargetTemperatureMessage is generated from the Port OS contract.
-type OvenSetTargetTemperatureMessage struct {
-	// A temperature setpoint with value and scale
-	TargetSetpoint OvenSetTargetTemperatureMessageTargetSetpoint `json:"targetSetpoint"`
-}
-
-// OvenSetTargetTemperatureMessageTargetSetpoint: A temperature setpoint with value and scale
-type OvenSetTargetTemperatureMessageTargetSetpoint struct {
-	Scale OvenSetTargetTemperatureMessageTargetSetpointScale `json:"scale"`
-	Value float64                                            `json:"value"`
-}
-
-// OvenTargetTemperatureAttribute is generated from the Port OS contract.
+// OvenTargetTemperatureAttribute: The temperature the oven is set to reach. The scale is the one the device reports its setpoint in.
 type OvenTargetTemperatureAttribute struct {
 	Scale OvenTargetTemperatureAttributeScale `json:"scale"`
 	Value float64                             `json:"value"`
 }
 
-// OvenTemperatureAttribute is generated from the Port OS contract.
+// OvenTemperatureAttribute: The oven's current temperature, in the scale the device reports (Celsius or Fahrenheit).
 type OvenTemperatureAttribute struct {
-	// Temperature in degrees Celsius
+	Scale OvenTemperatureAttributeScale `json:"scale"`
+	// Temperature in the reported scale
 	Value float64 `json:"value"`
 }
 
-// OzoneConcentrationSensorMeasuredValueAttribute is generated from the Port OS contract.
+// OzoneConcentrationSensorMeasuredValueAttribute: The ozone concentration the sensor measures, with its unit.
 type OzoneConcentrationSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit OzoneConcentrationSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -4731,6 +8443,26 @@ type OzoneConcentrationSensorMeasuredValueAttributeValue struct {
 	Value float64 `json:"value"`
 }
 
+// PM10ConcentrationMeasurementInterfaceConfiguration is generated from the Port OS contract.
+type PM10ConcentrationMeasurementInterfaceConfiguration struct {
+}
+
+// PM10ConcentrationMeasurementInterfaceMeasuredValueAttribute: The PM10 particle concentration the sensor measures, with its unit.
+type PM10ConcentrationMeasurementInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// PM25ConcentrationMeasurementInterfaceConfiguration is generated from the Port OS contract.
+type PM25ConcentrationMeasurementInterfaceConfiguration struct {
+}
+
+// PM25ConcentrationMeasurementInterfaceMeasuredValueAttribute: The PM2.5 particle concentration the sensor measures, with its unit.
+type PM25ConcentrationMeasurementInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
 // PaginationContext is generated from the Port OS contract.
 type PaginationContext struct {
 	// the maximum number of results to return.
@@ -4739,12 +8471,15 @@ type PaginationContext struct {
 	NextToken *string `json:"nextToken,omitempty"`
 }
 
-// PatchSubscriptionRequest: Edit display label only. Must be nonempty PLAIN value of at most 256 characters. Query, target, original host arguments and lifecycle are immutable through this operation.
-type PatchSubscriptionRequest struct {
-	Name TypeValue `json:"name"`
+// PaginationRequestContext is generated from the Port OS contract.
+type PaginationRequestContext struct {
+	// Maximum authorized matching endpoints in this page.
+	MaxResults *int64 `json:"maxResults,omitempty"`
+	// Opaque server-issued continuation token. Repeat the same query, page size, expansions, forceDeviceQuery setting, and authenticated grant. Modified, expired, or differently bound tokens return 400; restart without nextToken. Follow nextToken until absent, including empty pages.
+	NextToken *string `json:"nextToken,omitempty"`
 }
 
-// PercentageInterfaceAdjustPercentageMessage is generated from the Port OS contract.
+// PercentageInterfaceAdjustPercentageMessage: Raise or lower the percentage by an amount relative to its current value.
 type PercentageInterfaceAdjustPercentageMessage struct {
 	PercentageDelta float64 `json:"percentageDelta"`
 }
@@ -4753,12 +8488,31 @@ type PercentageInterfaceAdjustPercentageMessage struct {
 type PercentageInterfaceAdjustPercentageMessageEnvelope struct {
 	Body PercentageInterfaceAdjustPercentageMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           PercentageInterfaceAdjustPercentageMessageHeader `json:"header"`
 }
 
-// PercentageInterfaceSetPercentageMessage is generated from the Port OS contract.
+// PercentageInterfaceAdjustPercentageMessageHeader: Identifies this capability message.
+type PercentageInterfaceAdjustPercentageMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      PercentageInterfaceAdjustPercentageMessageHeaderName      `json:"name"`
+	Namespace PercentageInterfaceAdjustPercentageMessageHeaderNamespace `json:"namespace"`
+	Version   PercentageInterfaceAdjustPercentageMessageHeaderVersion   `json:"version"`
+}
+
+// PercentageInterfaceConfiguration is generated from the Port OS contract.
+type PercentageInterfaceConfiguration struct {
+}
+
+// PercentageInterfacePercentageAttribute: The percentage the device is set to.
+type PercentageInterfacePercentageAttribute struct {
+	Value float64 `json:"value"`
+}
+
+// PercentageInterfaceSetPercentageMessage: Set the percentage to a specific value.
 type PercentageInterfaceSetPercentageMessage struct {
 	Percentage float64 `json:"percentage"`
 }
@@ -4767,12 +8521,22 @@ type PercentageInterfaceSetPercentageMessage struct {
 type PercentageInterfaceSetPercentageMessageEnvelope struct {
 	Body PercentageInterfaceSetPercentageMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           PercentageInterfaceSetPercentageMessageHeader `json:"header"`
 }
 
-// PercentagePercentageAttribute is generated from the Port OS contract.
+// PercentageInterfaceSetPercentageMessageHeader: Identifies this capability message.
+type PercentageInterfaceSetPercentageMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      PercentageInterfaceSetPercentageMessageHeaderName      `json:"name"`
+	Namespace PercentageInterfaceSetPercentageMessageHeaderNamespace `json:"namespace"`
+	Version   PercentageInterfaceSetPercentageMessageHeaderVersion   `json:"version"`
+}
+
+// PercentagePercentageAttribute: The percentage the device is set to.
 type PercentagePercentageAttribute struct {
 	Value float64 `json:"value"`
 }
@@ -4792,25 +8556,152 @@ type Permission struct {
 // PersonalAccessTokenSecret is generated from the Port OS contract.
 type PersonalAccessTokenSecret struct {
 	// The access token
-	AccessToken string `json:"accessToken"`
+	AccessToken *string `json:"accessToken,omitempty"`
 	// The quoted strong entity tag of the secret, derived from its stored version
 	//
 	// Read-only: set by the server.
 	Etag *string `json:"etag,omitempty"`
-	// The unique identifier for the secret
-	ID    string     `json:"id"`
+	// Server-assigned identifier; omit to create, name an existing secret to replace
+	ID *string `json:"id,omitempty"`
+	// Read-only: set by the server.
 	Owner *Principal `json:"owner,omitempty"`
 	// The owner ID of the secret
+	//
+	// Read-only: set by the server.
 	OwnerID *string `json:"ownerId,omitempty"`
-	// The secret type
-	Type string `json:"type"`
+	// The canonical secret discriminator
+	Type PersonalAccessTokenSecretType `json:"type"`
 }
 
-// PetFeederInterfaceTriggerFeedMessage is generated from the Port OS contract.
+// PetFeederCallRepetitionsAttribute: How many times the feeder plays its recorded voice prompt when it feeds. 0 means the prompt is off.
+type PetFeederCallRepetitionsAttribute struct {
+	// Voice prompt plays per feeding (0-10).
+	Value int64 `json:"value"`
+}
+
+// PetFeederConfiguration: Pet feeders accept a command to trigger a feed. Use the command to start a feeding action from an interface or automation.
+type PetFeederConfiguration struct {
+	// Units trigger-feed accepts on this feeder. Omitted means every unit.
+	SupportedUnits []PetFeederConfigurationSupportedUnitsItem `json:"supportedUnits,omitempty"`
+}
+
+// PetFeederFeedStateAttribute: Whether the feeder is dispensing food now.
+type PetFeederFeedStateAttribute struct {
+	// Feeding status.
+	Value PetFeederFeedStateAttributeValue `json:"value"`
+}
+
+// PetFeederFoodLevelAttribute: How full the feeder's food container is, as a percentage from 0 (empty) to 100 (full).
+type PetFeederFoodLevelAttribute struct {
+	// Remaining food as a percentage of the container (0-100).
+	Percent int64 `json:"percent"`
+}
+
+// PetFeederFoodWeightAttribute: The weight of food remaining in the feeder, in grams.
+type PetFeederFoodWeightAttribute struct {
+	// Remaining food in grams.
+	Grams int64 `json:"grams"`
+}
+
+// PetFeederInterfaceCallRepetitionsAttribute: How many times the feeder plays its recorded voice prompt when it feeds. 0 means the prompt is off.
+type PetFeederInterfaceCallRepetitionsAttribute struct {
+	// Voice prompt plays per feeding (0-10).
+	Value int64 `json:"value"`
+}
+
+// PetFeederInterfaceConfiguration is generated from the Port OS contract.
+type PetFeederInterfaceConfiguration struct {
+	// Units trigger-feed accepts on this feeder. Omitted means every unit.
+	SupportedUnits []PetFeederInterfaceConfigurationSupportedUnitsItem `json:"supportedUnits,omitempty"`
+}
+
+// PetFeederInterfaceFeedStateAttribute: Whether the feeder is dispensing food now.
+type PetFeederInterfaceFeedStateAttribute struct {
+	// Feeding status.
+	Value PetFeederInterfaceFeedStateAttributeValue `json:"value"`
+}
+
+// PetFeederInterfaceFoodLevelAttribute: How full the feeder's food container is, as a percentage from 0 (empty) to 100 (full).
+type PetFeederInterfaceFoodLevelAttribute struct {
+	// Remaining food as a percentage of the container (0-100).
+	Percent int64 `json:"percent"`
+}
+
+// PetFeederInterfaceFoodWeightAttribute: The weight of food remaining in the feeder, in grams.
+type PetFeederInterfaceFoodWeightAttribute struct {
+	// Remaining food in grams.
+	Grams int64 `json:"grams"`
+}
+
+// PetFeederInterfaceLastFeedAttribute: The amount of food the feeder reported dispensing at its last feeding.
+type PetFeederInterfaceLastFeedAttribute struct {
+	// Amount dispensed, in unit. 0 means the last feeding dispensed nothing.
+	Amount int64 `json:"amount"`
+	// Unit of amount. PORTIONS are the feeder's own measured servings.
+	Unit PetFeederInterfaceLastFeedAttributeUnit `json:"unit"`
+}
+
+// PetFeederInterfaceSetCallRepetitionsMessage: Set how many times the feeder plays its recorded voice prompt when it feeds. 0 turns the prompt off.
+type PetFeederInterfaceSetCallRepetitionsMessage struct {
+	// Number of times the voice prompt plays per feeding (0-10).
+	Repetitions int64 `json:"repetitions"`
+}
+
+// PetFeederInterfaceSetCallRepetitionsMessageEnvelope: The `set-call-repetitions` message (version 1.0) of the `port1/systems/zero/capability-interfaces/pet-feeder` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type PetFeederInterfaceSetCallRepetitionsMessageEnvelope struct {
+	Body PetFeederInterfaceSetCallRepetitionsMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           PetFeederInterfaceSetCallRepetitionsMessageHeader `json:"header"`
+}
+
+// PetFeederInterfaceSetCallRepetitionsMessageHeader: Identifies this capability message.
+type PetFeederInterfaceSetCallRepetitionsMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      PetFeederInterfaceSetCallRepetitionsMessageHeaderName      `json:"name"`
+	Namespace PetFeederInterfaceSetCallRepetitionsMessageHeaderNamespace `json:"namespace"`
+	Version   PetFeederInterfaceSetCallRepetitionsMessageHeaderVersion   `json:"version"`
+}
+
+// PetFeederInterfaceSetSlowFeedMessage: Turn slow feeding on or off. A slow-feeding feeder dispenses each serving gradually so the pet eats more slowly.
+type PetFeederInterfaceSetSlowFeedMessage struct {
+	// true turns slow feeding on, false turns it off.
+	Enabled bool `json:"enabled"`
+}
+
+// PetFeederInterfaceSetSlowFeedMessageEnvelope: The `set-slow-feed` message (version 1.0) of the `port1/systems/zero/capability-interfaces/pet-feeder` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type PetFeederInterfaceSetSlowFeedMessageEnvelope struct {
+	Body PetFeederInterfaceSetSlowFeedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           PetFeederInterfaceSetSlowFeedMessageHeader `json:"header"`
+}
+
+// PetFeederInterfaceSetSlowFeedMessageHeader: Identifies this capability message.
+type PetFeederInterfaceSetSlowFeedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      PetFeederInterfaceSetSlowFeedMessageHeaderName      `json:"name"`
+	Namespace PetFeederInterfaceSetSlowFeedMessageHeaderNamespace `json:"namespace"`
+	Version   PetFeederInterfaceSetSlowFeedMessageHeaderVersion   `json:"version"`
+}
+
+// PetFeederInterfaceSlowFeedAttribute: Whether slow feeding is on.
+type PetFeederInterfaceSlowFeedAttribute struct {
+	// true when the feeder dispenses each serving gradually.
+	Enabled bool `json:"enabled"`
+}
+
+// PetFeederInterfaceTriggerFeedMessage: Dispense food for the pet now. Without an amount the feeder dispenses its own default serving.
 type PetFeederInterfaceTriggerFeedMessage struct {
-	// Amount of food to feed the pet
+	// Amount of food to dispense, in unit. A feeder may accept less than 100; it refuses a larger amount rather than dispensing less.
 	FeedAmount *int64 `json:"feedAmount,omitempty"`
-	// Unit of food to feed the pet
+	// Unit of feedAmount. PORTIONS are the feeder's own servings and the default. Units outside the route's supportedUnits are refused.
 	Unit *PetFeederInterfaceTriggerFeedMessageUnit `json:"unit,omitempty"`
 }
 
@@ -4818,12 +8709,46 @@ type PetFeederInterfaceTriggerFeedMessage struct {
 type PetFeederInterfaceTriggerFeedMessageEnvelope struct {
 	Body PetFeederInterfaceTriggerFeedMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           PetFeederInterfaceTriggerFeedMessageHeader `json:"header"`
 }
 
-// PhSensorMeasuredValueAttribute is generated from the Port OS contract.
+// PetFeederInterfaceTriggerFeedMessageHeader: Identifies this capability message.
+type PetFeederInterfaceTriggerFeedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      PetFeederInterfaceTriggerFeedMessageHeaderName      `json:"name"`
+	Namespace PetFeederInterfaceTriggerFeedMessageHeaderNamespace `json:"namespace"`
+	Version   PetFeederInterfaceTriggerFeedMessageHeaderVersion   `json:"version"`
+}
+
+// PetFeederLastFeedAttribute: The amount of food the feeder reported dispensing at its last feeding.
+type PetFeederLastFeedAttribute struct {
+	// Amount dispensed, in unit. 0 means the last feeding dispensed nothing.
+	Amount int64 `json:"amount"`
+	// Unit of amount. PORTIONS are the feeder's own measured servings.
+	Unit PetFeederLastFeedAttributeUnit `json:"unit"`
+}
+
+// PetFeederSlowFeedAttribute: Whether slow feeding is on.
+type PetFeederSlowFeedAttribute struct {
+	// true when the feeder dispenses each serving gradually.
+	Enabled bool `json:"enabled"`
+}
+
+// PhSensorInterfaceConfiguration is generated from the Port OS contract.
+type PhSensorInterfaceConfiguration struct {
+}
+
+// PhSensorInterfaceMeasuredValueAttribute: The pH the sensor measures, with its unit.
+type PhSensorInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// PhSensorMeasuredValueAttribute: The pH the sensor measures, with its unit.
 type PhSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit PhSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -4846,11 +8771,29 @@ type PhotoAlbum struct {
 	PhotoCount *int64  `json:"photoCount,omitempty"`
 }
 
-// PlayableAudio: An audio object to play on an endpoint with audio output.
+// PlayableAudio: Audio to play on an endpoint with audio output: either base64 `data` with `mimeType`, or a `url` that this Port OS host issued and has not expired, such as `audio.url` from generate-speech.
 type PlayableAudio struct {
-	// Base64 encoded audio, at most 10 MiB decoded.
+	// Base64 encoded audio, at most 10 MiB decoded. Send with `mimeType`, and never with `url`.
+	Data *string `json:"data,omitempty"`
+	// The audio MIME type of `data`, such as audio/wav or audio/mpeg. Omit it with `url`; the hosted media states its own type.
+	MimeType *string `json:"mimeType,omitempty"`
+	// A Port OS media URL, valid until its `expiresAt`, such as `audio.url` from `speech-audio-generation/generate-speech`. The audio behind it must be at most 10 MiB. Send it without `data` and `mimeType`.
+	URL *string `json:"url,omitempty"`
+}
+
+// PlayableImage: An image to show on an endpoint with a screen.
+type PlayableImage struct {
+	// Base64 encoded image, at most 5 MiB decoded. A whole request is at most 16 MiB, so a slideshow of 30 sends screen-sized images (about 300 KB each), not camera originals.
 	Data string `json:"data"`
-	// The audio MIME type, such as audio/wav or audio/mpeg.
+	// The image MIME type. The endpoint's supportedImageMimeTypes lists the ones it shows.
+	MimeType string `json:"mimeType"`
+}
+
+// PlayableVideo: A video object to play on an endpoint with a screen.
+type PlayableVideo struct {
+	// Base64 encoded video, at most 10 MiB decoded.
+	Data string `json:"data"`
+	// The video MIME type. The endpoint's supportedVideoMimeTypes lists the ones it plays.
 	MimeType string `json:"mimeType"`
 }
 
@@ -4876,45 +8819,7 @@ type PluginAuthCodeExchangeRequest struct {
 	PluginAuthenticationData map[string]any `json:"pluginAuthenticationData"`
 	// The ID of the plugin for which we are attempting to exchange the code for an access token for.
 	PluginID string `json:"pluginId"`
-	// The ID of the principal to exchange the code for an access token for, or alternatively ~self, when the target is the current user principal.
-	PrincipalID string `json:"principalId"`
-	// Regionalization being established. Optional only when the chosen variant allows exactly one; a renewal keeps the link's stored regionalization and rejects a different one. Changing region or variant requires connecting a new link.
-	RegionalizationID *string `json:"regionalizationId,omitempty"`
-}
-
-// PluginAuthCodeLinkRequest is generated from the Port OS contract.
-type PluginAuthCodeLinkRequest struct {
-	// Authorization variant being established. Optional when the plugin has one variant.
-	AuthorizationVariantID *string `json:"authorizationVariantId,omitempty"`
-	// Canonical ID of a plugin declaring code-link authentication.
-	PluginID string `json:"pluginId"`
-	// Start linking for the authenticated Port OS principal.
-	PrincipalID PluginAuthCodeLinkRequestPrincipalId `json:"principalId"`
-	// Regionalization being established. Optional only when the chosen variant allows exactly one. The completing code exchange resolves its own selection.
-	RegionalizationID *string `json:"regionalizationId,omitempty"`
-}
-
-// PluginAuthCodeLinkResponse is generated from the Port OS contract.
-type PluginAuthCodeLinkResponse struct {
-	// Session lifetime in seconds. Expired sessions require starting again.
-	ExpiresIn int64 `json:"expiresIn"`
-	// Opaque, principal-bound session ID used for plugin-auth-code-exchange. Not a vendor private code.
-	SessionID string `json:"sessionId"`
-	// Public code the user enters on the vendor's verification page.
-	UserCode string `json:"userCode"`
-	// Vendor verification page where the user signs in and approves linking.
-	VerificationURI string `json:"verificationUri"`
-}
-
-// PluginAuthMultifactorExchangeRequest is generated from the Port OS contract.
-type PluginAuthMultifactorExchangeRequest struct {
-	// Authorization variant being established. Optional when the plugin has one variant; a renewal keeps the link's stored variant and rejects a different one.
-	AuthorizationVariantID *string `json:"authorizationVariantId,omitempty"`
-	// The data to exchange the multifactor code with. This is opaque data that is bespoke to the plugin and the plugin's authentication flow.
-	PluginAuthenticationData map[string]any `json:"pluginAuthenticationData"`
-	// The ID of the plugin for which we are attempting to receive the multifactor code for.
-	PluginID string `json:"pluginId"`
-	// The ID of the principal to setup the auth link for, or alternatively ~self, when the target is the current user principal.
+	// The authenticated Port OS principal, addressed as ~self.
 	PrincipalID string `json:"principalId"`
 	// Regionalization being established. Optional only when the chosen variant allows exactly one; a renewal keeps the link's stored regionalization and rejects a different one. Changing region or variant requires connecting a new link.
 	RegionalizationID *string `json:"regionalizationId,omitempty"`
@@ -4953,7 +8858,7 @@ type PluginCapabilityInterface struct {
 	Version string `json:"version"`
 }
 
-// PluginDiscoveryRelationship: A provider-reported relationship between typed port resources. Identity is `externalId` within the reporting plugin and auth link; resubmitting the same `externalId` updates the relationship. Omission from a later synchronization is not a deletion instruction.
+// PluginDiscoveryRelationship: A provider-reported relationship between typed port resources. Identity is `externalId` within the reporting plugin and auth link; resubmitting the same `externalId` updates the relationship. Omission from a later synchronization is not a deletion instruction. MEMBER_OF is an output-only membership projection and is rejected as provider input, including native route-to-group-route membership edges. Supply native members in GroupRoute.memberPluginRouteIds instead.
 type PluginDiscoveryRelationship struct {
 	// Plugin-owned stable identifier of the relationship.
 	ExternalID string `json:"externalId"`
@@ -4961,7 +8866,7 @@ type PluginDiscoveryRelationship struct {
 	Interfaces []RelationshipInterface           `json:"interfaces,omitempty"`
 	Source     PluginDiscoveryRelationshipVertex `json:"source"`
 	Target     PluginDiscoveryRelationshipVertex `json:"target"`
-	Type       RelationshipType                  `json:"type"`
+	Type       PluginDiscoveryRelationshipType   `json:"type"`
 }
 
 // PluginDiscoveryRelationshipVertex: One end of a discovered relationship, addressed by plugin-owned identity within the reporting plugin and auth link. Exactly one of `pluginRouteId` (a route), `groupPluginRouteId` (a group route), `endpointId` or `groupId` must be set.
@@ -4974,6 +8879,17 @@ type PluginDiscoveryRelationshipVertex struct {
 	GroupPluginRouteID *string `json:"groupPluginRouteId,omitempty"`
 	// The plugin route ID of a route reported in the same or an earlier synchronization.
 	PluginRouteID *string `json:"pluginRouteId,omitempty"`
+}
+
+// PluginDispatchError: Canonical Port OS plugin dispatch error. This contract is used when a plugin reports a third-party service, bridge, or device failure during message dispatch. It is inspired by Alexa-style error responses, but the type and family values are Port OS-specific.
+type PluginDispatchError struct {
+	// Opaque plugin or provider debug code suitable for support.
+	Code    string                    `json:"code"`
+	Details *ErrorDetails             `json:"details,omitempty"`
+	Family  PluginDispatchErrorFamily `json:"family"`
+	// Human-readable explanation of the plugin dispatch failure.
+	Message string                  `json:"message"`
+	Type    PluginDispatchErrorType `json:"type"`
 }
 
 // PluginEntry is generated from the Port OS contract.
@@ -4991,8 +8907,27 @@ type PluginEntry struct {
 	URI string `json:"uri"`
 }
 
-// PluginId: Exact canonical registered plugin instance ID; aliases are rejected.
-type PluginId struct {
+// PluginInput: Complete writable custom plugin registration. Omit id to create a server-owned identity; an existing id selects full replacement protected by If-Match. Runtime, owner and presentation fields are never writable.
+type PluginInput struct {
+	// APNS application bundle identifier.
+	BundleID *string `json:"bundleId,omitempty"`
+	// APNS delivery environment.
+	Environment *PluginInputEnvironment `json:"environment,omitempty"`
+	// Existing canonical plugin identifier for replacement; omit on creation.
+	ID *string `json:"id,omitempty"`
+	// APNS public signing key identifier.
+	KeyID               *string                     `json:"keyId,omitempty"`
+	Name                *TypeValue                  `json:"name,omitempty"`
+	OAuthConnectionData *PluginOAuthConnectionInput `json:"oauthConnectionData,omitempty"`
+	// Complete service dispatch URL for a webservice plugin.
+	RoutingIdentifier *string `json:"routingIdentifier,omitempty"`
+	// Whether this service accepts event subscriptions.
+	SupportsEventSubscription *bool `json:"supportsEventSubscription,omitempty"`
+	// APNS team identifier.
+	TeamID *string `json:"teamId,omitempty"`
+	// APNS application topic.
+	Topic *string    `json:"topic,omitempty"`
+	Type  PluginType `json:"type"`
 }
 
 // PluginInvocationContext: Host-verified identity for one plugin invocation. Plugins obtain this from an injected host resolver, not from untrusted request fields.
@@ -5044,47 +8979,28 @@ type PluginMetadataOAuth struct {
 	TokenURL *string `json:"tokenUrl,omitempty"`
 }
 
-// PluginOAuthAuthorizationRequest is generated from the Port OS contract.
-type PluginOAuthAuthorizationRequest struct {
-	// Existing auth link to authorize: a DRAFT is activated in place (same ID), a CONNECTED link is renewed. Omit only for plugins with a single authorization variant. It must belong to the authenticated principal, reference this plugin and permit auth-link-write. Activation and renewal preserve the link and its endpoint/route identities.
-	AuthLinkID *PluginOAuthAuthorizationRequestAuthLinkId `json:"authLinkId,omitempty"`
-	// Exact canonical registered plugin instance ID; aliases are rejected.
-	PluginID PluginOAuthAuthorizationRequestPluginId `json:"pluginId"`
-	// Exact HTTPS callback from the server-configured allowlist.
-	RedirectURI string `json:"redirectUri"`
-}
-
-// PluginOAuthAuthorizationRequestAuthLinkId: Existing auth link to authorize: a DRAFT is activated in place (same ID), a CONNECTED link is renewed. Omit only for plugins with a single authorization variant. It must belong to the authenticated principal, reference this plugin and permit auth-link-write. Activation and renewal preserve the link and its endpoint/route identities.
-type PluginOAuthAuthorizationRequestAuthLinkId struct {
-}
-
-// PluginOAuthAuthorizationRequestPluginId: Exact canonical registered plugin instance ID; aliases are rejected.
-type PluginOAuthAuthorizationRequestPluginId struct {
-}
-
-// PluginOAuthAuthorizationResponse is generated from the Port OS contract.
-type PluginOAuthAuthorizationResponse struct {
-	// Provider authorization URL containing private one-use state. Navigate to it without logging or publishing it. Receiving this URL does not connect the account; credentials are installed only by successful completion.
-	AuthorizationURL string `json:"authorizationUrl"`
-	// Expiry of the original authorization attempt, unchanged by replay.
-	ExpiresAt string `json:"expiresAt"`
-}
-
-// PluginOAuthCompletionRequest is generated from the Port OS contract.
-type PluginOAuthCompletionRequest struct {
-	AuthLinkID *AuthLinkId `json:"authLinkId,omitempty"`
-	// Provider authorization code; never persisted or logged by Port OS.
-	Code        string      `json:"code"`
-	PluginID    PluginId    `json:"pluginId"`
-	RedirectURI RedirectUri `json:"redirectUri"`
-	// Exact one-use state returned by the provider. The server also checks canonical encoding, expiry and the authenticated principal, plugin, connection intent, redirect and current provider configuration.
-	State string `json:"state"`
-}
-
 // PluginOAuthCompletionResponse is generated from the Port OS contract.
 type PluginOAuthCompletionResponse struct {
 	// Canonical ID of the committed connection, including a newly created connection.
 	AuthLinkID AuthLinkId `json:"authLinkId"`
+	// Strong stored version of this request resource.
+	Etag string `json:"etag"`
+	// Server-assigned immutable authorization request resource ID.
+	ID string `json:"id"`
+	// This request completed its operation. A code link or MFA challenge still requires the user to finish provider authorization.
+	Status PluginOAuthCompletionResponseStatus `json:"status"`
+}
+
+// PluginOAuthConnectionInput: Service authorization settings. An omitted write-only clientSecret preserves the existing credential on replacement.
+type PluginOAuthConnectionInput struct {
+	// Provider OAuth client identifier.
+	ClientID string `json:"clientId"`
+	// Provider OAuth client secret; required for a new credential and never returned.
+	ClientSecret *string `json:"clientSecret,omitempty"`
+	// Service OAuth authorization URL.
+	RedirectURI string `json:"redirectUri"`
+	// Service OAuth token endpoint URL; omission clears a previously configured URL on full replacement.
+	TokenURL *string `json:"tokenUrl,omitempty"`
 }
 
 // PluginRegionalization: A provider region and its endpoints.
@@ -5125,12 +9041,14 @@ type PluginTokenResult struct {
 	// Opaque plugin-owned metadata persisted alongside the credentials.
 	CustomMetadata map[string]any `json:"customMetadata,omitempty"`
 	// Seconds until the access token expires.
-	ExpiresIn    int64   `json:"expires_in"`
-	RefreshToken *string `json:"refresh_token,omitempty"`
-	TokenType    string  `json:"token_type"`
+	ExpiresIn int64 `json:"expires_in"`
+	// Stable key of the provider account that signed in (for example the provider's own user or customer id). The host stores it on the auth link and refuses a later sign-in onto that link for a different account. Omit it when the provider's sign-in data holds no stable account id.
+	ProviderAccount *string `json:"providerAccount,omitempty"`
+	RefreshToken    *string `json:"refresh_token,omitempty"`
+	TokenType       string  `json:"token_type"`
 }
 
-// Pm10ConcentrationSensorMeasuredValueAttribute is generated from the Port OS contract.
+// Pm10ConcentrationSensorMeasuredValueAttribute: The PM10 particle concentration the sensor measures, with its unit.
 type Pm10ConcentrationSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit Pm10ConcentrationSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -5146,7 +9064,7 @@ type Pm10ConcentrationSensorMeasuredValueAttributeValue struct {
 	Value float64 `json:"value"`
 }
 
-// Pm25ConcentrationSensorMeasuredValueAttribute is generated from the Port OS contract.
+// Pm25ConcentrationSensorMeasuredValueAttribute: The PM2.5 particle concentration the sensor measures, with its unit.
 type Pm25ConcentrationSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit Pm25ConcentrationSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -5180,6 +9098,15 @@ type PodcastShow struct {
 	Publisher *string `json:"publisher,omitempty"`
 }
 
+// PowerInterfaceConfiguration is generated from the Port OS contract.
+type PowerInterfaceConfiguration struct {
+}
+
+// PowerInterfacePowerAttribute: Whether the device is on or off.
+type PowerInterfacePowerAttribute struct {
+	Value PowerState `json:"value"`
+}
+
 // PowerInterfaceRebootMessage: Restart the endpoint. Advertise this message only when the provider supports rebooting the device.
 type PowerInterfaceRebootMessage struct {
 }
@@ -5188,12 +9115,22 @@ type PowerInterfaceRebootMessage struct {
 type PowerInterfaceRebootMessageEnvelope struct {
 	Body PowerInterfaceRebootMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                           `json:"correlationToken,omitempty"`
+	Header           PowerInterfaceRebootMessageHeader `json:"header"`
 }
 
-// PowerInterfaceTurnOffMessage is generated from the Port OS contract.
+// PowerInterfaceRebootMessageHeader: Identifies this capability message.
+type PowerInterfaceRebootMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                    `json:"id,omitempty"`
+	Name      PowerInterfaceRebootMessageHeaderName      `json:"name"`
+	Namespace PowerInterfaceRebootMessageHeaderNamespace `json:"namespace"`
+	Version   PowerInterfaceRebootMessageHeaderVersion   `json:"version"`
+}
+
+// PowerInterfaceTurnOffMessage: Turn the device off.
 type PowerInterfaceTurnOffMessage struct {
 }
 
@@ -5201,12 +9138,22 @@ type PowerInterfaceTurnOffMessage struct {
 type PowerInterfaceTurnOffMessageEnvelope struct {
 	Body PowerInterfaceTurnOffMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                            `json:"correlationToken,omitempty"`
+	Header           PowerInterfaceTurnOffMessageHeader `json:"header"`
 }
 
-// PowerInterfaceTurnOnMessage is generated from the Port OS contract.
+// PowerInterfaceTurnOffMessageHeader: Identifies this capability message.
+type PowerInterfaceTurnOffMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                     `json:"id,omitempty"`
+	Name      PowerInterfaceTurnOffMessageHeaderName      `json:"name"`
+	Namespace PowerInterfaceTurnOffMessageHeaderNamespace `json:"namespace"`
+	Version   PowerInterfaceTurnOffMessageHeaderVersion   `json:"version"`
+}
+
+// PowerInterfaceTurnOnMessage: Turn the device on.
 type PowerInterfaceTurnOnMessage struct {
 }
 
@@ -5214,12 +9161,22 @@ type PowerInterfaceTurnOnMessage struct {
 type PowerInterfaceTurnOnMessageEnvelope struct {
 	Body PowerInterfaceTurnOnMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                           `json:"correlationToken,omitempty"`
+	Header           PowerInterfaceTurnOnMessageHeader `json:"header"`
 }
 
-// PowerLevelInterfaceAdjustPowerLevelMessage is generated from the Port OS contract.
+// PowerInterfaceTurnOnMessageHeader: Identifies this capability message.
+type PowerInterfaceTurnOnMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                    `json:"id,omitempty"`
+	Name      PowerInterfaceTurnOnMessageHeaderName      `json:"name"`
+	Namespace PowerInterfaceTurnOnMessageHeaderNamespace `json:"namespace"`
+	Version   PowerInterfaceTurnOnMessageHeaderVersion   `json:"version"`
+}
+
+// PowerLevelInterfaceAdjustPowerLevelMessage: Raise or lower the power level by an amount relative to its current value.
 type PowerLevelInterfaceAdjustPowerLevelMessage struct {
 	PowerLevelDelta float64 `json:"powerLevelDelta"`
 }
@@ -5228,12 +9185,31 @@ type PowerLevelInterfaceAdjustPowerLevelMessage struct {
 type PowerLevelInterfaceAdjustPowerLevelMessageEnvelope struct {
 	Body PowerLevelInterfaceAdjustPowerLevelMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                          `json:"correlationToken,omitempty"`
+	Header           PowerLevelInterfaceAdjustPowerLevelMessageHeader `json:"header"`
 }
 
-// PowerLevelInterfaceSetPowerLevelMessage is generated from the Port OS contract.
+// PowerLevelInterfaceAdjustPowerLevelMessageHeader: Identifies this capability message.
+type PowerLevelInterfaceAdjustPowerLevelMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                   `json:"id,omitempty"`
+	Name      PowerLevelInterfaceAdjustPowerLevelMessageHeaderName      `json:"name"`
+	Namespace PowerLevelInterfaceAdjustPowerLevelMessageHeaderNamespace `json:"namespace"`
+	Version   PowerLevelInterfaceAdjustPowerLevelMessageHeaderVersion   `json:"version"`
+}
+
+// PowerLevelInterfaceConfiguration is generated from the Port OS contract.
+type PowerLevelInterfaceConfiguration struct {
+}
+
+// PowerLevelInterfacePowerLevelAttribute: The power level the device is set to.
+type PowerLevelInterfacePowerLevelAttribute struct {
+	Value float64 `json:"value"`
+}
+
+// PowerLevelInterfaceSetPowerLevelMessage: Set the power level to a specific value.
 type PowerLevelInterfaceSetPowerLevelMessage struct {
 	PowerLevel float64 `json:"powerLevel"`
 }
@@ -5242,23 +9218,43 @@ type PowerLevelInterfaceSetPowerLevelMessage struct {
 type PowerLevelInterfaceSetPowerLevelMessageEnvelope struct {
 	Body PowerLevelInterfaceSetPowerLevelMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           PowerLevelInterfaceSetPowerLevelMessageHeader `json:"header"`
 }
 
-// PowerLevelPowerLevelAttribute is generated from the Port OS contract.
+// PowerLevelInterfaceSetPowerLevelMessageHeader: Identifies this capability message.
+type PowerLevelInterfaceSetPowerLevelMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      PowerLevelInterfaceSetPowerLevelMessageHeaderName      `json:"name"`
+	Namespace PowerLevelInterfaceSetPowerLevelMessageHeaderNamespace `json:"namespace"`
+	Version   PowerLevelInterfaceSetPowerLevelMessageHeaderVersion   `json:"version"`
+}
+
+// PowerLevelPowerLevelAttribute: The power level the device is set to.
 type PowerLevelPowerLevelAttribute struct {
 	Value float64 `json:"value"`
 }
 
-// PowerPowerAttribute is generated from the Port OS contract.
+// PowerPowerAttribute: Whether the device is on or off.
 type PowerPowerAttribute struct {
 	// The power state of an endpoint
 	Value PowerPowerAttributeValue `json:"value"`
 }
 
-// PressureSensorMeasuredValueAttribute is generated from the Port OS contract.
+// PressureSensorInterfaceConfiguration is generated from the Port OS contract.
+type PressureSensorInterfaceConfiguration struct {
+}
+
+// PressureSensorInterfaceMeasuredValueAttribute: The pressure the sensor measures, with its unit.
+type PressureSensorInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// PressureSensorMeasuredValueAttribute: The pressure the sensor measures, with its unit.
 type PressureSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit PressureSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -5276,8 +9272,18 @@ type PressureSensorMeasuredValueAttributeValue struct {
 
 // Principal is generated from the Port OS contract.
 type Principal struct {
+	// Whether the principal is an anonymous guest created by the anonymous token grant. A guest whose session is not refreshed for 30 days is erased by the anonymous retention job.
+	//
+	// Read-only: set by the server.
+	Anonymous *bool `json:"anonymous,omitempty"`
 	// The Apple email associated with the principal
 	AppleEmail *string `json:"appleEmail,omitempty"`
+	// When the principal was created. Absent for a principal created before Port OS recorded creation times whose identifier carries no timestamp.
+	//
+	// Read-only: set by the server.
+	CreatedAt *string `json:"createdAt,omitempty"`
+	// Opaque strong version of the principal resource.
+	Etag string `json:"etag"`
 	// The Google email associated with the principal
 	GoogleEmail *string `json:"googleEmail,omitempty"`
 	// The Google identity associated with the principal
@@ -5290,17 +9296,330 @@ type Principal struct {
 	OwnerID *string `json:"ownerId,omitempty"`
 }
 
-// ProviderDiscoveredRoute: Provider input before host synchronization assigns persisted route identity and ownership. Canonical provider facts reuse Route property definitions. The Go projection reuses the Route wire adapter; validation uses this input schema, not persisted Route. Host identity fields may be omitted or empty and never establish authenticated publisher or installation authority. Nonempty id and associatedEndpointId may select an existing authorized route during scoped rediscovery; newly created routes and endpoints receive host-assigned IDs.
+// PrincipalInput: Complete writable principal document. Omit id to create; send an existing id with If-Match to replace. An omitted name becomes empty.
+type PrincipalInput struct {
+	// Existing server-assigned principal identifier, for replacement only.
+	ID *string `json:"id,omitempty"`
+	// Human-readable principal name.
+	Name *string `json:"name,omitempty"`
+}
+
+// PrintJob: A print job and how far it has got.
+type PrintJob struct {
+	JobID PrintJobId `json:"jobId"`
+	// Pages printed so far, when the printer reports it.
+	PagesCompleted *int64 `json:"pagesCompleted,omitempty"`
+	// PENDING is queued, HELD awaits release, PROCESSING is printing, STOPPED waits for the printer (printer-state gives why), CANCELED was cancelled, ABORTED failed, COMPLETED printed.
+	State PrintJobState `json:"state"`
+}
+
+// PrintableDocument: A document to print: base64 `data` with `mimeType`, or an unexpired `url` this Port OS host issued, such as `image.url` from generate-image. See supportedDocumentTypes for accepted types.
+type PrintableDocument struct {
+	// Base64 encoded document, at most 10 MiB decoded. Send with `mimeType`, and never with `url`.
+	Data *string `json:"data,omitempty"`
+	// The MIME type of `data`. Omit it with `url`; the hosted media states its own type.
+	MimeType *PrintableDocumentMimeType `json:"mimeType,omitempty"`
+	// A Port OS image URL, valid until its `expiresAt`, such as `image.url` from `image-generation/generate-image`. The image behind it must be at most 10 MiB. Send it without `data` and `mimeType`.
+	URL *string `json:"url,omitempty"`
+}
+
+// PrinterConfiguration: Printers print an image and answer with the print job. Read the route configuration for the paper sizes, sides and color modes it accepts, read the job to confirm it printed, cancel it if needed, and read printer-state and supplies to see why a printer stopped or what is running low.
+type PrinterConfiguration struct {
+	// The colorMode values this printer accepts. A monochrome printer lists only MONOCHROME.
+	SupportedColorModes []PrinterConfigurationSupportedColorModesItem `json:"supportedColorModes,omitempty"`
+	// The document MIME types this printer prints, such as image/jpeg and image/png.
+	SupportedDocumentTypes []PrinterConfigurationSupportedDocumentTypesItem `json:"supportedDocumentTypes,omitempty"`
+	// The paper sizes loaded or selectable on this printer, as PWG 5101.1 self-describing media names such as iso_a4_210x297mm or na_letter_8.5x11in.
+	SupportedMedia []string `json:"supportedMedia,omitempty"`
+	// The sides values this printer accepts. A printer without duplex lists only ONE_SIDED.
+	SupportedSides []PrinterConfigurationSupportedSidesItem `json:"supportedSides,omitempty"`
+}
+
+// PrinterInterfaceCancelJobMessage: Cancel a print job that has not finished. Pages already printed stay printed.
+type PrinterInterfaceCancelJobMessage struct {
+	JobID PrintJobId `json:"jobId"`
+}
+
+// PrinterInterfaceCancelJobMessageEnvelope: The `cancel-job` message (version 1.0) of the `port1/systems/zero/capability-interfaces/printer` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type PrinterInterfaceCancelJobMessageEnvelope struct {
+	Body PrinterInterfaceCancelJobMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                `json:"correlationToken,omitempty"`
+	Header           PrinterInterfaceCancelJobMessageHeader `json:"header"`
+}
+
+// PrinterInterfaceCancelJobMessageHeader: Identifies this capability message.
+type PrinterInterfaceCancelJobMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                         `json:"id,omitempty"`
+	Name      PrinterInterfaceCancelJobMessageHeaderName      `json:"name"`
+	Namespace PrinterInterfaceCancelJobMessageHeaderNamespace `json:"namespace"`
+	Version   PrinterInterfaceCancelJobMessageHeaderVersion   `json:"version"`
+}
+
+// PrinterInterfaceCancelJobResponseMessage: The print job after the cancel request; it reads CANCELED once the printer has stopped it.
+type PrinterInterfaceCancelJobResponseMessage struct {
+	Job PrintJob `json:"job"`
+}
+
+// PrinterInterfaceCancelJobResponseMessageEnvelope: The `cancel-job-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/printer` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type PrinterInterfaceCancelJobResponseMessageEnvelope struct {
+	Body PrinterInterfaceCancelJobResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           PrinterInterfaceCancelJobResponseMessageHeader `json:"header"`
+}
+
+// PrinterInterfaceCancelJobResponseMessageHeader: Identifies this capability message.
+type PrinterInterfaceCancelJobResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      PrinterInterfaceCancelJobResponseMessageHeaderName      `json:"name"`
+	Namespace PrinterInterfaceCancelJobResponseMessageHeaderNamespace `json:"namespace"`
+	Version   PrinterInterfaceCancelJobResponseMessageHeaderVersion   `json:"version"`
+}
+
+// PrinterInterfaceConfiguration: What this printer accepts. The host refuses sides, colorMode or media values these lists omit; the device refuses a document type outside supportedDocumentTypes.
+type PrinterInterfaceConfiguration struct {
+	// The colorMode values this printer accepts. A monochrome printer lists only MONOCHROME.
+	SupportedColorModes []PrinterInterfaceConfigurationSupportedColorModesItem `json:"supportedColorModes,omitempty"`
+	// The document MIME types this printer prints, such as image/jpeg and image/png.
+	SupportedDocumentTypes []PrinterInterfaceConfigurationSupportedDocumentTypesItem `json:"supportedDocumentTypes,omitempty"`
+	// The paper sizes loaded or selectable on this printer, as PWG 5101.1 self-describing media names such as iso_a4_210x297mm or na_letter_8.5x11in.
+	SupportedMedia []string `json:"supportedMedia,omitempty"`
+	// The sides values this printer accepts. A printer without duplex lists only ONE_SIDED.
+	SupportedSides []PrinterInterfaceConfigurationSupportedSidesItem `json:"supportedSides,omitempty"`
+}
+
+// PrinterInterfaceGetJobMessage: Read a print job, for example to confirm that it completed.
+type PrinterInterfaceGetJobMessage struct {
+	JobID PrintJobId `json:"jobId"`
+}
+
+// PrinterInterfaceGetJobMessageEnvelope: The `get-job` message (version 1.0) of the `port1/systems/zero/capability-interfaces/printer` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type PrinterInterfaceGetJobMessageEnvelope struct {
+	Body PrinterInterfaceGetJobMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           PrinterInterfaceGetJobMessageHeader `json:"header"`
+}
+
+// PrinterInterfaceGetJobMessageHeader: Identifies this capability message.
+type PrinterInterfaceGetJobMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      PrinterInterfaceGetJobMessageHeaderName      `json:"name"`
+	Namespace PrinterInterfaceGetJobMessageHeaderNamespace `json:"namespace"`
+	Version   PrinterInterfaceGetJobMessageHeaderVersion   `json:"version"`
+}
+
+// PrinterInterfaceGetJobResponseMessage: The print job as the printer reports it now.
+type PrinterInterfaceGetJobResponseMessage struct {
+	Job PrintJob `json:"job"`
+}
+
+// PrinterInterfaceGetJobResponseMessageEnvelope: The `get-job-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/printer` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type PrinterInterfaceGetJobResponseMessageEnvelope struct {
+	Body PrinterInterfaceGetJobResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                     `json:"correlationToken,omitempty"`
+	Header           PrinterInterfaceGetJobResponseMessageHeader `json:"header"`
+}
+
+// PrinterInterfaceGetJobResponseMessageHeader: Identifies this capability message.
+type PrinterInterfaceGetJobResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                              `json:"id,omitempty"`
+	Name      PrinterInterfaceGetJobResponseMessageHeaderName      `json:"name"`
+	Namespace PrinterInterfaceGetJobResponseMessageHeaderNamespace `json:"namespace"`
+	Version   PrinterInterfaceGetJobResponseMessageHeaderVersion   `json:"version"`
+}
+
+// PrinterInterfacePrintDocumentMessage: Print a document, such as an image, and answer with the new job. Never retried: after a timeout without a job it may already be printing, so ask the person before printing again.
+type PrinterInterfacePrintDocumentMessage struct {
+	// Color or monochrome. Values outside the route's supportedColorModes are refused. The default is the printer's.
+	ColorMode *PrinterInterfacePrintDocumentMessageColorMode `json:"colorMode,omitempty"`
+	// Number of copies. The default is 1.
+	Copies   *int64            `json:"copies,omitempty"`
+	Document PrintableDocument `json:"document"`
+	// Paper size as a PWG 5101.1 media name, such as iso_a4_210x297mm. Values outside the route's supportedMedia are refused. The default is the printer's.
+	Media *string `json:"media,omitempty"`
+	// One or two sided. Values outside the route's supportedSides are refused. The default is the printer's.
+	Sides *PrinterInterfacePrintDocumentMessageSides `json:"sides,omitempty"`
+	// The job name shown in the printer queue. The default is the device's own.
+	Title *string `json:"title,omitempty"`
+}
+
+// PrinterInterfacePrintDocumentMessageEnvelope: The `print-document` message (version 1.0) of the `port1/systems/zero/capability-interfaces/printer` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type PrinterInterfacePrintDocumentMessageEnvelope struct {
+	Body PrinterInterfacePrintDocumentMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           PrinterInterfacePrintDocumentMessageHeader `json:"header"`
+}
+
+// PrinterInterfacePrintDocumentMessageHeader: Identifies this capability message.
+type PrinterInterfacePrintDocumentMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      PrinterInterfacePrintDocumentMessageHeaderName      `json:"name"`
+	Namespace PrinterInterfacePrintDocumentMessageHeaderNamespace `json:"namespace"`
+	Version   PrinterInterfacePrintDocumentMessageHeaderVersion   `json:"version"`
+}
+
+// PrinterInterfacePrintDocumentResponseMessage: The job the printer created for the document.
+type PrinterInterfacePrintDocumentResponseMessage struct {
+	Job PrintJob `json:"job"`
+}
+
+// PrinterInterfacePrintDocumentResponseMessageEnvelope: The `print-document-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/printer` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type PrinterInterfacePrintDocumentResponseMessageEnvelope struct {
+	Body PrinterInterfacePrintDocumentResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           PrinterInterfacePrintDocumentResponseMessageHeader `json:"header"`
+}
+
+// PrinterInterfacePrintDocumentResponseMessageHeader: Identifies this capability message.
+type PrinterInterfacePrintDocumentResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      PrinterInterfacePrintDocumentResponseMessageHeaderName      `json:"name"`
+	Namespace PrinterInterfacePrintDocumentResponseMessageHeaderNamespace `json:"namespace"`
+	Version   PrinterInterfacePrintDocumentResponseMessageHeaderVersion   `json:"version"`
+}
+
+// PrinterInterfacePrinterStateAttribute: Whether the printer is ready, printing or stopped, and why it needs attention, such as an empty paper tray or a paper jam.
+type PrinterInterfacePrinterStateAttribute struct {
+	// Whether the printer takes new jobs now. A paused queue or an offline printer is false; print-document is then refused.
+	AcceptingJobs bool `json:"acceptingJobs"`
+	// Conditions that need attention. Empty when nothing does.
+	Reasons []PrinterInterfacePrinterStateAttributeReasonsItem `json:"reasons"`
+	// IDLE is ready for a job, PROCESSING is printing, STOPPED cannot print until someone acts on the reasons.
+	Value PrinterInterfacePrinterStateAttributeValue `json:"value"`
+}
+
+// PrinterInterfaceSuppliesAttribute: The ink, toner and other supplies the printer reports, with their remaining level.
+type PrinterInterfaceSuppliesAttribute struct {
+	Items []PrinterSupply `json:"items"`
+}
+
+// PrinterPrinterStateAttribute: Whether the printer is ready, printing or stopped, and why it needs attention, such as an empty paper tray or a paper jam.
+type PrinterPrinterStateAttribute struct {
+	// Whether the printer takes new jobs now. A paused queue or an offline printer is false; print-document is then refused.
+	AcceptingJobs bool `json:"acceptingJobs"`
+	// Conditions that need attention. Empty when nothing does.
+	Reasons []PrinterPrinterStateAttributeReasonsItem `json:"reasons"`
+	// IDLE is ready for a job, PROCESSING is printing, STOPPED cannot print until someone acts on the reasons.
+	Value PrinterPrinterStateAttributeValue `json:"value"`
+}
+
+// PrinterSuppliesAttribute: The ink, toner and other supplies the printer reports, with their remaining level.
+type PrinterSuppliesAttribute struct {
+	Items []PrinterSuppliesAttributeItemsItem `json:"items"`
+}
+
+// PrinterSuppliesAttributeItemsItem: One ink, toner or other supply in a printer.
+type PrinterSuppliesAttributeItemsItem struct {
+	// The colorant as an RGB hex value in the form #RRGGBB. Absent for a supply without a color.
+	Color *string `json:"color,omitempty"`
+	// Remaining level in percent (for WASTE, how full it is). Absent when the printer does not report a level.
+	LevelPercent *int64 `json:"levelPercent,omitempty"`
+	// The supply's name as the printer reports it, such as Black Toner.
+	Name string `json:"name"`
+	// What kind of supply it is. WASTE is a waste ink or toner container, which fills up rather than runs out.
+	Type PrinterSuppliesAttributeItemsItemType `json:"type"`
+}
+
+// PrinterSupply: One ink, toner or other supply in a printer.
+type PrinterSupply struct {
+	// The colorant as an RGB hex value in the form #RRGGBB. Absent for a supply without a color.
+	Color *string `json:"color,omitempty"`
+	// Remaining level in percent (for WASTE, how full it is). Absent when the printer does not report a level.
+	LevelPercent *int64 `json:"levelPercent,omitempty"`
+	// The supply's name as the printer reports it, such as Black Toner.
+	Name string `json:"name"`
+	// What kind of supply it is. WASTE is a waste ink or toner container, which fills up rather than runs out.
+	Type PrinterSupplyType `json:"type"`
+}
+
+// ProviderBatchAdmissionConstraint: Admits ACKNOWLEDGED or PENDING progress entries. Neither state carries a reply or error; both leave the item's final outcome unconfirmed.
+type ProviderBatchAdmissionConstraint struct {
+	Status *ProviderBatchAdmissionConstraintStatus `json:"status,omitempty"`
+}
+
+// ProviderBatchEndpoint: Port OS endpoint context for one provider operation, including any endpoint metadata needed by the provider. Credentials and dispatch authorization are carried only by the trusted outer envelope.
+type ProviderBatchEndpoint struct {
+	CustomMetadata map[string]any `json:"customMetadata,omitempty"`
+	ID             string         `json:"id"`
+}
+
+// ProviderBatchHeader: Canonical capability message identity for one batch operation or its reply. Namespace, name and version select the declared message schema used to validate that item.
+type ProviderBatchHeader struct {
+	Name      string `json:"name"`
+	Namespace string `json:"namespace"`
+	Version   string `json:"version"`
+}
+
+// ProviderBatchItemResult: One outcome entry correlated to the request's itemId. Missing entries remain unresolved.
+type ProviderBatchItemResult struct {
+	Error  *PluginDispatchError    `json:"error,omitempty"`
+	ItemID string                  `json:"itemId"`
+	Reply  *ProviderBatchReply     `json:"reply,omitempty"`
+	Status ProviderBatchItemStatus `json:"status"`
+}
+
+// ProviderBatchRejectionConstraint: Requires a definite per-item error for REJECTED and excludes a reply. The other items retain their independently reported outcomes.
+type ProviderBatchRejectionConstraint struct {
+	Status *ProviderBatchRejectionConstraintStatus `json:"status,omitempty"`
+}
+
+// ProviderBatchReply: Correlated capability reply for one batch item. The header selects the reply schema and the body is validated against it.
+type ProviderBatchReply struct {
+	Body   map[string]any      `json:"body"`
+	Header ProviderBatchHeader `json:"header"`
+}
+
+// ProviderBatchReplyConstraint: Requires a correlated reply for a REPLIED item and excludes an item error. The reply's declared message determines the operation result.
+type ProviderBatchReplyConstraint struct {
+	Status *ProviderBatchReplyConstraintStatus `json:"status,omitempty"`
+}
+
+// ProviderBatchTarget: Provider-owned route selected for one batch item. The cookie and group routes carry routing context fixed for this invocation. Authorization belongs to the trusted outer transport envelope.
+type ProviderBatchTarget struct {
+	Cookie      map[string]any            `json:"cookie,omitempty"`
+	GroupRoutes []MessageTargetGroupRoute `json:"groupRoutes,omitempty"`
+	ID          string                    `json:"id"`
+}
+
+// ProviderDiscoveredRoute: Provider input before host synchronization assigns route identity and ownership. Host identity fields may be omitted; a nonempty id or associatedEndpointId selects an existing route.
 type ProviderDiscoveredRoute struct {
-	AssociatedAuthLinkID    *AssociatedAuthLinkId   `json:"associatedAuthLinkId,omitempty"`
-	AssociatedEndpointID    *AssociatedEndpointId   `json:"associatedEndpointId,omitempty"`
-	AssociatedPluginID      *AssociatedPluginId     `json:"associatedPluginId,omitempty"`
+	// Provider report routing identity, separate from writable customer intent.
+	AssociatedAuthLinkID *string `json:"associatedAuthLinkId,omitempty"`
+	// Provider report routing identity, separate from writable customer intent.
+	AssociatedEndpointID *string `json:"associatedEndpointId,omitempty"`
+	// Provider report routing identity, separate from writable customer intent.
+	AssociatedPluginID      *string                 `json:"associatedPluginId,omitempty"`
 	AssociatedPluginRouteID AssociatedPluginRouteId `json:"associatedPluginRouteId"`
 	Description             *Description            `json:"description,omitempty"`
-	ExternalID              *ExternalId             `json:"externalId,omitempty"`
-	// Advisory value, including empty. Together with associatedEndpointId it may select an existing route within the authenticated scope. New persisted IDs are assigned by the host and validated by the separate persisted Route schema.
+	// Provider report routing identity, separate from writable customer intent.
+	ExternalID *string `json:"externalId,omitempty"`
+	// Existing route ID only. Omit for a new route; an unknown ID returns 404. Persisted IDs are assigned by the host.
 	ID                   *string              `json:"id,omitempty"`
 	Interfaces           Interfaces           `json:"interfaces"`
+	MacAddresses         MacAddresses         `json:"macAddresses,omitempty"`
 	Manufacturer         *Manufacturer        `json:"manufacturer,omitempty"`
 	Model                *Model               `json:"model,omitempty"`
 	Name                 *Name                `json:"name,omitempty"`
@@ -5310,7 +9629,37 @@ type ProviderDiscoveredRoute struct {
 	SerialNumber         *SerialNumber        `json:"serialNumber,omitempty"`
 }
 
-// PumpConfigurationAndControlCapacityAttribute is generated from the Port OS contract.
+// ProviderEventContext: The provider's transport hint; sender identity and authorization come from the authenticated envelope.
+type ProviderEventContext struct {
+	InputPlugin *PluginType `json:"inputPlugin,omitempty"`
+}
+
+// ProviderEventEndpoint: Endpoint identity associated with a provider event, without private authorization context.
+type ProviderEventEndpoint struct {
+	// Endpoint associated with this provider event.
+	ID string `json:"id"`
+}
+
+// ProviderEventMessage: A provider event published to the Port OS gateway. Header and body retain the canonical capability message; provider admission validates the declared body. The transport accepts routing identity and the input-plugin hint. The bearer identity establishes the sender; private dispatch authorization is never accepted.
+type ProviderEventMessage struct {
+	// Body validated against the authenticated provider's declared outbound capability message.
+	Body             map[string]any         `json:"body"`
+	Context          *ProviderEventContext  `json:"context,omitempty"`
+	CorrelationToken *string                `json:"correlationToken,omitempty"`
+	Endpoint         *ProviderEventEndpoint `json:"endpoint,omitempty"`
+	Header           MessageHeader          `json:"header"`
+	Target           *ProviderEventTarget   `json:"target,omitempty"`
+	Type             *MessageType           `json:"type,omitempty"`
+}
+
+// ProviderEventTarget: Provider routing identity resolved by gateway admission, without private dispatch data.
+type ProviderEventTarget struct {
+	// Provider route identity resolved by gateway admission.
+	ID   *string            `json:"id,omitempty"`
+	Type *MessageTargetType `json:"type,omitempty"`
+}
+
+// PumpConfigurationAndControlCapacityAttribute: The pump's capacity.
 type PumpConfigurationAndControlCapacityAttribute struct {
 	// Pump capacity
 	Value float64 `json:"value"`
@@ -5322,7 +9671,29 @@ type PumpConfigurationAndControlConfiguration struct {
 	SupportedPumpModes []PumpConfigurationAndControlConfigurationSupportedPumpModesItem `json:"supportedPumpModes,omitempty"`
 }
 
-// PumpConfigurationAndControlInterfaceSetModeMessage is generated from the Port OS contract.
+// PumpConfigurationAndControlInterfaceCapacityAttribute: The pump's capacity.
+type PumpConfigurationAndControlInterfaceCapacityAttribute struct {
+	// Pump capacity
+	Value float64 `json:"value"`
+}
+
+// PumpConfigurationAndControlInterfaceConfiguration is generated from the Port OS contract.
+type PumpConfigurationAndControlInterfaceConfiguration struct {
+	// Supported pump modes
+	SupportedPumpModes []PumpConfigurationAndControlInterfaceConfigurationSupportedPumpModesItem `json:"supportedPumpModes,omitempty"`
+}
+
+// PumpConfigurationAndControlInterfacePumpModeAttribute: The mode the pump is running in.
+type PumpConfigurationAndControlInterfacePumpModeAttribute struct {
+	Value PumpConfigurationAndControlInterfacePumpModeAttributeValue `json:"value"`
+}
+
+// PumpConfigurationAndControlInterfacePumpStatusAttribute: The current status of the pump.
+type PumpConfigurationAndControlInterfacePumpStatusAttribute struct {
+	Value OperationalState `json:"value"`
+}
+
+// PumpConfigurationAndControlInterfaceSetModeMessage: Set the pump's mode.
 type PumpConfigurationAndControlInterfaceSetModeMessage struct {
 	Mode PumpConfigurationAndControlInterfaceSetModeMessageMode `json:"mode"`
 }
@@ -5331,12 +9702,22 @@ type PumpConfigurationAndControlInterfaceSetModeMessage struct {
 type PumpConfigurationAndControlInterfaceSetModeMessageEnvelope struct {
 	Body PumpConfigurationAndControlInterfaceSetModeMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           PumpConfigurationAndControlInterfaceSetModeMessageHeader `json:"header"`
 }
 
-// PumpConfigurationAndControlInterfaceSetSpeedMessage is generated from the Port OS contract.
+// PumpConfigurationAndControlInterfaceSetModeMessageHeader: Identifies this capability message.
+type PumpConfigurationAndControlInterfaceSetModeMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      PumpConfigurationAndControlInterfaceSetModeMessageHeaderName      `json:"name"`
+	Namespace PumpConfigurationAndControlInterfaceSetModeMessageHeaderNamespace `json:"namespace"`
+	Version   PumpConfigurationAndControlInterfaceSetModeMessageHeaderVersion   `json:"version"`
+}
+
+// PumpConfigurationAndControlInterfaceSetSpeedMessage: Set the pump speed, as a percentage from 0 to 100.
 type PumpConfigurationAndControlInterfaceSetSpeedMessage struct {
 	// Pump speed percentage (0-100)
 	Speed int64 `json:"speed"`
@@ -5346,20 +9727,61 @@ type PumpConfigurationAndControlInterfaceSetSpeedMessage struct {
 type PumpConfigurationAndControlInterfaceSetSpeedMessageEnvelope struct {
 	Body PumpConfigurationAndControlInterfaceSetSpeedMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                   `json:"correlationToken,omitempty"`
+	Header           PumpConfigurationAndControlInterfaceSetSpeedMessageHeader `json:"header"`
 }
 
-// PumpConfigurationAndControlPumpModeAttribute is generated from the Port OS contract.
+// PumpConfigurationAndControlInterfaceSetSpeedMessageHeader: Identifies this capability message.
+type PumpConfigurationAndControlInterfaceSetSpeedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                            `json:"id,omitempty"`
+	Name      PumpConfigurationAndControlInterfaceSetSpeedMessageHeaderName      `json:"name"`
+	Namespace PumpConfigurationAndControlInterfaceSetSpeedMessageHeaderNamespace `json:"namespace"`
+	Version   PumpConfigurationAndControlInterfaceSetSpeedMessageHeaderVersion   `json:"version"`
+}
+
+// PumpConfigurationAndControlPumpModeAttribute: The mode the pump is running in.
 type PumpConfigurationAndControlPumpModeAttribute struct {
 	Value PumpConfigurationAndControlPumpModeAttributeValue `json:"value"`
 }
 
-// PumpConfigurationAndControlPumpStatusAttribute is generated from the Port OS contract.
+// PumpConfigurationAndControlPumpStatusAttribute: The current status of the pump.
 type PumpConfigurationAndControlPumpStatusAttribute struct {
-	// Operational state of a device. RETURNING_TO_DOCK means a robot is driving back to its dock; DOCKED means it is on the dock and not charging; DOCK_MAINTENANCE means it is on the dock while the dock services it (emptying the dust bin, washing or drying the mop), and it does not start cleaning until that finishes.
+	// Operational state of a device. DOCKED is on the dock and not charging; DOCK_MAINTENANCE is on the dock while it services the robot; GOING_TO_POINT is driving to a requested map point.
 	Value PumpConfigurationAndControlPumpStatusAttributeValue `json:"value"`
+}
+
+// PushMessageHeader: Names the message type the device pushes.
+type PushMessageHeader struct {
+	// Sender-chosen message id, for logs. Retry safety comes from the Idempotency-Key header.
+	ID        *string `json:"id,omitempty"`
+	Name      string  `json:"name"`
+	Namespace string  `json:"namespace"`
+	Version   string  `json:"version"`
+}
+
+// PushMessageReceipt: The receipt of a pushed message Port OS accepted.
+type PushMessageReceipt struct {
+	// Identifies the accepted message. A retry with the same Idempotency-Key returns the same receipt.
+	ReceiptID string `json:"receiptId"`
+}
+
+// PushMessageRequest: A message a connected device pushes to Port OS, such as a state report or the reply to a request. The device's Port OS access token names its auth link; `target` names the route of that link the message is about.
+type PushMessageRequest struct {
+	Context *DeviceMessageRequestContext `json:"context,omitempty"`
+	Header  PushMessageHeader            `json:"header"`
+	// The message body. Its shape is defined by the receiving plugin or capability interface for the header.
+	Payload map[string]any    `json:"payload"`
+	Target  PushMessageTarget `json:"target"`
+}
+
+// PushMessageTarget: The route of the device's auth link that the message is about.
+type PushMessageTarget struct {
+	Type PushMessageTargetType `json:"type"`
+	// The device's route id, as registered at pairing.
+	Value string `json:"value"`
 }
 
 // Query: Shared Port OS query AST modeled as a recursive JSON graph supporting match, comparison, pattern, freeform, and boolean operators.
@@ -5389,21 +9811,11 @@ type QueryComparator struct {
 	Value *string `json:"value,omitempty"`
 }
 
-// RaiseAnonymousPrincipalRequest is generated from the Port OS contract.
-type RaiseAnonymousPrincipalRequest struct {
-	// The anonymous principal's refresh token
-	AnonymousRefreshToken string `json:"anonymous_refresh_token"`
-	// The real identity token (Google, Apple, or Test ID token)
-	SubjectToken string `json:"subject_token"`
-	// Token type identifier. Must be urn:ietf:params:oauth:token-type:id_token
-	SubjectTokenType string `json:"subject_token_type"`
-}
-
-// ReadinessResponse: Readiness of the server and the key that currently signs new tokens.
-type ReadinessResponse struct {
-	// Key ID (`kid`) of the key that signs new tokens, as published in the JWKS.
-	SigningKeyID string          `json:"signingKeyId"`
-	Status       ReadinessStatus `json:"status"`
+// RadioDiagnosticValue: A radio diagnostic measurement
+type RadioDiagnosticValue struct {
+	RadioType *string  `json:"radioType,omitempty"`
+	Rssi      *float64 `json:"rssi,omitempty"`
+	Snr       *float64 `json:"snr,omitempty"`
 }
 
 // Recording: A stored recording.
@@ -5417,6 +9829,10 @@ type Recording struct {
 	StartedAt *string `json:"startedAt,omitempty"`
 }
 
+// RecordingsInterfaceConfiguration: List, download and delete stored audio or video recordings. Advertise only implemented operations.
+type RecordingsInterfaceConfiguration struct {
+}
+
 // RecordingsInterfaceDeleteRecordingMessage: Delete recording.
 type RecordingsInterfaceDeleteRecordingMessage struct {
 	// Provider recording identifier.
@@ -5427,9 +9843,19 @@ type RecordingsInterfaceDeleteRecordingMessage struct {
 type RecordingsInterfaceDeleteRecordingMessageEnvelope struct {
 	Body RecordingsInterfaceDeleteRecordingMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           RecordingsInterfaceDeleteRecordingMessageHeader `json:"header"`
+}
+
+// RecordingsInterfaceDeleteRecordingMessageHeader: Identifies this capability message.
+type RecordingsInterfaceDeleteRecordingMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      RecordingsInterfaceDeleteRecordingMessageHeaderName      `json:"name"`
+	Namespace RecordingsInterfaceDeleteRecordingMessageHeaderNamespace `json:"namespace"`
+	Version   RecordingsInterfaceDeleteRecordingMessageHeaderVersion   `json:"version"`
 }
 
 // RecordingsInterfaceDeleteRecordingResponseMessage: Delete recording response.
@@ -5440,9 +9866,19 @@ type RecordingsInterfaceDeleteRecordingResponseMessage struct {
 type RecordingsInterfaceDeleteRecordingResponseMessageEnvelope struct {
 	Body RecordingsInterfaceDeleteRecordingResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                 `json:"correlationToken,omitempty"`
+	Header           RecordingsInterfaceDeleteRecordingResponseMessageHeader `json:"header"`
+}
+
+// RecordingsInterfaceDeleteRecordingResponseMessageHeader: Identifies this capability message.
+type RecordingsInterfaceDeleteRecordingResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                          `json:"id,omitempty"`
+	Name      RecordingsInterfaceDeleteRecordingResponseMessageHeaderName      `json:"name"`
+	Namespace RecordingsInterfaceDeleteRecordingResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RecordingsInterfaceDeleteRecordingResponseMessageHeaderVersion   `json:"version"`
 }
 
 // RecordingsInterfaceDownloadRecordingMessage: Download recording.
@@ -5455,9 +9891,19 @@ type RecordingsInterfaceDownloadRecordingMessage struct {
 type RecordingsInterfaceDownloadRecordingMessageEnvelope struct {
 	Body RecordingsInterfaceDownloadRecordingMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           RecordingsInterfaceDownloadRecordingMessageHeader `json:"header"`
+}
+
+// RecordingsInterfaceDownloadRecordingMessageHeader: Identifies this capability message.
+type RecordingsInterfaceDownloadRecordingMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      RecordingsInterfaceDownloadRecordingMessageHeaderName      `json:"name"`
+	Namespace RecordingsInterfaceDownloadRecordingMessageHeaderNamespace `json:"namespace"`
+	Version   RecordingsInterfaceDownloadRecordingMessageHeaderVersion   `json:"version"`
 }
 
 // RecordingsInterfaceDownloadRecordingResponseMessage: Download recording response.
@@ -5470,9 +9916,19 @@ type RecordingsInterfaceDownloadRecordingResponseMessage struct {
 type RecordingsInterfaceDownloadRecordingResponseMessageEnvelope struct {
 	Body RecordingsInterfaceDownloadRecordingResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                   `json:"correlationToken,omitempty"`
+	Header           RecordingsInterfaceDownloadRecordingResponseMessageHeader `json:"header"`
+}
+
+// RecordingsInterfaceDownloadRecordingResponseMessageHeader: Identifies this capability message.
+type RecordingsInterfaceDownloadRecordingResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                            `json:"id,omitempty"`
+	Name      RecordingsInterfaceDownloadRecordingResponseMessageHeaderName      `json:"name"`
+	Namespace RecordingsInterfaceDownloadRecordingResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RecordingsInterfaceDownloadRecordingResponseMessageHeaderVersion   `json:"version"`
 }
 
 // RecordingsInterfaceListRecordingsMessage: List recordings.
@@ -5491,9 +9947,19 @@ type RecordingsInterfaceListRecordingsMessage struct {
 type RecordingsInterfaceListRecordingsMessageEnvelope struct {
 	Body RecordingsInterfaceListRecordingsMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           RecordingsInterfaceListRecordingsMessageHeader `json:"header"`
+}
+
+// RecordingsInterfaceListRecordingsMessageHeader: Identifies this capability message.
+type RecordingsInterfaceListRecordingsMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      RecordingsInterfaceListRecordingsMessageHeaderName      `json:"name"`
+	Namespace RecordingsInterfaceListRecordingsMessageHeaderNamespace `json:"namespace"`
+	Version   RecordingsInterfaceListRecordingsMessageHeaderVersion   `json:"version"`
 }
 
 // RecordingsInterfaceListRecordingsResponseMessage: List recordings response.
@@ -5508,20 +9974,36 @@ type RecordingsInterfaceListRecordingsResponseMessage struct {
 type RecordingsInterfaceListRecordingsResponseMessageEnvelope struct {
 	Body RecordingsInterfaceListRecordingsResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                `json:"correlationToken,omitempty"`
+	Header           RecordingsInterfaceListRecordingsResponseMessageHeader `json:"header"`
+}
+
+// RecordingsInterfaceListRecordingsResponseMessageHeader: Identifies this capability message.
+type RecordingsInterfaceListRecordingsResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                         `json:"id,omitempty"`
+	Name      RecordingsInterfaceListRecordingsResponseMessageHeaderName      `json:"name"`
+	Namespace RecordingsInterfaceListRecordingsResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RecordingsInterfaceListRecordingsResponseMessageHeaderVersion   `json:"version"`
 }
 
-// RefreshAuthLinkTokenRequest is generated from the Port OS contract.
-type RefreshAuthLinkTokenRequest struct {
-	// The ID of the auth link to refresh tokens for
-	AuthLinkID string `json:"authLinkId"`
+// RefrigeratorInterfaceConfiguration is generated from the Port OS contract.
+type RefrigeratorInterfaceConfiguration struct {
 }
 
-// RefrigeratorTemperatureAttribute is generated from the Port OS contract.
+// RefrigeratorInterfaceTemperatureAttribute: The refrigerator compartment's temperature, in the scale the device reports (Celsius or Fahrenheit).
+type RefrigeratorInterfaceTemperatureAttribute struct {
+	Scale RefrigeratorInterfaceTemperatureAttributeScale `json:"scale"`
+	// Temperature in the reported scale
+	Value float64 `json:"value"`
+}
+
+// RefrigeratorTemperatureAttribute: The refrigerator compartment's temperature, in the scale the device reports (Celsius or Fahrenheit).
 type RefrigeratorTemperatureAttribute struct {
-	// Temperature in degrees Celsius
+	Scale RefrigeratorTemperatureAttributeScale `json:"scale"`
+	// Temperature in the reported scale
 	Value float64 `json:"value"`
 }
 
@@ -5532,12 +10014,14 @@ type RegisterDynamicOAuthClientResponse struct {
 	// Unverified display name.
 	ClientName *string `json:"client_name,omitempty"`
 	// Unverified descriptive URL; never fetched as evidence.
-	ClientURI  *string                               `json:"client_uri,omitempty"`
+	ClientURI *string `json:"client_uri,omitempty"`
+	// authorization_code, optionally with refresh_token, each at most once. Omitted, the server registers authorization_code and refresh_token and returns them. A list naming urn:ietf:params:oauth:grant-type:device_code registers a device client (RFC 8628) instead, which may add only refresh_token and cannot add authorization_code. Device authorization and the device_code token request each need a DPoP proof (RFC 9449), and the refresh token is bound to that key.
 	GrantTypes []DynamicClientMetadataGrantTypesItem `json:"grant_types,omitempty"`
-	// Exact callbacks must form either an entirely localhost/loopback set or an entirely remote HTTPS set. HTTP is allowed only for localhost or literal loopback IPs. Local and remote callbacks cannot be mixed; user information and fragments are forbidden.
-	RedirectUris  []string                                 `json:"redirect_uris"`
+	// Required, with one to eight entries, for an authorization_code client. Exact callbacks must form either an entirely localhost/loopback set or an entirely remote HTTPS set. HTTP is allowed only for localhost or literal loopback IPs. Local and remote callbacks cannot be mixed; user information and fragments are forbidden. A device_code client lists none (omitted or empty) and gets an empty list back.
+	RedirectUris []string `json:"redirect_uris,omitempty"`
+	// [code] for an authorization_code client (the default when omitted). A device_code client lists none (omitted or empty) and gets an empty list back.
 	ResponseTypes []DynamicClientMetadataResponseTypesItem `json:"response_types,omitempty"`
-	// Space-separated OAuthScope values accepted by the deployment DCR allowed_scopes policy. Omission selects the first configured scope; defaults to endpoint:read.
+	// Space-separated OAuthScope values accepted by the deployment DCR allowed_scopes policy. Omission selects every DCR-allowed scope; the user's consent at authorization still decides what a token gets.
 	Scope *string `json:"scope,omitempty"`
 	// Unverified software claim.
 	SoftwareID *string `json:"software_id,omitempty"`
@@ -5551,6 +10035,8 @@ type RegisterDynamicOAuthClientResponse struct {
 type Relationship struct {
 	// The plugin that reported the relationship.
 	AssociatedPluginID *string `json:"associatedPluginId,omitempty"`
+	// Opaque strong version of this graph-owned relationship.
+	Etag string `json:"etag"`
 	// The Port OS relationship ID.
 	ID string `json:"id"`
 	// Interface applicability, when declared.
@@ -5579,6 +10065,24 @@ type RelationshipVertex struct {
 	Kind RelationshipVertexKind `json:"kind"`
 	// The full endpoint or group ID for a route or group-route vertex. Omitted for endpoint and group vertices.
 	ParentID *string `json:"parentId,omitempty"`
+}
+
+// RelayCredentials: Short-lived TURN credentials for the Port OS media relay.
+type RelayCredentials struct {
+	// When the credentials stop working.
+	ExpiresAt string `json:"expiresAt"`
+	// ICE servers to add to a WebRTC peer configuration.
+	IceServers []RelayIceServer `json:"iceServers"`
+}
+
+// RelayIceServer: One TURN server with its time-limited username and credential.
+type RelayIceServer struct {
+	// TURN password for the username. Treat it as a secret until it expires.
+	Credential string `json:"credential"`
+	// TURN URLs. The relay accepts TCP only.
+	Urls []string `json:"urls"`
+	// TURN username, `<unix-expiry>:<subject>`.
+	Username string `json:"username"`
 }
 
 // Reminder: A reminder and its current provider revision for guarded edits.
@@ -5623,9 +10127,19 @@ type RemindersProviderInterfaceCreateReminderMessage struct {
 type RemindersProviderInterfaceCreateReminderMessageEnvelope struct {
 	Body RemindersProviderInterfaceCreateReminderMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           RemindersProviderInterfaceCreateReminderMessageHeader `json:"header"`
+}
+
+// RemindersProviderInterfaceCreateReminderMessageHeader: Identifies this capability message.
+type RemindersProviderInterfaceCreateReminderMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      RemindersProviderInterfaceCreateReminderMessageHeaderName      `json:"name"`
+	Namespace RemindersProviderInterfaceCreateReminderMessageHeaderNamespace `json:"namespace"`
+	Version   RemindersProviderInterfaceCreateReminderMessageHeaderVersion   `json:"version"`
 }
 
 // RemindersProviderInterfaceCreateReminderResponseMessage: The provider accepted the reminder change.
@@ -5637,9 +10151,19 @@ type RemindersProviderInterfaceCreateReminderResponseMessage struct {
 type RemindersProviderInterfaceCreateReminderResponseMessageEnvelope struct {
 	Body RemindersProviderInterfaceCreateReminderResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                       `json:"correlationToken,omitempty"`
+	Header           RemindersProviderInterfaceCreateReminderResponseMessageHeader `json:"header"`
+}
+
+// RemindersProviderInterfaceCreateReminderResponseMessageHeader: Identifies this capability message.
+type RemindersProviderInterfaceCreateReminderResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                                `json:"id,omitempty"`
+	Name      RemindersProviderInterfaceCreateReminderResponseMessageHeaderName      `json:"name"`
+	Namespace RemindersProviderInterfaceCreateReminderResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RemindersProviderInterfaceCreateReminderResponseMessageHeaderVersion   `json:"version"`
 }
 
 // RemindersProviderInterfaceDeleteReminderMessage: Soft-delete a reminder using its last observed revision.
@@ -5654,9 +10178,19 @@ type RemindersProviderInterfaceDeleteReminderMessage struct {
 type RemindersProviderInterfaceDeleteReminderMessageEnvelope struct {
 	Body RemindersProviderInterfaceDeleteReminderMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           RemindersProviderInterfaceDeleteReminderMessageHeader `json:"header"`
+}
+
+// RemindersProviderInterfaceDeleteReminderMessageHeader: Identifies this capability message.
+type RemindersProviderInterfaceDeleteReminderMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      RemindersProviderInterfaceDeleteReminderMessageHeaderName      `json:"name"`
+	Namespace RemindersProviderInterfaceDeleteReminderMessageHeaderNamespace `json:"namespace"`
+	Version   RemindersProviderInterfaceDeleteReminderMessageHeaderVersion   `json:"version"`
 }
 
 // RemindersProviderInterfaceDeleteReminderResponseMessage: The provider accepted soft deletion of the reminder.
@@ -5667,9 +10201,19 @@ type RemindersProviderInterfaceDeleteReminderResponseMessage struct {
 type RemindersProviderInterfaceDeleteReminderResponseMessageEnvelope struct {
 	Body RemindersProviderInterfaceDeleteReminderResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                       `json:"correlationToken,omitempty"`
+	Header           RemindersProviderInterfaceDeleteReminderResponseMessageHeader `json:"header"`
+}
+
+// RemindersProviderInterfaceDeleteReminderResponseMessageHeader: Identifies this capability message.
+type RemindersProviderInterfaceDeleteReminderResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                                `json:"id,omitempty"`
+	Name      RemindersProviderInterfaceDeleteReminderResponseMessageHeaderName      `json:"name"`
+	Namespace RemindersProviderInterfaceDeleteReminderResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RemindersProviderInterfaceDeleteReminderResponseMessageHeaderVersion   `json:"version"`
 }
 
 // RemindersProviderInterfaceListRemindersMessage: List reminder lists and their reminders. Omit listId to enumerate all lists.
@@ -5686,9 +10230,19 @@ type RemindersProviderInterfaceListRemindersMessage struct {
 type RemindersProviderInterfaceListRemindersMessageEnvelope struct {
 	Body RemindersProviderInterfaceListRemindersMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                              `json:"correlationToken,omitempty"`
+	Header           RemindersProviderInterfaceListRemindersMessageHeader `json:"header"`
+}
+
+// RemindersProviderInterfaceListRemindersMessageHeader: Identifies this capability message.
+type RemindersProviderInterfaceListRemindersMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                       `json:"id,omitempty"`
+	Name      RemindersProviderInterfaceListRemindersMessageHeaderName      `json:"name"`
+	Namespace RemindersProviderInterfaceListRemindersMessageHeaderNamespace `json:"namespace"`
+	Version   RemindersProviderInterfaceListRemindersMessageHeaderVersion   `json:"version"`
 }
 
 // RemindersProviderInterfaceListRemindersResponseMessage: Reminder lists and one bounded page of reminders.
@@ -5702,9 +10256,19 @@ type RemindersProviderInterfaceListRemindersResponseMessage struct {
 type RemindersProviderInterfaceListRemindersResponseMessageEnvelope struct {
 	Body RemindersProviderInterfaceListRemindersResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                      `json:"correlationToken,omitempty"`
+	Header           RemindersProviderInterfaceListRemindersResponseMessageHeader `json:"header"`
+}
+
+// RemindersProviderInterfaceListRemindersResponseMessageHeader: Identifies this capability message.
+type RemindersProviderInterfaceListRemindersResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                               `json:"id,omitempty"`
+	Name      RemindersProviderInterfaceListRemindersResponseMessageHeaderName      `json:"name"`
+	Namespace RemindersProviderInterfaceListRemindersResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RemindersProviderInterfaceListRemindersResponseMessageHeaderVersion   `json:"version"`
 }
 
 // RemindersProviderInterfaceUpdateReminderMessage: Edit a reminder using its last observed revision; omitted fields are preserved.
@@ -5731,9 +10295,19 @@ type RemindersProviderInterfaceUpdateReminderMessage struct {
 type RemindersProviderInterfaceUpdateReminderMessageEnvelope struct {
 	Body RemindersProviderInterfaceUpdateReminderMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           RemindersProviderInterfaceUpdateReminderMessageHeader `json:"header"`
+}
+
+// RemindersProviderInterfaceUpdateReminderMessageHeader: Identifies this capability message.
+type RemindersProviderInterfaceUpdateReminderMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      RemindersProviderInterfaceUpdateReminderMessageHeaderName      `json:"name"`
+	Namespace RemindersProviderInterfaceUpdateReminderMessageHeaderNamespace `json:"namespace"`
+	Version   RemindersProviderInterfaceUpdateReminderMessageHeaderVersion   `json:"version"`
 }
 
 // RemindersProviderInterfaceUpdateReminderResponseMessage: The provider accepted the reminder change.
@@ -5745,12 +10319,58 @@ type RemindersProviderInterfaceUpdateReminderResponseMessage struct {
 type RemindersProviderInterfaceUpdateReminderResponseMessageEnvelope struct {
 	Body RemindersProviderInterfaceUpdateReminderResponseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                       `json:"correlationToken,omitempty"`
+	Header           RemindersProviderInterfaceUpdateReminderResponseMessageHeader `json:"header"`
 }
 
-// RemoteControlInterfaceEndSessionMessage is generated from the Port OS contract.
+// RemindersProviderInterfaceUpdateReminderResponseMessageHeader: Identifies this capability message.
+type RemindersProviderInterfaceUpdateReminderResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                                `json:"id,omitempty"`
+	Name      RemindersProviderInterfaceUpdateReminderResponseMessageHeaderName      `json:"name"`
+	Namespace RemindersProviderInterfaceUpdateReminderResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RemindersProviderInterfaceUpdateReminderResponseMessageHeaderVersion   `json:"version"`
+}
+
+// RemoteControlConfiguration: Remote control starts and ends control sessions and sends movement instructions. Use velocity, turning, and duration fields to request movement from a connected device.
+type RemoteControlConfiguration struct {
+	// Granularity of move durations in milliseconds. A move duration must be a whole multiple of it.
+	DurationIncrement *int64 `json:"durationIncrement,omitempty"`
+	// Longest accepted move duration in milliseconds.
+	MaxDuration *int64 `json:"maxDuration,omitempty"`
+	// Highest accepted move omega in radians per second. Positive values turn left (counter-clockwise seen from above).
+	MaxOmega *float64 `json:"maxOmega,omitempty"`
+	// Highest accepted move velocity in metres per second.
+	MaxVelocity *float64 `json:"maxVelocity,omitempty"`
+	// Shortest accepted move duration in milliseconds.
+	MinDuration *int64 `json:"minDuration,omitempty"`
+	// Lowest accepted move omega in radians per second. Negative values turn right (clockwise seen from above).
+	MinOmega *float64 `json:"minOmega,omitempty"`
+	// Lowest accepted move velocity in metres per second. Negative values reverse.
+	MinVelocity *float64 `json:"minVelocity,omitempty"`
+}
+
+// RemoteControlInterfaceConfiguration: Movement bounds the device accepts in move messages, refreshed on every discovery. A move outside these bounds is rejected with a value-out-of-range error before the device is commanded.
+type RemoteControlInterfaceConfiguration struct {
+	// Granularity of move durations in milliseconds. A move duration must be a whole multiple of it.
+	DurationIncrement *int64 `json:"durationIncrement,omitempty"`
+	// Longest accepted move duration in milliseconds.
+	MaxDuration *int64 `json:"maxDuration,omitempty"`
+	// Highest accepted move omega in radians per second. Positive values turn left (counter-clockwise seen from above).
+	MaxOmega *float64 `json:"maxOmega,omitempty"`
+	// Highest accepted move velocity in metres per second.
+	MaxVelocity *float64 `json:"maxVelocity,omitempty"`
+	// Shortest accepted move duration in milliseconds.
+	MinDuration *int64 `json:"minDuration,omitempty"`
+	// Lowest accepted move omega in radians per second. Negative values turn right (clockwise seen from above).
+	MinOmega *float64 `json:"minOmega,omitempty"`
+	// Lowest accepted move velocity in metres per second. Negative values reverse.
+	MinVelocity *float64 `json:"minVelocity,omitempty"`
+}
+
+// RemoteControlInterfaceEndSessionMessage: Leave remote control and return the device to normal operation. A robot vacuum stays where it stopped and does not dock on its own.
 type RemoteControlInterfaceEndSessionMessage struct {
 }
 
@@ -5758,20 +10378,30 @@ type RemoteControlInterfaceEndSessionMessage struct {
 type RemoteControlInterfaceEndSessionMessageEnvelope struct {
 	Body RemoteControlInterfaceEndSessionMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           RemoteControlInterfaceEndSessionMessageHeader `json:"header"`
 }
 
-// RemoteControlInterfaceMoveMessage is generated from the Port OS contract.
+// RemoteControlInterfaceEndSessionMessageHeader: Identifies this capability message.
+type RemoteControlInterfaceEndSessionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      RemoteControlInterfaceEndSessionMessageHeaderName      `json:"name"`
+	Namespace RemoteControlInterfaceEndSessionMessageHeaderNamespace `json:"namespace"`
+	Version   RemoteControlInterfaceEndSessionMessageHeaderVersion   `json:"version"`
+}
+
+// RemoteControlInterfaceMoveMessage: Drive at a forward speed and turning rate for a set duration. Send one move at a time and wait for its result, which carries the measured pose, distance and turn.
 type RemoteControlInterfaceMoveMessage struct {
-	// Duration in milliseconds
+	// How long to hold this velocity and omega, in milliseconds. A multiple of durationIncrement between minDuration and maxDuration in the route's remote-control configuration.
 	Duration int64 `json:"duration"`
-	// Angular velocity for turning
+	// Turning rate in radians per second. Positive turns left (counter-clockwise seen from above), negative turns right.
 	Omega float64 `json:"omega"`
-	// Sequence number for ordering move commands
+	// Sequence number for ordering moves. Starts at 1 after start-session and increases by one on each move; it keeps counting when the device has dropped remote control and the next move re-enters it.
 	SeqNum int64 `json:"seqNum"`
-	// Forward/backward speed
+	// Speed in metres per second. Positive drives forward, negative reverses.
 	Velocity float64 `json:"velocity"`
 }
 
@@ -5779,12 +10409,56 @@ type RemoteControlInterfaceMoveMessage struct {
 type RemoteControlInterfaceMoveMessageEnvelope struct {
 	Body RemoteControlInterfaceMoveMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           RemoteControlInterfaceMoveMessageHeader `json:"header"`
 }
 
-// RemoteControlInterfaceStartSessionMessage is generated from the Port OS contract.
+// RemoteControlInterfaceMoveMessageHeader: Identifies this capability message.
+type RemoteControlInterfaceMoveMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      RemoteControlInterfaceMoveMessageHeaderName      `json:"name"`
+	Namespace RemoteControlInterfaceMoveMessageHeaderNamespace `json:"namespace"`
+	Version   RemoteControlInterfaceMoveMessageHeaderVersion   `json:"version"`
+}
+
+// RemoteControlInterfaceMoveResponseMessage: Outcome of a move that was carried out, measured from the device's pose before and after: the new pose, the straight-line distance and the signed turn.
+type RemoteControlInterfaceMoveResponseMessage struct {
+	// Straight-line distance in metres between the pose before the move and the pose after it. It is displacement, not path length, so a move that drives out and back reads near zero.
+	DistanceMetres float32                       `json:"distanceMetres"`
+	Pose           SpatialInterfacePoseAttribute `json:"pose"`
+	// Signed heading change in degrees in the direction the move commanded. Positive is a left (counter-clockwise) turn, negative a right turn.
+	TurnedDegrees float32 `json:"turnedDegrees"`
+}
+
+// RemoteControlInterfaceMoveResponseMessageEnvelope: The `move-response` message (version 1.0) of the `port1/systems/zero/capability-interfaces/remote-control` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type RemoteControlInterfaceMoveResponseMessageEnvelope struct {
+	Body RemoteControlInterfaceMoveResponseMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           RemoteControlInterfaceMoveResponseMessageHeader `json:"header"`
+}
+
+// RemoteControlInterfaceMoveResponseMessageHeader: Identifies this capability message.
+type RemoteControlInterfaceMoveResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      RemoteControlInterfaceMoveResponseMessageHeaderName      `json:"name"`
+	Namespace RemoteControlInterfaceMoveResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RemoteControlInterfaceMoveResponseMessageHeaderVersion   `json:"version"`
+}
+
+// RemoteControlInterfaceSessionAttribute: Whether the device is under remote control. ACTIVE means it accepts move messages now. A session turns INACTIVE after about 30 s without a move; the next move re-enters it.
+type RemoteControlInterfaceSessionAttribute struct {
+	// ACTIVE when the device is under remote control and accepts move messages now; INACTIVE when it does not.
+	Value RemoteControlInterfaceSessionAttributeValue `json:"value"`
+}
+
+// RemoteControlInterfaceStartSessionMessage: Put the device into remote control so it accepts move messages, driving a docked device off its dock. Returns once the device is under remote control and standing still.
 type RemoteControlInterfaceStartSessionMessage struct {
 }
 
@@ -5792,12 +10466,22 @@ type RemoteControlInterfaceStartSessionMessage struct {
 type RemoteControlInterfaceStartSessionMessageEnvelope struct {
 	Body RemoteControlInterfaceStartSessionMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           RemoteControlInterfaceStartSessionMessageHeader `json:"header"`
 }
 
-// RemoteControlInterfaceStopSessionMessage is generated from the Port OS contract.
+// RemoteControlInterfaceStartSessionMessageHeader: Identifies this capability message.
+type RemoteControlInterfaceStartSessionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      RemoteControlInterfaceStartSessionMessageHeaderName      `json:"name"`
+	Namespace RemoteControlInterfaceStartSessionMessageHeaderNamespace `json:"namespace"`
+	Version   RemoteControlInterfaceStartSessionMessageHeaderVersion   `json:"version"`
+}
+
+// RemoteControlInterfaceStopSessionMessage: Halt the device's motion but stay in remote control, so more moves can follow. Unlike end-session, which leaves remote control.
 type RemoteControlInterfaceStopSessionMessage struct {
 }
 
@@ -5805,35 +10489,25 @@ type RemoteControlInterfaceStopSessionMessage struct {
 type RemoteControlInterfaceStopSessionMessageEnvelope struct {
 	Body RemoteControlInterfaceStopSessionMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           RemoteControlInterfaceStopSessionMessageHeader `json:"header"`
 }
 
-// RemoteControlInterfaceUnaryMoveMessage is generated from the Port OS contract.
-type RemoteControlInterfaceUnaryMoveMessage struct {
-	// Ordered list of movement instructions to execute in sequence
-	Instructions []MovementInstruction `json:"instructions"`
-}
-
-// RemoteControlInterfaceUnaryMoveMessageEnvelope: The `unary-move` message (version 1.0) of the `port1/systems/zero/capability-interfaces/remote-control` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
-type RemoteControlInterfaceUnaryMoveMessageEnvelope struct {
-	Body RemoteControlInterfaceUnaryMoveMessage `json:"body"`
+// RemoteControlInterfaceStopSessionMessageHeader: Identifies this capability message.
+type RemoteControlInterfaceStopSessionMessageHeader struct {
 	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      RemoteControlInterfaceStopSessionMessageHeaderName      `json:"name"`
+	Namespace RemoteControlInterfaceStopSessionMessageHeaderNamespace `json:"namespace"`
+	Version   RemoteControlInterfaceStopSessionMessageHeaderVersion   `json:"version"`
 }
 
-// RemoveEndpointGroupMembersRequest: Request payload for removing endpoint members from an endpoint group.
-type RemoveEndpointGroupMembersRequest struct {
-	// List of member IDs to remove from the group
-	MemberEndpointIDs []string `json:"memberEndpointIds"`
-}
-
-// RequestFutureIntegrationResponse is generated from the Port OS contract.
-type RequestFutureIntegrationResponse struct {
-	Status RequestFutureIntegrationResponseStatus `json:"status"`
+// RemoteControlSessionAttribute: Whether the device is under remote control. ACTIVE means it accepts move messages now. A session turns INACTIVE after about 30 s without a move; the next move re-enters it.
+type RemoteControlSessionAttribute struct {
+	// ACTIVE when the device is under remote control and accepts move messages now; INACTIVE when it does not.
+	Value RemoteControlSessionAttributeValue `json:"value"`
 }
 
 // ResourceGroup is generated from the Port OS contract.
@@ -5865,13 +10539,13 @@ type ResourceGroupResource struct {
 	Type ResourceGroupResourceType `json:"type"`
 }
 
-// RevokeOAuthGrantRequest is generated from the Port OS contract.
-type RevokeOAuthGrantRequest struct {
+// RevokeTokenRequest is generated from the Port OS contract.
+type RevokeTokenRequest struct {
 	ClientID string `json:"client_id"`
 	Token    string `json:"token"`
 }
 
-// RoboticVacuumCleanerCleaningModeAttribute is generated from the Port OS contract.
+// RoboticVacuumCleanerCleaningModeAttribute: The cleaning mode the vacuum is set to.
 type RoboticVacuumCleanerCleaningModeAttribute struct {
 	// Robot vacuum cleaning mode
 	Value RoboticVacuumCleanerCleaningModeAttributeValue `json:"value"`
@@ -5889,7 +10563,7 @@ type RoboticVacuumCleanerConfiguration struct {
 	SupportsScheduling *bool `json:"supportsScheduling,omitempty"`
 }
 
-// RoboticVacuumCleanerInterfaceCleanRoomMessage: Clean one or more rooms, in the requested order. Each entry is a canonical endpoint group the robot can control through a CAN_CONTROL relationship. More than one room requires the configuration to declare supportsMultiRoomCleaning; otherwise the request is rejected with MULTI_ROOM_UNSUPPORTED.
+// RoboticVacuumCleanerInterfaceCleanRoomMessage: Clean one or more rooms in the requested order. Each entry is an endpoint group the robot can control. More than one room needs supportsMultiRoomCleaning in the configuration.
 type RoboticVacuumCleanerInterfaceCleanRoomMessage struct {
 	// Endpoint group IDs of the rooms to clean, in cleaning order
 	GroupIDs []string `json:"groupIds"`
@@ -5901,12 +10575,74 @@ type RoboticVacuumCleanerInterfaceCleanRoomMessage struct {
 type RoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope struct {
 	Body RoboticVacuumCleanerInterfaceCleanRoomMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           RoboticVacuumCleanerInterfaceCleanRoomMessageHeader `json:"header"`
 }
 
-// RoboticVacuumCleanerInterfacePauseMessage is generated from the Port OS contract.
+// RoboticVacuumCleanerInterfaceCleanRoomMessageHeader: Identifies this capability message.
+type RoboticVacuumCleanerInterfaceCleanRoomMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      RoboticVacuumCleanerInterfaceCleanRoomMessageHeaderName      `json:"name"`
+	Namespace RoboticVacuumCleanerInterfaceCleanRoomMessageHeaderNamespace `json:"namespace"`
+	Version   RoboticVacuumCleanerInterfaceCleanRoomMessageHeaderVersion   `json:"version"`
+}
+
+// RoboticVacuumCleanerInterfaceCleaningModeAttribute: The cleaning mode the vacuum is set to.
+type RoboticVacuumCleanerInterfaceCleaningModeAttribute struct {
+	Value CleaningMode `json:"value"`
+}
+
+// RoboticVacuumCleanerInterfaceConfiguration is generated from the Port OS contract.
+type RoboticVacuumCleanerInterfaceConfiguration struct {
+	// Supported cleaning modes
+	SupportedCleaningModes []CleaningMode `json:"supportedCleaningModes,omitempty"`
+	// Whether clean-room accepts more than one room in one request. When false, more than one groupId is rejected with MULTI_ROOM_UNSUPPORTED before dispatch.
+	SupportsMultiRoomCleaning *bool `json:"supportsMultiRoomCleaning,omitempty"`
+	// Whether the vacuum accepts clean-room for rooms it declares CAN_CONTROL on. Vacuums that omit it do not advertise clean-room.
+	SupportsRoomCleaning *bool `json:"supportsRoomCleaning,omitempty"`
+	// Whether the vacuum supports scheduling
+	SupportsScheduling *bool `json:"supportsScheduling,omitempty"`
+}
+
+// RoboticVacuumCleanerInterfaceGoToPointMessage: Drive the robot to a map point by its own path planning, without cleaning. Returns once travelling starts; the state is GOING_TO_POINT until arrival. Not allowed under remote control.
+type RoboticVacuumCleanerInterfaceGoToPointMessage struct {
+	Point SpatialPoint `json:"point"`
+	// Provider group route whose frame the point uses: the same relativeToGroupRouteId value the robot's spatial pose reports (for example <duid>/map:0). A different frame is rejected
+	RelativeToGroupRouteID string `json:"relativeToGroupRouteId"`
+}
+
+// RoboticVacuumCleanerInterfaceGoToPointMessageEnvelope: The `go-to-point` message (version 1.0) of the `port1/systems/zero/capability-interfaces/robotic-vacuum-cleaner` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type RoboticVacuumCleanerInterfaceGoToPointMessageEnvelope struct {
+	Body RoboticVacuumCleanerInterfaceGoToPointMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           RoboticVacuumCleanerInterfaceGoToPointMessageHeader `json:"header"`
+}
+
+// RoboticVacuumCleanerInterfaceGoToPointMessageHeader: Identifies this capability message.
+type RoboticVacuumCleanerInterfaceGoToPointMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      RoboticVacuumCleanerInterfaceGoToPointMessageHeaderName      `json:"name"`
+	Namespace RoboticVacuumCleanerInterfaceGoToPointMessageHeaderNamespace `json:"namespace"`
+	Version   RoboticVacuumCleanerInterfaceGoToPointMessageHeaderVersion   `json:"version"`
+}
+
+// RoboticVacuumCleanerInterfaceOperationalStateAttribute: The vacuum's current operational state, such as cleaning, docked or returning to its dock. It may be absent while the robot is under remote control.
+type RoboticVacuumCleanerInterfaceOperationalStateAttribute struct {
+	// Plain-language reason the vacuum reports while value is ERROR, for example Robot trapped. Omitted when there is none.
+	ErrorReason *string `json:"errorReason,omitempty"`
+	// The vendor's numeric error code behind errorReason, present whenever the vacuum reports a nonzero error code, including codes without a Port OS wording.
+	ProviderErrorCode *int64           `json:"providerErrorCode,omitempty"`
+	Value             OperationalState `json:"value"`
+}
+
+// RoboticVacuumCleanerInterfacePauseMessage: Pause the current cleaning run.
 type RoboticVacuumCleanerInterfacePauseMessage struct {
 }
 
@@ -5914,12 +10650,22 @@ type RoboticVacuumCleanerInterfacePauseMessage struct {
 type RoboticVacuumCleanerInterfacePauseMessageEnvelope struct {
 	Body RoboticVacuumCleanerInterfacePauseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           RoboticVacuumCleanerInterfacePauseMessageHeader `json:"header"`
 }
 
-// RoboticVacuumCleanerInterfaceReturnToDockMessage is generated from the Port OS contract.
+// RoboticVacuumCleanerInterfacePauseMessageHeader: Identifies this capability message.
+type RoboticVacuumCleanerInterfacePauseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      RoboticVacuumCleanerInterfacePauseMessageHeaderName      `json:"name"`
+	Namespace RoboticVacuumCleanerInterfacePauseMessageHeaderNamespace `json:"namespace"`
+	Version   RoboticVacuumCleanerInterfacePauseMessageHeaderVersion   `json:"version"`
+}
+
+// RoboticVacuumCleanerInterfaceReturnToDockMessage: Send the vacuum back to its dock.
 type RoboticVacuumCleanerInterfaceReturnToDockMessage struct {
 }
 
@@ -5927,12 +10673,22 @@ type RoboticVacuumCleanerInterfaceReturnToDockMessage struct {
 type RoboticVacuumCleanerInterfaceReturnToDockMessageEnvelope struct {
 	Body RoboticVacuumCleanerInterfaceReturnToDockMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                `json:"correlationToken,omitempty"`
+	Header           RoboticVacuumCleanerInterfaceReturnToDockMessageHeader `json:"header"`
 }
 
-// RoboticVacuumCleanerInterfaceSetCleaningModeMessage is generated from the Port OS contract.
+// RoboticVacuumCleanerInterfaceReturnToDockMessageHeader: Identifies this capability message.
+type RoboticVacuumCleanerInterfaceReturnToDockMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                         `json:"id,omitempty"`
+	Name      RoboticVacuumCleanerInterfaceReturnToDockMessageHeaderName      `json:"name"`
+	Namespace RoboticVacuumCleanerInterfaceReturnToDockMessageHeaderNamespace `json:"namespace"`
+	Version   RoboticVacuumCleanerInterfaceReturnToDockMessageHeaderVersion   `json:"version"`
+}
+
+// RoboticVacuumCleanerInterfaceSetCleaningModeMessage: Set the cleaning mode the vacuum uses.
 type RoboticVacuumCleanerInterfaceSetCleaningModeMessage struct {
 	Mode CleaningMode `json:"mode"`
 }
@@ -5941,12 +10697,22 @@ type RoboticVacuumCleanerInterfaceSetCleaningModeMessage struct {
 type RoboticVacuumCleanerInterfaceSetCleaningModeMessageEnvelope struct {
 	Body RoboticVacuumCleanerInterfaceSetCleaningModeMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                   `json:"correlationToken,omitempty"`
+	Header           RoboticVacuumCleanerInterfaceSetCleaningModeMessageHeader `json:"header"`
 }
 
-// RoboticVacuumCleanerInterfaceStartMessage is generated from the Port OS contract.
+// RoboticVacuumCleanerInterfaceSetCleaningModeMessageHeader: Identifies this capability message.
+type RoboticVacuumCleanerInterfaceSetCleaningModeMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                            `json:"id,omitempty"`
+	Name      RoboticVacuumCleanerInterfaceSetCleaningModeMessageHeaderName      `json:"name"`
+	Namespace RoboticVacuumCleanerInterfaceSetCleaningModeMessageHeaderNamespace `json:"namespace"`
+	Version   RoboticVacuumCleanerInterfaceSetCleaningModeMessageHeaderVersion   `json:"version"`
+}
+
+// RoboticVacuumCleanerInterfaceStartMessage: Start a cleaning run.
 type RoboticVacuumCleanerInterfaceStartMessage struct {
 }
 
@@ -5954,12 +10720,22 @@ type RoboticVacuumCleanerInterfaceStartMessage struct {
 type RoboticVacuumCleanerInterfaceStartMessageEnvelope struct {
 	Body RoboticVacuumCleanerInterfaceStartMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           RoboticVacuumCleanerInterfaceStartMessageHeader `json:"header"`
 }
 
-// RoboticVacuumCleanerInterfaceStopMessage is generated from the Port OS contract.
+// RoboticVacuumCleanerInterfaceStartMessageHeader: Identifies this capability message.
+type RoboticVacuumCleanerInterfaceStartMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      RoboticVacuumCleanerInterfaceStartMessageHeaderName      `json:"name"`
+	Namespace RoboticVacuumCleanerInterfaceStartMessageHeaderNamespace `json:"namespace"`
+	Version   RoboticVacuumCleanerInterfaceStartMessageHeaderVersion   `json:"version"`
+}
+
+// RoboticVacuumCleanerInterfaceStopMessage: Stop the current cleaning run.
 type RoboticVacuumCleanerInterfaceStopMessage struct {
 }
 
@@ -5967,14 +10743,28 @@ type RoboticVacuumCleanerInterfaceStopMessage struct {
 type RoboticVacuumCleanerInterfaceStopMessageEnvelope struct {
 	Body RoboticVacuumCleanerInterfaceStopMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           RoboticVacuumCleanerInterfaceStopMessageHeader `json:"header"`
 }
 
-// RoboticVacuumCleanerOperationalStateAttribute is generated from the Port OS contract.
+// RoboticVacuumCleanerInterfaceStopMessageHeader: Identifies this capability message.
+type RoboticVacuumCleanerInterfaceStopMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      RoboticVacuumCleanerInterfaceStopMessageHeaderName      `json:"name"`
+	Namespace RoboticVacuumCleanerInterfaceStopMessageHeaderNamespace `json:"namespace"`
+	Version   RoboticVacuumCleanerInterfaceStopMessageHeaderVersion   `json:"version"`
+}
+
+// RoboticVacuumCleanerOperationalStateAttribute: The vacuum's current operational state, such as cleaning, docked or returning to its dock. It may be absent while the robot is under remote control.
 type RoboticVacuumCleanerOperationalStateAttribute struct {
-	// Operational state of a device. RETURNING_TO_DOCK means a robot is driving back to its dock; DOCKED means it is on the dock and not charging; DOCK_MAINTENANCE means it is on the dock while the dock services it (emptying the dust bin, washing or drying the mop), and it does not start cleaning until that finishes.
+	// Plain-language reason the vacuum reports while value is ERROR, for example Robot trapped. Omitted when there is none.
+	ErrorReason *string `json:"errorReason,omitempty"`
+	// The vendor's numeric error code behind errorReason, present whenever the vacuum reports a nonzero error code, including codes without a Port OS wording.
+	ProviderErrorCode *int64 `json:"providerErrorCode,omitempty"`
+	// Operational state of a device. DOCKED is on the dock and not charging; DOCK_MAINTENANCE is on the dock while it services the robot; GOING_TO_POINT is driving to a requested map point.
 	Value RoboticVacuumCleanerOperationalStateAttributeValue `json:"value"`
 }
 
@@ -5990,12 +10780,16 @@ type Route struct {
 	AssociatedPluginRouteID string `json:"associatedPluginRouteId"`
 	// The description of the route as a human readable string or a localizable asset.
 	Description *TypeValue `json:"description,omitempty"`
+	// Opaque strong version of the writable route document. Send in If-Match when replacing or deleting. Provider observations do not advance it.
+	Etag string `json:"etag"`
 	// The external ID of the route given by the reporting system
 	ExternalID string `json:"externalId"`
-	// The persisted Port OS route identifier. Synchronized routes can receive a backend-generated, owner-scoped value here even when the discovery payload supplied an explicit route `id`; do not use this field as the stable plugin-owned route identity unless the synchronizing implementation explicitly documents preservation. Provider discovery and synchronization input use ProviderDiscoveredRoute, whose optional advisory ID does not carry this persisted-identity rule.
+	// The server-assigned, owner-scoped Port OS route identifier. Use this ID when replacing or deleting a stored route. Provider input uses the separate ProviderDiscoveredRoute schema; its id may identify an existing authorized route only. Use associatedPluginRouteId to match the stable plugin-native identity across reports.
 	ID string `json:"id"`
 	// List of interfaces supported by the route. These denote what the route is capable of performing such as turning off/on, etc.
 	Interfaces []RouteInterface `json:"interfaces"`
+	// Unicast hardware addresses of the device, lowercase and colon-separated. A new route joins the owner's endpoint whose routes report one of them.
+	MacAddresses []string `json:"macAddresses,omitempty"`
 	// The manufacturer of the route as a human readable string or a localizable asset.
 	Manufacturer *TypeValue `json:"manufacturer,omitempty"`
 	// The model of the route as a human readable string or a localizable asset.
@@ -6012,11 +10806,15 @@ type Route struct {
 	SerialNumber *TypeValue `json:"serialNumber,omitempty"`
 }
 
-// RouteDiscoveryInterfaceAddGroupRouteMembersMessage: Request to add members to a group route
+// RouteDiscoveryConfiguration is generated from the Port OS contract.
+type RouteDiscoveryConfiguration struct {
+}
+
+// RouteDiscoveryInterfaceAddGroupRouteMembersMessage: Add members to a provider group route. Reply with control-route-groups-provider/group-routes-changed after reading back every affected route, including other groups changed by exclusive membership.
 type RouteDiscoveryInterfaceAddGroupRouteMembersMessage struct {
-	// The ID of the group route to add members to
+	// Provider-native pluginRouteId of the group within the authenticated provider account.
 	GroupRouteID string `json:"groupRouteId"`
-	// List of plugin route IDs to add as members to the group route
+	// Provider-native member route IDs to add within the same provider account.
 	MemberPluginRouteIDs []string `json:"memberPluginRouteIds"`
 }
 
@@ -6024,9 +10822,19 @@ type RouteDiscoveryInterfaceAddGroupRouteMembersMessage struct {
 type RouteDiscoveryInterfaceAddGroupRouteMembersMessageEnvelope struct {
 	Body RouteDiscoveryInterfaceAddGroupRouteMembersMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           RouteDiscoveryInterfaceAddGroupRouteMembersMessageHeader `json:"header"`
+}
+
+// RouteDiscoveryInterfaceAddGroupRouteMembersMessageHeader: Identifies this capability message.
+type RouteDiscoveryInterfaceAddGroupRouteMembersMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      RouteDiscoveryInterfaceAddGroupRouteMembersMessageHeaderName      `json:"name"`
+	Namespace RouteDiscoveryInterfaceAddGroupRouteMembersMessageHeaderNamespace `json:"namespace"`
+	Version   RouteDiscoveryInterfaceAddGroupRouteMembersMessageHeaderVersion   `json:"version"`
 }
 
 // RouteDiscoveryInterfaceDiscoverRoutesMessage: Request to discover routes
@@ -6037,16 +10845,26 @@ type RouteDiscoveryInterfaceDiscoverRoutesMessage struct {
 type RouteDiscoveryInterfaceDiscoverRoutesMessageEnvelope struct {
 	Body RouteDiscoveryInterfaceDiscoverRoutesMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                            `json:"correlationToken,omitempty"`
+	Header           RouteDiscoveryInterfaceDiscoverRoutesMessageHeader `json:"header"`
 }
 
-// RouteDiscoveryInterfaceRemoveGroupRouteMembersMessage: Request to remove members from a group route
+// RouteDiscoveryInterfaceDiscoverRoutesMessageHeader: Identifies this capability message.
+type RouteDiscoveryInterfaceDiscoverRoutesMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                     `json:"id,omitempty"`
+	Name      RouteDiscoveryInterfaceDiscoverRoutesMessageHeaderName      `json:"name"`
+	Namespace RouteDiscoveryInterfaceDiscoverRoutesMessageHeaderNamespace `json:"namespace"`
+	Version   RouteDiscoveryInterfaceDiscoverRoutesMessageHeaderVersion   `json:"version"`
+}
+
+// RouteDiscoveryInterfaceRemoveGroupRouteMembersMessage: Remove members from a provider group route. Reply with control-route-groups-provider/group-routes-changed after reading back every affected route and confirming any routes that retired.
 type RouteDiscoveryInterfaceRemoveGroupRouteMembersMessage struct {
-	// The ID of the group route to remove members from
+	// Provider-native pluginRouteId of the group within the authenticated provider account.
 	GroupRouteID string `json:"groupRouteId"`
-	// List of plugin route IDs to remove as members from the group route
+	// Provider-native member route IDs to remove within the same provider account.
 	MemberPluginRouteIDs []string `json:"memberPluginRouteIds"`
 }
 
@@ -6054,33 +10872,54 @@ type RouteDiscoveryInterfaceRemoveGroupRouteMembersMessage struct {
 type RouteDiscoveryInterfaceRemoveGroupRouteMembersMessageEnvelope struct {
 	Body RouteDiscoveryInterfaceRemoveGroupRouteMembersMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                     `json:"correlationToken,omitempty"`
+	Header           RouteDiscoveryInterfaceRemoveGroupRouteMembersMessageHeader `json:"header"`
+}
+
+// RouteDiscoveryInterfaceRemoveGroupRouteMembersMessageHeader: Identifies this capability message.
+type RouteDiscoveryInterfaceRemoveGroupRouteMembersMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                              `json:"id,omitempty"`
+	Name      RouteDiscoveryInterfaceRemoveGroupRouteMembersMessageHeaderName      `json:"name"`
+	Namespace RouteDiscoveryInterfaceRemoveGroupRouteMembersMessageHeaderNamespace `json:"namespace"`
+	Version   RouteDiscoveryInterfaceRemoveGroupRouteMembersMessageHeaderVersion   `json:"version"`
 }
 
 // RouteDiscoveryInterfaceRouteDiscoveryReportMessage: Provider report of discovered routes, group routes and their relationships. Plugin and auth-link identity come from the authenticated publisher context.
 type RouteDiscoveryInterfaceRouteDiscoveryReportMessage struct {
 	// The ID of the auth link the routes were discovered for.
-	AuthLinkIdentity *string                       `json:"authLinkIdentity,omitempty"`
-	GroupRoutes      []GroupRoute                  `json:"groupRoutes,omitempty"`
-	PluginIdentity   *ClientIdentity               `json:"pluginIdentity,omitempty"`
-	Relationships    []PluginDiscoveryRelationship `json:"relationships,omitempty"`
-	Routes           []ProviderDiscoveredRoute     `json:"routes,omitempty"`
+	AuthLinkIdentity *string         `json:"authLinkIdentity,omitempty"`
+	GroupRoutes      []GroupRoute    `json:"groupRoutes,omitempty"`
+	PluginIdentity   *ClientIdentity `json:"pluginIdentity,omitempty"`
+	// Provider relationships excluding output-only MEMBER_OF edges. Report native group membership in groupRoutes[].memberPluginRouteIds; use group management APIs for customer intent.
+	Relationships []PluginDiscoveryRelationship `json:"relationships,omitempty"`
+	Routes        []ProviderDiscoveredRoute     `json:"routes,omitempty"`
 }
 
 // RouteDiscoveryInterfaceRouteDiscoveryReportMessageEnvelope: The `route-discovery-report` message (version 1.0) of the `port1/systems/zero/capability-interfaces/route-discovery` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
 type RouteDiscoveryInterfaceRouteDiscoveryReportMessageEnvelope struct {
 	Body RouteDiscoveryInterfaceRouteDiscoveryReportMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           RouteDiscoveryInterfaceRouteDiscoveryReportMessageHeader `json:"header"`
 }
 
-// RouteDiscoveryInterfaceSetGroupRouteNameMessage: Request to set the name of a group route
+// RouteDiscoveryInterfaceRouteDiscoveryReportMessageHeader: Identifies this capability message.
+type RouteDiscoveryInterfaceRouteDiscoveryReportMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      RouteDiscoveryInterfaceRouteDiscoveryReportMessageHeaderName      `json:"name"`
+	Namespace RouteDiscoveryInterfaceRouteDiscoveryReportMessageHeaderNamespace `json:"namespace"`
+	Version   RouteDiscoveryInterfaceRouteDiscoveryReportMessageHeaderVersion   `json:"version"`
+}
+
+// RouteDiscoveryInterfaceSetGroupRouteNameMessage: Rename a provider group route. Reply with group-routes-changed after reading back its current state, reporting a changed native identity as retired.
 type RouteDiscoveryInterfaceSetGroupRouteNameMessage struct {
-	// The ID of the group route to set the name for
+	// Provider-native pluginRouteId of the group within the authenticated provider account.
 	GroupRouteID string    `json:"groupRouteId"`
 	Name         RouteName `json:"name"`
 }
@@ -6089,9 +10928,19 @@ type RouteDiscoveryInterfaceSetGroupRouteNameMessage struct {
 type RouteDiscoveryInterfaceSetGroupRouteNameMessageEnvelope struct {
 	Body RouteDiscoveryInterfaceSetGroupRouteNameMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           RouteDiscoveryInterfaceSetGroupRouteNameMessageHeader `json:"header"`
+}
+
+// RouteDiscoveryInterfaceSetGroupRouteNameMessageHeader: Identifies this capability message.
+type RouteDiscoveryInterfaceSetGroupRouteNameMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      RouteDiscoveryInterfaceSetGroupRouteNameMessageHeaderName      `json:"name"`
+	Namespace RouteDiscoveryInterfaceSetGroupRouteNameMessageHeaderNamespace `json:"namespace"`
+	Version   RouteDiscoveryInterfaceSetGroupRouteNameMessageHeaderVersion   `json:"version"`
 }
 
 // RouteInterface is generated from the Port OS contract.
@@ -6108,12 +10957,37 @@ type RouteInterface struct {
 	Version *string `json:"version,omitempty"`
 }
 
+// RouteManageOperation: One caller-correlated provider discovery report applied atomically.
+type RouteManageOperation struct {
+	Report    SynchronizationRequest  `json:"report"`
+	RequestID BatchOperationRequestId `json:"requestId"`
+}
+
+// RouteManageResult: The stored routes for one committed, caller-correlated provider discovery report.
+type RouteManageResult struct {
+	RequestID BatchOperationRequestId `json:"requestId"`
+	Routes    []Route                 `json:"routes"`
+}
+
 // RouteName: A route name value
 type RouteName struct {
 	// The type identifier of the name value, defined as plain when not defined
 	Type string `json:"type"`
 	// The raw value of a plain name or localizable asset reference
 	Value string `json:"value"`
+}
+
+// RoutesManageRequest: One correlated provider report whose route observations and graph are applied atomically.
+type RoutesManageRequest struct {
+	// One atomic provider report, containing up to 1000 routes and their graph.
+	Operations []RouteManageOperation `json:"operations"`
+}
+
+// RoutesManageResponse: A committed report returns its stored routes. A rejected report returns correlated errors and leaves all report changes unapplied.
+type RoutesManageResponse struct {
+	Errors  []BatchItemError    `json:"errors"`
+	Results []RouteManageResult `json:"results"`
+	Status  BatchResponseStatus `json:"status"`
 }
 
 // RtcAnswer: An RTC session answer
@@ -6136,11 +11010,41 @@ type RtcAnswerValue struct {
 	StreamURL *string `json:"streamUrl,omitempty"`
 }
 
+// RtcDataChannel: Standard WebRTC RTCDataChannelInit options plus the required label passed to createDataChannel. Channels are bidirectional.
+type RtcDataChannel struct {
+	ID                *int64  `json:"id,omitempty"`
+	Label             string  `json:"label"`
+	MaxPacketLifeTime *int64  `json:"maxPacketLifeTime,omitempty"`
+	MaxRetransmits    *int64  `json:"maxRetransmits,omitempty"`
+	Negotiated        *bool   `json:"negotiated,omitempty"`
+	Ordered           *bool   `json:"ordered,omitempty"`
+	Protocol          *string `json:"protocol,omitempty"`
+}
+
+// RtcIceServer: The credential-free public STUN subset of the standard WebRTC RTCIceServer dictionary. URLs are discoverable configuration, never session credentials.
+type RtcIceServer struct {
+	Urls RtcIceServerUrls `json:"urls"`
+}
+
+// RtcNegotiatedDataChannel: A data channel both peers create out of band: ordered, negotiated, with this label and SCTP stream id.
+type RtcNegotiatedDataChannel struct {
+	// The SCTP stream id both peers use.
+	ID int64 `json:"id"`
+	// The channel's label; send-viewing-data names it.
+	Label string `json:"label"`
+}
+
 // RtcOffer: An RTC session offer
 type RtcOffer struct {
 	Format *RtcOfferFormat `json:"format,omitempty"`
 	// The SDP offer session contents
 	Value *string `json:"value,omitempty"`
+}
+
+// RtcSessionAuthorizationRequirement: A typed authorization requirement for an RTC session message.
+type RtcSessionAuthorizationRequirement struct {
+	Required bool   `json:"required"`
+	Type     string `json:"type"`
 }
 
 // RtcSessionConfiguration: RTC sessions initiate a connection using an offer and return an answer for the session. Follow disconnection events and close the session when the connection is no longer needed.
@@ -6149,10 +11053,16 @@ type RtcSessionConfiguration struct {
 	DataChannels []RtcSessionConfigurationDataChannelsItem `json:"dataChannels,omitempty"`
 	// Whether the endpoint expects a full offer up front or supports trickle ICE.
 	IceMode *RtcSessionConfigurationIceMode `json:"iceMode,omitempty"`
-	// Optional public STUN configuration passed to the browser's standard RTCIceServer interface. Omitted or empty means no ICE servers. Gathering starts only when a caller deliberately initiates a session. TURN and credentials are excluded.
+	// Optional public STUN servers for the browser's RTCIceServer interface. Omitted or empty means none. TURN and credentials are excluded.
 	IceServers []RtcSessionConfigurationIceServersItem `json:"iceServers,omitempty"`
+	// Most subscribers a SHARED session holds at once. Present only when sessionModes lists SHARED.
+	MaxSharedSubscribers *int64 `json:"maxSharedSubscribers,omitempty"`
 	// Per-message authorization requirements for RTC session messages.
 	MessageAuthorizationRequirements []RtcSessionConfigurationMessageAuthorizationRequirementsItem `json:"messageAuthorizationRequirements,omitempty"`
+	// Who makes the offer: CALLER_OFFER (initiate-session-with-offer) or ENDPOINT_OFFER (initiate-session-for-answer, SHARED only). Omitted means CALLER_OFFER only.
+	OfferModes []RtcSessionConfigurationOfferModesItem `json:"offerModes,omitempty"`
+	// Session modes the endpoint accepts in initiate-session-with-offer. Omitted means SINGLE_PEER only. SHARED attaches the caller as one subscriber of a live session that several callers share.
+	SessionModes []RtcSessionConfigurationSessionModesItem `json:"sessionModes,omitempty"`
 	// Discoverable media streams in SDP offer order. Directions describe the endpoint; the browser reverses SENDONLY and RECVONLY. Omitted means a video SENDONLY stream.
 	SupportedStreams []RtcSessionConfigurationSupportedStreamsItem `json:"supportedStreams,omitempty"`
 }
@@ -6196,21 +11106,79 @@ type RtcSessionConfigurationSupportedStreamsItem struct {
 	MediaKind RtcSessionConfigurationSupportedStreamsItemMediaKind `json:"mediaKind"`
 }
 
-// RtcSessionInterfaceAnswerGeneratedForSessionMessage is generated from the Port OS contract.
+// RtcSessionInterfaceAnswerGeneratedForSessionMessage: The answer generated for a real-time communication session, which completes the connection.
 type RtcSessionInterfaceAnswerGeneratedForSessionMessage struct {
 	Answer RtcAnswer `json:"answer"`
+	// When the session ends at the latest. Present for SHARED subscribers.
+	SessionExpiresAt *string `json:"sessionExpiresAt,omitempty"`
 }
 
 // RtcSessionInterfaceAnswerGeneratedForSessionMessageEnvelope: The `answer-generated-for-session` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-session` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
 type RtcSessionInterfaceAnswerGeneratedForSessionMessageEnvelope struct {
 	Body RtcSessionInterfaceAnswerGeneratedForSessionMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                   `json:"correlationToken,omitempty"`
+	Header           RtcSessionInterfaceAnswerGeneratedForSessionMessageHeader `json:"header"`
 }
 
-// RtcSessionInterfaceDisconnectSessionMessage is generated from the Port OS contract.
+// RtcSessionInterfaceAnswerGeneratedForSessionMessageHeader: Identifies this capability message.
+type RtcSessionInterfaceAnswerGeneratedForSessionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                            `json:"id,omitempty"`
+	Name      RtcSessionInterfaceAnswerGeneratedForSessionMessageHeaderName      `json:"name"`
+	Namespace RtcSessionInterfaceAnswerGeneratedForSessionMessageHeaderNamespace `json:"namespace"`
+	Version   RtcSessionInterfaceAnswerGeneratedForSessionMessageHeaderVersion   `json:"version"`
+}
+
+// RtcSessionInterfaceCompleteSessionWithAnswerMessage: Completes a subscriber that initiate-session-for-answer started, with the viewer's SDP answer. The media starts flowing once the viewer connects.
+type RtcSessionInterfaceCompleteSessionWithAnswerMessage struct {
+	Answer RtcAnswer `json:"answer"`
+	// The sessionId initiate-session-for-answer used.
+	SessionID string `json:"sessionId"`
+}
+
+// RtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope: The `complete-session-with-answer` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-session` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type RtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope struct {
+	Body RtcSessionInterfaceCompleteSessionWithAnswerMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                   `json:"correlationToken,omitempty"`
+	Header           RtcSessionInterfaceCompleteSessionWithAnswerMessageHeader `json:"header"`
+}
+
+// RtcSessionInterfaceCompleteSessionWithAnswerMessageHeader: Identifies this capability message.
+type RtcSessionInterfaceCompleteSessionWithAnswerMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                            `json:"id,omitempty"`
+	Name      RtcSessionInterfaceCompleteSessionWithAnswerMessageHeaderName      `json:"name"`
+	Namespace RtcSessionInterfaceCompleteSessionWithAnswerMessageHeaderNamespace `json:"namespace"`
+	Version   RtcSessionInterfaceCompleteSessionWithAnswerMessageHeaderVersion   `json:"version"`
+}
+
+// RtcSessionInterfaceConfiguration is generated from the Port OS contract.
+type RtcSessionInterfaceConfiguration struct {
+	// Data channels the browser creates after media transceivers, using the standard RTCDataChannelInit options. Omitted means no data channels.
+	DataChannels []RtcDataChannel `json:"dataChannels,omitempty"`
+	// Whether the endpoint expects a full offer up front or supports trickle ICE.
+	IceMode *RtcSessionInterfaceConfigurationIceMode `json:"iceMode,omitempty"`
+	// Optional public STUN servers for the browser's RTCIceServer interface. Omitted or empty means none. TURN and credentials are excluded.
+	IceServers []RtcIceServer `json:"iceServers,omitempty"`
+	// Most subscribers a SHARED session holds at once. Present only when sessionModes lists SHARED.
+	MaxSharedSubscribers *int64 `json:"maxSharedSubscribers,omitempty"`
+	// Per-message authorization requirements for RTC session messages.
+	MessageAuthorizationRequirements []RtcSessionMessageAuthorizationRequirement `json:"messageAuthorizationRequirements,omitempty"`
+	// Who makes the offer: CALLER_OFFER (initiate-session-with-offer) or ENDPOINT_OFFER (initiate-session-for-answer, SHARED only). Omitted means CALLER_OFFER only.
+	OfferModes []RtcSessionInterfaceConfigurationOfferModesItem `json:"offerModes,omitempty"`
+	// Session modes the endpoint accepts in initiate-session-with-offer. Omitted means SINGLE_PEER only. SHARED attaches the caller as one subscriber of a live session that several callers share.
+	SessionModes []RtcSessionInterfaceConfigurationSessionModesItem `json:"sessionModes,omitempty"`
+	// Discoverable media streams in SDP offer order. Directions describe the endpoint; the browser reverses SENDONLY and RECVONLY. Omitted means a video SENDONLY stream.
+	SupportedStreams []RtcSessionSupportedStream `json:"supportedStreams,omitempty"`
+}
+
+// RtcSessionInterfaceDisconnectSessionMessage: Disconnect a real-time communication session by its session ID.
 type RtcSessionInterfaceDisconnectSessionMessage struct {
 	SessionID string `json:"sessionId"`
 }
@@ -6219,12 +11187,57 @@ type RtcSessionInterfaceDisconnectSessionMessage struct {
 type RtcSessionInterfaceDisconnectSessionMessageEnvelope struct {
 	Body RtcSessionInterfaceDisconnectSessionMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           RtcSessionInterfaceDisconnectSessionMessageHeader `json:"header"`
 }
 
-// RtcSessionInterfaceInitiateSessionWithOfferMessage: The initiate session with offer message is used to initiate an RTC session between the client and an endpoint.  The offer is expected to be a standard RTC SDP (standard description protocol) offer. The offer must contain all ICE candidates for the session to be established.
+// RtcSessionInterfaceDisconnectSessionMessageHeader: Identifies this capability message.
+type RtcSessionInterfaceDisconnectSessionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      RtcSessionInterfaceDisconnectSessionMessageHeaderName      `json:"name"`
+	Namespace RtcSessionInterfaceDisconnectSessionMessageHeaderNamespace `json:"namespace"`
+	Version   RtcSessionInterfaceDisconnectSessionMessageHeaderVersion   `json:"version"`
+}
+
+// RtcSessionInterfaceInitiateSessionForAnswerMessage: Joins the endpoint's shared session with an offer the endpoint makes. Send the viewer's answer with
+// complete-session-with-answer before answerDeadline. Needs ENDPOINT_OFFER in offerModes.
+type RtcSessionInterfaceInitiateSessionForAnswerMessage struct {
+	// The logical RTC session domain requested by the caller.
+	SessionDomain string `json:"sessionDomain"`
+	// Attachment length in seconds. Defaults to the shared session's remaining lifetime.
+	SessionDuration *int64 `json:"sessionDuration,omitempty"`
+	// The caller's id for this attachment; complete-session-with-answer and disconnect-session name it.
+	SessionID string `json:"sessionId"`
+	// Only SHARED: the subscriber joins the endpoint's shared session.
+	SessionMode RtcSessionInterfaceInitiateSessionForAnswerMessageSessionMode `json:"sessionMode"`
+	// Ids from the route's supportedStreams that the subscriber receives. Omitted means every stream the endpoint sends.
+	Streams []string `json:"streams,omitempty"`
+}
+
+// RtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope: The `initiate-session-for-answer` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-session` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type RtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope struct {
+	Body RtcSessionInterfaceInitiateSessionForAnswerMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           RtcSessionInterfaceInitiateSessionForAnswerMessageHeader `json:"header"`
+}
+
+// RtcSessionInterfaceInitiateSessionForAnswerMessageHeader: Identifies this capability message.
+type RtcSessionInterfaceInitiateSessionForAnswerMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      RtcSessionInterfaceInitiateSessionForAnswerMessageHeaderName      `json:"name"`
+	Namespace RtcSessionInterfaceInitiateSessionForAnswerMessageHeaderNamespace `json:"namespace"`
+	Version   RtcSessionInterfaceInitiateSessionForAnswerMessageHeaderVersion   `json:"version"`
+}
+
+// RtcSessionInterfaceInitiateSessionWithOfferMessage: Initiates an RTC session between a client and an endpoint with a standard RTC SDP offer.
+// The offer must contain all ICE candidates for the session to be established.
 type RtcSessionInterfaceInitiateSessionWithOfferMessage struct {
 	// Message-specific session authorization entries required by the target endpoint.
 	Authorization []RtcSessionAuthorization `json:"authorization,omitempty"`
@@ -6232,21 +11245,89 @@ type RtcSessionInterfaceInitiateSessionWithOfferMessage struct {
 	Offer         RtcOffer                  `json:"offer"`
 	// The logical RTC session domain requested by the caller.
 	SessionDomain string `json:"sessionDomain"`
-	// The duration of the session in seconds. If not provided, the default is 60 seconds. If provided, the session will be terminated after the duration has elapsed. To reestablish the session, the client must initiate a new session with a new offer.
+	// Session length in seconds, after which the session ends. Defaults to 60 for SINGLE_PEER, or the shared session's remaining lifetime for SHARED.
 	SessionDuration *int64 `json:"sessionDuration,omitempty"`
 	SessionID       string `json:"sessionId"`
+	// SINGLE_PEER (default) connects the caller to the endpoint. SHARED joins its shared session (the route must list SHARED in sessionModes); keep the request's hold open while attached.
+	SessionMode *RtcSessionInterfaceInitiateSessionWithOfferMessageSessionMode `json:"sessionMode,omitempty"`
 }
 
 // RtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope: The `initiate-session-with-offer` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-session` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
 type RtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope struct {
 	Body RtcSessionInterfaceInitiateSessionWithOfferMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           RtcSessionInterfaceInitiateSessionWithOfferMessageHeader `json:"header"`
 }
 
-// RtcSessionInterfaceSessionDisconnectedMessage is generated from the Port OS contract.
+// RtcSessionInterfaceInitiateSessionWithOfferMessageHeader: Identifies this capability message.
+type RtcSessionInterfaceInitiateSessionWithOfferMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      RtcSessionInterfaceInitiateSessionWithOfferMessageHeaderName      `json:"name"`
+	Namespace RtcSessionInterfaceInitiateSessionWithOfferMessageHeaderNamespace `json:"namespace"`
+	Version   RtcSessionInterfaceInitiateSessionWithOfferMessageHeaderVersion   `json:"version"`
+}
+
+// RtcSessionInterfaceOfferGeneratedForSessionMessage: The endpoint's offer for a subscriber that answers: a full SDP offer with every ICE candidate, and the lease the viewer holds while it plays.
+type RtcSessionInterfaceOfferGeneratedForSessionMessage struct {
+	// The answer must arrive by this time; afterwards the subscriber is closed and complete-session-with-answer fails with not found.
+	AnswerDeadline string   `json:"answerDeadline"`
+	Offer          RtcOffer `json:"offer"`
+	// When the attachment ends at the latest.
+	SessionExpiresAt *string         `json:"sessionExpiresAt,omitempty"`
+	SessionID        string          `json:"sessionId"`
+	SessionLease     RtcSessionLease `json:"sessionLease"`
+}
+
+// RtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope: The `offer-generated-for-session` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-session` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type RtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope struct {
+	Body RtcSessionInterfaceOfferGeneratedForSessionMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           RtcSessionInterfaceOfferGeneratedForSessionMessageHeader `json:"header"`
+}
+
+// RtcSessionInterfaceOfferGeneratedForSessionMessageHeader: Identifies this capability message.
+type RtcSessionInterfaceOfferGeneratedForSessionMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      RtcSessionInterfaceOfferGeneratedForSessionMessageHeaderName      `json:"name"`
+	Namespace RtcSessionInterfaceOfferGeneratedForSessionMessageHeaderNamespace `json:"namespace"`
+	Version   RtcSessionInterfaceOfferGeneratedForSessionMessageHeaderVersion   `json:"version"`
+}
+
+// RtcSessionInterfaceSessionAnswerAcceptedMessage: The endpoint applied the viewer's answer; the viewer connects next.
+type RtcSessionInterfaceSessionAnswerAcceptedMessage struct {
+	// When the attachment ends at the latest.
+	SessionExpiresAt *string `json:"sessionExpiresAt,omitempty"`
+	SessionID        string  `json:"sessionId"`
+}
+
+// RtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope: The `session-answer-accepted` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-session` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type RtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope struct {
+	Body RtcSessionInterfaceSessionAnswerAcceptedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           RtcSessionInterfaceSessionAnswerAcceptedMessageHeader `json:"header"`
+}
+
+// RtcSessionInterfaceSessionAnswerAcceptedMessageHeader: Identifies this capability message.
+type RtcSessionInterfaceSessionAnswerAcceptedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      RtcSessionInterfaceSessionAnswerAcceptedMessageHeaderName      `json:"name"`
+	Namespace RtcSessionInterfaceSessionAnswerAcceptedMessageHeaderNamespace `json:"namespace"`
+	Version   RtcSessionInterfaceSessionAnswerAcceptedMessageHeaderVersion   `json:"version"`
+}
+
+// RtcSessionInterfaceSessionDisconnectedMessage: Reports that a real-time communication session has disconnected.
 type RtcSessionInterfaceSessionDisconnectedMessage struct {
 }
 
@@ -6254,9 +11335,31 @@ type RtcSessionInterfaceSessionDisconnectedMessage struct {
 type RtcSessionInterfaceSessionDisconnectedMessageEnvelope struct {
 	Body RtcSessionInterfaceSessionDisconnectedMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           RtcSessionInterfaceSessionDisconnectedMessageHeader `json:"header"`
+}
+
+// RtcSessionInterfaceSessionDisconnectedMessageHeader: Identifies this capability message.
+type RtcSessionInterfaceSessionDisconnectedMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      RtcSessionInterfaceSessionDisconnectedMessageHeaderName      `json:"name"`
+	Namespace RtcSessionInterfaceSessionDisconnectedMessageHeaderNamespace `json:"namespace"`
+	Version   RtcSessionInterfaceSessionDisconnectedMessageHeaderVersion   `json:"version"`
+}
+
+// RtcSessionLease: What keeps a shared session subscriber attached: the message request whose hold the viewer keeps open. Copy it unchanged into view-session-with-offer; other peers' offers have none.
+type RtcSessionLease struct {
+	// The message request that attached the subscriber. Its holder opens GET /message-requests/{id}/hold and keeps it open while it plays; closing the hold detaches the subscriber.
+	MessageRequest string `json:"messageRequest"`
+}
+
+// RtcSessionMessageAuthorizationRequirement: Authorization requirements for a specific RTC session message.
+type RtcSessionMessageAuthorizationRequirement struct {
+	Authorization []RtcSessionAuthorizationRequirement `json:"authorization"`
+	MessageName   string                               `json:"messageName"`
 }
 
 // RtcSessionRoborockPinAuthorization: A Roborock session authorization entry carrying the PIN required to initiate a camera stream.
@@ -6264,6 +11367,320 @@ type RtcSessionRoborockPinAuthorization struct {
 	// The Roborock PIN in dotted numeric format.
 	Pin  string                                 `json:"pin"`
 	Type RtcSessionRoborockPinAuthorizationType `json:"type"`
+}
+
+// RtcSessionSupportedStream: A discoverable RTC media stream supported by an endpoint.
+type RtcSessionSupportedStream struct {
+	// Ordered permitted RTP codec MIME types, such as audio/opus or video/H264. Omitted uses browser defaults.
+	Codecs []string `json:"codecs,omitempty"`
+	// Direction from the endpoint perspective; browser SENDONLY and RECVONLY are reversed.
+	Direction RtcSessionSupportedStreamDirection `json:"direction"`
+	// Stable identifier for the stream within the endpoint contract.
+	ID        string                             `json:"id"`
+	MediaKind RtcSessionSupportedStreamMediaKind `json:"mediaKind"`
+}
+
+// RtcViewerConfiguration: What this device's viewer plays: a live WebRTC session, such as a camera's shared session shown on a TV, that it answers or, with ENDPOINT_OFFER, offers.
+type RtcViewerConfiguration struct {
+	// FULL_OFFER: every offer and answer, the caller's and the viewer's, carries all of its ICE candidates.
+	IceMode RtcViewerConfigurationIceMode `json:"iceMode"`
+	// Tallest video the viewer decodes, in pixels.
+	MaxVideoHeight *int64 `json:"maxVideoHeight,omitempty"`
+	// Widest video the viewer decodes, in pixels.
+	MaxVideoWidth *int64 `json:"maxVideoWidth,omitempty"`
+	// Who makes the offer: CALLER_OFFER (view-session-with-offer) or ENDPOINT_OFFER (view-session-for-answer, with data channels). Omitted means CALLER_OFFER only.
+	OfferModes []RtcViewerConfigurationOfferModesItem `json:"offerModes,omitempty"`
+	// Streams the viewer can receive. Directions describe the device, so a viewer lists RECVONLY streams.
+	SupportedStreams []RtcViewerConfigurationSupportedStreamsItem `json:"supportedStreams"`
+}
+
+// RtcViewerConfigurationSupportedStreamsItem: A discoverable RTC media stream supported by an endpoint.
+type RtcViewerConfigurationSupportedStreamsItem struct {
+	// Ordered permitted RTP codec MIME types, such as audio/opus or video/H264. Omitted uses browser defaults.
+	Codecs []string `json:"codecs,omitempty"`
+	// Direction from the endpoint perspective; browser SENDONLY and RECVONLY are reversed.
+	Direction RtcViewerConfigurationSupportedStreamsItemDirection `json:"direction"`
+	// Stable identifier for the stream within the endpoint contract.
+	ID        string                                              `json:"id"`
+	MediaKind RtcViewerConfigurationSupportedStreamsItemMediaKind `json:"mediaKind"`
+}
+
+// RtcViewerInterfaceCompleteViewingWithAnswerMessage: Completes a view that view-session-for-answer offered, with the peer's SDP answer carrying every ICE candidate. Answered with viewing-answer-accepted.
+type RtcViewerInterfaceCompleteViewingWithAnswerMessage struct {
+	Answer RtcAnswer `json:"answer"`
+	// The viewId view-session-for-answer used.
+	ViewID string `json:"viewId"`
+}
+
+// RtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope: The `complete-viewing-with-answer` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-viewer` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type RtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope struct {
+	Body RtcViewerInterfaceCompleteViewingWithAnswerMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                  `json:"correlationToken,omitempty"`
+	Header           RtcViewerInterfaceCompleteViewingWithAnswerMessageHeader `json:"header"`
+}
+
+// RtcViewerInterfaceCompleteViewingWithAnswerMessageHeader: Identifies this capability message.
+type RtcViewerInterfaceCompleteViewingWithAnswerMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                           `json:"id,omitempty"`
+	Name      RtcViewerInterfaceCompleteViewingWithAnswerMessageHeaderName      `json:"name"`
+	Namespace RtcViewerInterfaceCompleteViewingWithAnswerMessageHeaderNamespace `json:"namespace"`
+	Version   RtcViewerInterfaceCompleteViewingWithAnswerMessageHeaderVersion   `json:"version"`
+}
+
+// RtcViewerInterfaceConfiguration: What this device's viewer plays: a live WebRTC session, such as a camera's shared session shown on a TV, that it answers or, with ENDPOINT_OFFER, offers.
+type RtcViewerInterfaceConfiguration struct {
+	// FULL_OFFER: every offer and answer, the caller's and the viewer's, carries all of its ICE candidates.
+	IceMode RtcViewerInterfaceConfigurationIceMode `json:"iceMode"`
+	// Tallest video the viewer decodes, in pixels.
+	MaxVideoHeight *int64 `json:"maxVideoHeight,omitempty"`
+	// Widest video the viewer decodes, in pixels.
+	MaxVideoWidth *int64 `json:"maxVideoWidth,omitempty"`
+	// Who makes the offer: CALLER_OFFER (view-session-with-offer) or ENDPOINT_OFFER (view-session-for-answer, with data channels). Omitted means CALLER_OFFER only.
+	OfferModes []RtcViewerInterfaceConfigurationOfferModesItem `json:"offerModes,omitempty"`
+	// Streams the viewer can receive. Directions describe the device, so a viewer lists RECVONLY streams.
+	SupportedStreams []RtcSessionSupportedStream `json:"supportedStreams"`
+}
+
+// RtcViewerInterfaceSendViewingDataMessage: Sends text on a data channel that view-session-for-answer opened, as one message. Dropped when the view or the channel is not open.
+type RtcViewerInterfaceSendViewingDataMessage struct {
+	// The label of one of the view's dataChannels.
+	Channel string `json:"channel"`
+	// The text to send.
+	Data   string `json:"data"`
+	ViewID string `json:"viewId"`
+}
+
+// RtcViewerInterfaceSendViewingDataMessageEnvelope: The `send-viewing-data` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-viewer` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type RtcViewerInterfaceSendViewingDataMessageEnvelope struct {
+	Body RtcViewerInterfaceSendViewingDataMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                        `json:"correlationToken,omitempty"`
+	Header           RtcViewerInterfaceSendViewingDataMessageHeader `json:"header"`
+}
+
+// RtcViewerInterfaceSendViewingDataMessageHeader: Identifies this capability message.
+type RtcViewerInterfaceSendViewingDataMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                 `json:"id,omitempty"`
+	Name      RtcViewerInterfaceSendViewingDataMessageHeaderName      `json:"name"`
+	Namespace RtcViewerInterfaceSendViewingDataMessageHeaderNamespace `json:"namespace"`
+	Version   RtcViewerInterfaceSendViewingDataMessageHeaderVersion   `json:"version"`
+}
+
+// RtcViewerInterfaceStopViewingMessage: Stops the view with this viewId and releases its session. Stopping a view that is not playing succeeds.
+type RtcViewerInterfaceStopViewingMessage struct {
+	ViewID string `json:"viewId"`
+}
+
+// RtcViewerInterfaceStopViewingMessageEnvelope: The `stop-viewing` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-viewer` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type RtcViewerInterfaceStopViewingMessageEnvelope struct {
+	Body RtcViewerInterfaceStopViewingMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           RtcViewerInterfaceStopViewingMessageHeader `json:"header"`
+}
+
+// RtcViewerInterfaceStopViewingMessageHeader: Identifies this capability message.
+type RtcViewerInterfaceStopViewingMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      RtcViewerInterfaceStopViewingMessageHeaderName      `json:"name"`
+	Namespace RtcViewerInterfaceStopViewingMessageHeaderNamespace `json:"namespace"`
+	Version   RtcViewerInterfaceStopViewingMessageHeaderVersion   `json:"version"`
+}
+
+// RtcViewerInterfaceViewSessionForAnswerMessage: Asks the viewer for a full SDP offer that receives video and audio, answered with viewing-offer-generated. Send the
+// peer's answer with complete-viewing-with-answer. Needs ENDPOINT_OFFER in offerModes.
+type RtcViewerInterfaceViewSessionForAnswerMessage struct {
+	// Data channels the offer opens, each negotiated out of band (ordered, negotiated with this id).
+	DataChannels []RtcNegotiatedDataChannel `json:"dataChannels,omitempty"`
+	// Longest the view plays, in seconds.
+	MaxDuration *int64 `json:"maxDuration,omitempty"`
+	// Shown over the video for a few seconds when it starts.
+	Title *string `json:"title,omitempty"`
+	// The caller's id for this view; complete-viewing-with-answer, send-viewing-data and stop-viewing name it.
+	ViewID string `json:"viewId"`
+}
+
+// RtcViewerInterfaceViewSessionForAnswerMessageEnvelope: The `view-session-for-answer` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-viewer` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type RtcViewerInterfaceViewSessionForAnswerMessageEnvelope struct {
+	Body RtcViewerInterfaceViewSessionForAnswerMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           RtcViewerInterfaceViewSessionForAnswerMessageHeader `json:"header"`
+}
+
+// RtcViewerInterfaceViewSessionForAnswerMessageHeader: Identifies this capability message.
+type RtcViewerInterfaceViewSessionForAnswerMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      RtcViewerInterfaceViewSessionForAnswerMessageHeaderName      `json:"name"`
+	Namespace RtcViewerInterfaceViewSessionForAnswerMessageHeaderNamespace `json:"namespace"`
+	Version   RtcViewerInterfaceViewSessionForAnswerMessageHeaderVersion   `json:"version"`
+}
+
+// RtcViewerInterfaceViewSessionWithOfferMessage: Plays a live WebRTC session full screen from a full SDP offer and answers with viewing-answer-generated. The offer sets
+// directions; a new view replaces the playing one. See the screens skill.
+type RtcViewerInterfaceViewSessionWithOfferMessage struct {
+	// Longest the view plays, in seconds.
+	MaxDuration  *int64           `json:"maxDuration,omitempty"`
+	Offer        RtcOffer         `json:"offer"`
+	SessionLease *RtcSessionLease `json:"sessionLease,omitempty"`
+	// Shown over the video for a few seconds when it starts, such as the camera's name.
+	Title *string `json:"title,omitempty"`
+	// The caller's id for this view; stop-viewing and viewing-ended name it.
+	ViewID string `json:"viewId"`
+}
+
+// RtcViewerInterfaceViewSessionWithOfferMessageEnvelope: The `view-session-with-offer` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-viewer` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type RtcViewerInterfaceViewSessionWithOfferMessageEnvelope struct {
+	Body RtcViewerInterfaceViewSessionWithOfferMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           RtcViewerInterfaceViewSessionWithOfferMessageHeader `json:"header"`
+}
+
+// RtcViewerInterfaceViewSessionWithOfferMessageHeader: Identifies this capability message.
+type RtcViewerInterfaceViewSessionWithOfferMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      RtcViewerInterfaceViewSessionWithOfferMessageHeaderName      `json:"name"`
+	Namespace RtcViewerInterfaceViewSessionWithOfferMessageHeaderNamespace `json:"namespace"`
+	Version   RtcViewerInterfaceViewSessionWithOfferMessageHeaderVersion   `json:"version"`
+}
+
+// RtcViewerInterfaceViewingAnswerAcceptedMessage: The viewer applied the answer; it connects next and plays full screen.
+type RtcViewerInterfaceViewingAnswerAcceptedMessage struct {
+	ViewID string `json:"viewId"`
+}
+
+// RtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope: The `viewing-answer-accepted` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-viewer` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type RtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope struct {
+	Body RtcViewerInterfaceViewingAnswerAcceptedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                              `json:"correlationToken,omitempty"`
+	Header           RtcViewerInterfaceViewingAnswerAcceptedMessageHeader `json:"header"`
+}
+
+// RtcViewerInterfaceViewingAnswerAcceptedMessageHeader: Identifies this capability message.
+type RtcViewerInterfaceViewingAnswerAcceptedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                       `json:"id,omitempty"`
+	Name      RtcViewerInterfaceViewingAnswerAcceptedMessageHeaderName      `json:"name"`
+	Namespace RtcViewerInterfaceViewingAnswerAcceptedMessageHeaderNamespace `json:"namespace"`
+	Version   RtcViewerInterfaceViewingAnswerAcceptedMessageHeaderVersion   `json:"version"`
+}
+
+// RtcViewerInterfaceViewingAnswerGeneratedMessage: The device's answer to the offer, with every ICE candidate. Send it to the session's endpoint with rtc-session complete-session-with-answer.
+type RtcViewerInterfaceViewingAnswerGeneratedMessage struct {
+	Answer RtcAnswer `json:"answer"`
+	ViewID string    `json:"viewId"`
+}
+
+// RtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope: The `viewing-answer-generated` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-viewer` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type RtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope struct {
+	Body RtcViewerInterfaceViewingAnswerGeneratedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           RtcViewerInterfaceViewingAnswerGeneratedMessageHeader `json:"header"`
+}
+
+// RtcViewerInterfaceViewingAnswerGeneratedMessageHeader: Identifies this capability message.
+type RtcViewerInterfaceViewingAnswerGeneratedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      RtcViewerInterfaceViewingAnswerGeneratedMessageHeaderName      `json:"name"`
+	Namespace RtcViewerInterfaceViewingAnswerGeneratedMessageHeaderNamespace `json:"namespace"`
+	Version   RtcViewerInterfaceViewingAnswerGeneratedMessageHeaderVersion   `json:"version"`
+}
+
+// RtcViewerInterfaceViewingEndedMessage: A view that answered or offered has ended, and why.
+type RtcViewerInterfaceViewingEndedMessage struct {
+	// STOPPED_BY_USER (back or home), STOPPED_BY_REQUEST (stop-viewing), SESSION_ENDED, CONNECTION_LOST, MAX_DURATION, REPLACED by a newer view, or NO_ANSWER (no answer in time).
+	Reason RtcViewerInterfaceViewingEndedMessageReason `json:"reason"`
+	ViewID string                                      `json:"viewId"`
+}
+
+// RtcViewerInterfaceViewingEndedMessageEnvelope: The `viewing-ended` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-viewer` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type RtcViewerInterfaceViewingEndedMessageEnvelope struct {
+	Body RtcViewerInterfaceViewingEndedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                     `json:"correlationToken,omitempty"`
+	Header           RtcViewerInterfaceViewingEndedMessageHeader `json:"header"`
+}
+
+// RtcViewerInterfaceViewingEndedMessageHeader: Identifies this capability message.
+type RtcViewerInterfaceViewingEndedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                              `json:"id,omitempty"`
+	Name      RtcViewerInterfaceViewingEndedMessageHeaderName      `json:"name"`
+	Namespace RtcViewerInterfaceViewingEndedMessageHeaderNamespace `json:"namespace"`
+	Version   RtcViewerInterfaceViewingEndedMessageHeaderVersion   `json:"version"`
+}
+
+// RtcViewerInterfaceViewingOfferGeneratedMessage: The viewer's full SDP offer with every ICE candidate. Answer it with complete-viewing-with-answer before answerDeadline.
+type RtcViewerInterfaceViewingOfferGeneratedMessage struct {
+	// The answer must arrive by this time; afterwards the view ends with NO_ANSWER.
+	AnswerDeadline string   `json:"answerDeadline"`
+	Offer          RtcOffer `json:"offer"`
+	ViewID         string   `json:"viewId"`
+}
+
+// RtcViewerInterfaceViewingOfferGeneratedMessageEnvelope: The `viewing-offer-generated` message (version 1.0) of the `port1/systems/zero/capability-interfaces/rtc-viewer` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type RtcViewerInterfaceViewingOfferGeneratedMessageEnvelope struct {
+	Body RtcViewerInterfaceViewingOfferGeneratedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                              `json:"correlationToken,omitempty"`
+	Header           RtcViewerInterfaceViewingOfferGeneratedMessageHeader `json:"header"`
+}
+
+// RtcViewerInterfaceViewingOfferGeneratedMessageHeader: Identifies this capability message.
+type RtcViewerInterfaceViewingOfferGeneratedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                       `json:"id,omitempty"`
+	Name      RtcViewerInterfaceViewingOfferGeneratedMessageHeaderName      `json:"name"`
+	Namespace RtcViewerInterfaceViewingOfferGeneratedMessageHeaderNamespace `json:"namespace"`
+	Version   RtcViewerInterfaceViewingOfferGeneratedMessageHeaderVersion   `json:"version"`
+}
+
+// RtcViewerInterfaceViewingStateAttribute: Whether the viewer is playing a session now.
+type RtcViewerInterfaceViewingStateAttribute struct {
+	// IDLE: nothing plays. CONNECTING: answered, waiting for media. PLAYING: media is on screen.
+	State RtcViewerInterfaceViewingStateAttributeState `json:"state"`
+	// The view in progress; absent when IDLE.
+	ViewID *string `json:"viewId,omitempty"`
+}
+
+// RtcViewerViewingStateAttribute: Whether the viewer is playing a session now.
+type RtcViewerViewingStateAttribute struct {
+	// IDLE: nothing plays. CONNECTING: answered, waiting for media. PLAYING: media is on screen.
+	State RtcViewerViewingStateAttributeState `json:"state"`
+	// The view in progress; absent when IDLE.
+	ViewID *string `json:"viewId,omitempty"`
+}
+
+// RtspSessionInterfaceConfiguration: Establish and close an RTSP stream session independently of RTC offer/answer negotiation.
+type RtspSessionInterfaceConfiguration struct {
 }
 
 // RtspSessionInterfaceStartSessionMessage: Start session.
@@ -6276,9 +11693,19 @@ type RtspSessionInterfaceStartSessionMessage struct {
 type RtspSessionInterfaceStartSessionMessageEnvelope struct {
 	Body RtspSessionInterfaceStartSessionMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                       `json:"correlationToken,omitempty"`
+	Header           RtspSessionInterfaceStartSessionMessageHeader `json:"header"`
+}
+
+// RtspSessionInterfaceStartSessionMessageHeader: Identifies this capability message.
+type RtspSessionInterfaceStartSessionMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                `json:"id,omitempty"`
+	Name      RtspSessionInterfaceStartSessionMessageHeaderName      `json:"name"`
+	Namespace RtspSessionInterfaceStartSessionMessageHeaderNamespace `json:"namespace"`
+	Version   RtspSessionInterfaceStartSessionMessageHeaderVersion   `json:"version"`
 }
 
 // RtspSessionInterfaceStartSessionResponseMessage: Start session response.
@@ -6295,9 +11722,19 @@ type RtspSessionInterfaceStartSessionResponseMessage struct {
 type RtspSessionInterfaceStartSessionResponseMessageEnvelope struct {
 	Body RtspSessionInterfaceStartSessionResponseMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                               `json:"correlationToken,omitempty"`
+	Header           RtspSessionInterfaceStartSessionResponseMessageHeader `json:"header"`
+}
+
+// RtspSessionInterfaceStartSessionResponseMessageHeader: Identifies this capability message.
+type RtspSessionInterfaceStartSessionResponseMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                        `json:"id,omitempty"`
+	Name      RtspSessionInterfaceStartSessionResponseMessageHeaderName      `json:"name"`
+	Namespace RtspSessionInterfaceStartSessionResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RtspSessionInterfaceStartSessionResponseMessageHeaderVersion   `json:"version"`
 }
 
 // RtspSessionInterfaceStopSessionMessage: Stop session.
@@ -6310,9 +11747,19 @@ type RtspSessionInterfaceStopSessionMessage struct {
 type RtspSessionInterfaceStopSessionMessageEnvelope struct {
 	Body RtspSessionInterfaceStopSessionMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                      `json:"correlationToken,omitempty"`
+	Header           RtspSessionInterfaceStopSessionMessageHeader `json:"header"`
+}
+
+// RtspSessionInterfaceStopSessionMessageHeader: Identifies this capability message.
+type RtspSessionInterfaceStopSessionMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                               `json:"id,omitempty"`
+	Name      RtspSessionInterfaceStopSessionMessageHeaderName      `json:"name"`
+	Namespace RtspSessionInterfaceStopSessionMessageHeaderNamespace `json:"namespace"`
+	Version   RtspSessionInterfaceStopSessionMessageHeaderVersion   `json:"version"`
 }
 
 // RtspSessionInterfaceStopSessionResponseMessage: Stop session response.
@@ -6325,25 +11772,116 @@ type RtspSessionInterfaceStopSessionResponseMessage struct {
 type RtspSessionInterfaceStopSessionResponseMessageEnvelope struct {
 	Body RtspSessionInterfaceStopSessionResponseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                              `json:"correlationToken,omitempty"`
+	Header           RtspSessionInterfaceStopSessionResponseMessageHeader `json:"header"`
 }
 
-// SceneInterfaceActivateMessage is generated from the Port OS contract.
+// RtspSessionInterfaceStopSessionResponseMessageHeader: Identifies this capability message.
+type RtspSessionInterfaceStopSessionResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                       `json:"id,omitempty"`
+	Name      RtspSessionInterfaceStopSessionResponseMessageHeaderName      `json:"name"`
+	Namespace RtspSessionInterfaceStopSessionResponseMessageHeaderNamespace `json:"namespace"`
+	Version   RtspSessionInterfaceStopSessionResponseMessageHeaderVersion   `json:"version"`
+}
+
+// SceneActiveSceneAttribute: The scene currently active on this group or endpoint. sceneId is omitted when no scene is active.
+type SceneActiveSceneAttribute struct {
+	// Identifier of the active scene, one of the available-scenes ids
+	SceneID *string `json:"sceneId,omitempty"`
+}
+
+// SceneAvailableScenesAttribute: The scenes that can be activated on this group or endpoint
+type SceneAvailableScenesAttribute struct {
+	// Every scene the provider offers here, in provider order
+	Scenes []SceneAvailableScenesAttributeScenesItem `json:"scenes"`
+}
+
+// SceneAvailableScenesAttributeScenesItem: A scene that can be activated
+type SceneAvailableScenesAttributeScenesItem struct {
+	// Scene identifier to pass to the activate message
+	ID string `json:"id"`
+	// Human readable scene name
+	Name string `json:"name"`
+}
+
+// SceneInfo: A scene that can be activated
+type SceneInfo struct {
+	// Scene identifier to pass to the activate message
+	ID string `json:"id"`
+	// Human readable scene name
+	Name string `json:"name"`
+}
+
+// SceneInterfaceActivateMessage: Recall a scene on the group or endpoint that offers it. Names the scene to recall.
 type SceneInterfaceActivateMessage struct {
+	// Identifier of the scene to activate, as listed in the available-scenes attribute
+	SceneID string `json:"sceneId"`
 }
 
 // SceneInterfaceActivateMessageEnvelope: The `activate` message (version 1.0) of the `port1/systems/zero/capability-interfaces/scene` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
 type SceneInterfaceActivateMessageEnvelope struct {
 	Body SceneInterfaceActivateMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           SceneInterfaceActivateMessageHeader `json:"header"`
 }
 
-// SceneInterfaceDeactivateMessage is generated from the Port OS contract.
+// SceneInterfaceActivateMessageHeader: Identifies this capability message.
+type SceneInterfaceActivateMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      SceneInterfaceActivateMessageHeaderName      `json:"name"`
+	Namespace SceneInterfaceActivateMessageHeaderNamespace `json:"namespace"`
+	Version   SceneInterfaceActivateMessageHeaderVersion   `json:"version"`
+}
+
+// SceneInterfaceActiveSceneAttribute: The scene currently active on this group or endpoint. sceneId is omitted when no scene is active.
+type SceneInterfaceActiveSceneAttribute struct {
+	// Identifier of the active scene, one of the available-scenes ids
+	SceneID *string `json:"sceneId,omitempty"`
+}
+
+// SceneInterfaceAvailableScenesAttribute: The scenes that can be activated on this group or endpoint
+type SceneInterfaceAvailableScenesAttribute struct {
+	// Every scene the provider offers here, in provider order
+	Scenes []SceneInfo `json:"scenes"`
+}
+
+// SceneInterfaceConfiguration is generated from the Port OS contract.
+type SceneInterfaceConfiguration struct {
+}
+
+// SceneInterfaceCreateSceneMessage: Save the current lighting state of the room or group as a new named scene, without changing it. Answers with a scene-created message carrying the new scene's ID.
+type SceneInterfaceCreateSceneMessage struct {
+	// Name for the new scene, containing at least one non-whitespace character
+	Name string `json:"name"`
+}
+
+// SceneInterfaceCreateSceneMessageEnvelope: The `create-scene` message (version 1.0) of the `port1/systems/zero/capability-interfaces/scene` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type SceneInterfaceCreateSceneMessageEnvelope struct {
+	Body SceneInterfaceCreateSceneMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                `json:"correlationToken,omitempty"`
+	Header           SceneInterfaceCreateSceneMessageHeader `json:"header"`
+}
+
+// SceneInterfaceCreateSceneMessageHeader: Identifies this capability message.
+type SceneInterfaceCreateSceneMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                         `json:"id,omitempty"`
+	Name      SceneInterfaceCreateSceneMessageHeaderName      `json:"name"`
+	Namespace SceneInterfaceCreateSceneMessageHeaderNamespace `json:"namespace"`
+	Version   SceneInterfaceCreateSceneMessageHeaderVersion   `json:"version"`
+}
+
+// SceneInterfaceDeactivateMessage: Deactivate the scene that is currently active.
 type SceneInterfaceDeactivateMessage struct {
 }
 
@@ -6351,22 +11889,137 @@ type SceneInterfaceDeactivateMessage struct {
 type SceneInterfaceDeactivateMessageEnvelope struct {
 	Body SceneInterfaceDeactivateMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                               `json:"correlationToken,omitempty"`
+	Header           SceneInterfaceDeactivateMessageHeader `json:"header"`
 }
 
-// SecurityPanelArmStateAttribute is generated from the Port OS contract.
+// SceneInterfaceDeactivateMessageHeader: Identifies this capability message.
+type SceneInterfaceDeactivateMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                        `json:"id,omitempty"`
+	Name      SceneInterfaceDeactivateMessageHeaderName      `json:"name"`
+	Namespace SceneInterfaceDeactivateMessageHeaderNamespace `json:"namespace"`
+	Version   SceneInterfaceDeactivateMessageHeaderVersion   `json:"version"`
+}
+
+// SceneInterfaceDeleteSceneMessage: Delete one saved scene offered by the selected group or endpoint. Use its exact available-scenes identifier. This does not delete a group or change its membership.
+type SceneInterfaceDeleteSceneMessage struct {
+	// Exact identifier returned in the selected target's available-scenes attribute.
+	SceneID string `json:"sceneId"`
+}
+
+// SceneInterfaceDeleteSceneMessageEnvelope: The `delete-scene` message (version 1.0) of the `port1/systems/zero/capability-interfaces/scene` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type SceneInterfaceDeleteSceneMessageEnvelope struct {
+	Body SceneInterfaceDeleteSceneMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                `json:"correlationToken,omitempty"`
+	Header           SceneInterfaceDeleteSceneMessageHeader `json:"header"`
+}
+
+// SceneInterfaceDeleteSceneMessageHeader: Identifies this capability message.
+type SceneInterfaceDeleteSceneMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                         `json:"id,omitempty"`
+	Name      SceneInterfaceDeleteSceneMessageHeaderName      `json:"name"`
+	Namespace SceneInterfaceDeleteSceneMessageHeaderNamespace `json:"namespace"`
+	Version   SceneInterfaceDeleteSceneMessageHeaderVersion   `json:"version"`
+}
+
+// SceneInterfaceSceneCreatedMessage: Confirms that a new scene was saved for the selected room or group. The scene is available to recall on that same target; creation does not activate it or establish that any light changed state.
+type SceneInterfaceSceneCreatedMessage struct {
+	// Name of the saved scene
+	Name string `json:"name"`
+	// Saved scene identifier to pass to the activate message on the same target
+	SceneID string `json:"sceneId"`
+}
+
+// SceneInterfaceSceneCreatedMessageEnvelope: The `scene-created` message (version 1.0) of the `port1/systems/zero/capability-interfaces/scene` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type SceneInterfaceSceneCreatedMessageEnvelope struct {
+	Body SceneInterfaceSceneCreatedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           SceneInterfaceSceneCreatedMessageHeader `json:"header"`
+}
+
+// SceneInterfaceSceneCreatedMessageHeader: Identifies this capability message.
+type SceneInterfaceSceneCreatedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      SceneInterfaceSceneCreatedMessageHeaderName      `json:"name"`
+	Namespace SceneInterfaceSceneCreatedMessageHeaderNamespace `json:"namespace"`
+	Version   SceneInterfaceSceneCreatedMessageHeaderVersion   `json:"version"`
+}
+
+// SceneInterfaceSceneDeletedMessage: The provider confirmed deletion of the identified saved scene. This result does not describe current light or power state.
+type SceneInterfaceSceneDeletedMessage struct {
+	SceneID string `json:"sceneId"`
+}
+
+// SceneInterfaceSceneDeletedMessageEnvelope: The `scene-deleted` message (version 1.0) of the `port1/systems/zero/capability-interfaces/scene` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type SceneInterfaceSceneDeletedMessageEnvelope struct {
+	Body SceneInterfaceSceneDeletedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                 `json:"correlationToken,omitempty"`
+	Header           SceneInterfaceSceneDeletedMessageHeader `json:"header"`
+}
+
+// SceneInterfaceSceneDeletedMessageHeader: Identifies this capability message.
+type SceneInterfaceSceneDeletedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                          `json:"id,omitempty"`
+	Name      SceneInterfaceSceneDeletedMessageHeaderName      `json:"name"`
+	Namespace SceneInterfaceSceneDeletedMessageHeaderNamespace `json:"namespace"`
+	Version   SceneInterfaceSceneDeletedMessageHeaderVersion   `json:"version"`
+}
+
+// SchedulerNodeConfiguration is generated from the Port OS contract.
+type SchedulerNodeConfiguration struct {
+	// Cron expression for scheduling (e.g. '0 9 * * *'). Exactly one of recurrenceRule or cron is required; a scheduler with neither is rejected. Cron schedules use the timezone field for wall-clock interpretation and default to UTC when timezone is omitted.
+	Cron *string `json:"cron,omitempty"`
+	// End time for the schedule (ISO 8601 format)
+	EndTime *string `json:"endTime,omitempty"`
+	// RRULE string defining a supported recurrence pattern. RRULE schedules use the scheduler node timezone field for wall-clock interpretation in local-cron and google-cloud-scheduler modes, defaulting to UTC when timezone is omitted; unsupported RRULE shapes are rejected for cross-mode parity. Supported RRULEs are HOURLY, DAILY, and WEEKLY only and must include the explicit BYMINUTE/BYHOUR wall-clock fields required by the scheduler contract.
+	RecurrenceRule *string `json:"recurrenceRule,omitempty"`
+	// Start time for the schedule (ISO 8601 format)
+	StartTime *string `json:"startTime,omitempty"`
+	// IANA timezone name used to interpret cron and supported RRULE schedules in both local-cron and google-cloud-scheduler modes. Defaults to UTC when omitted.
+	Timezone *string `json:"timezone,omitempty"`
+}
+
+// SecurityAlert: A security alert type
+type SecurityAlert struct {
+	Type *SecurityAlertType `json:"type,omitempty"`
+}
+
+// SecurityArmState: A supported security arm state
+type SecurityArmState struct {
+	Value *SecurityArmStateValue `json:"value,omitempty"`
+}
+
+// SecurityAuthorizationType: A supported security authorization type
+type SecurityAuthorizationType struct {
+	Type *SecurityAuthorizationTypeType `json:"type,omitempty"`
+}
+
+// SecurityPanelArmStateAttribute: Whether the security panel is armed away, armed stay, armed night or disarmed.
 type SecurityPanelArmStateAttribute struct {
 	Value SecurityPanelArmStateAttributeValue `json:"value"`
 }
 
-// SecurityPanelBurglaryAlarmAttribute is generated from the Port OS contract.
+// SecurityPanelBurglaryAlarmAttribute: Whether the panel's burglary alarm is active.
 type SecurityPanelBurglaryAlarmAttribute struct {
 	Value SecurityPanelBurglaryAlarmAttributeValue `json:"value"`
 }
 
-// SecurityPanelCarbonMonoxideAlarmAttribute is generated from the Port OS contract.
+// SecurityPanelCarbonMonoxideAlarmAttribute: Whether the panel's carbon monoxide alarm is active.
 type SecurityPanelCarbonMonoxideAlarmAttribute struct {
 	Value SecurityPanelCarbonMonoxideAlarmAttributeValue `json:"value"`
 }
@@ -6408,7 +12061,7 @@ type SecurityPanelConfigurationSupportedAuthorizationTypesItem struct {
 	Type *SecurityPanelConfigurationSupportedAuthorizationTypesItemType `json:"type,omitempty"`
 }
 
-// SecurityPanelDelayStateAttribute is generated from the Port OS contract.
+// SecurityPanelDelayStateAttribute: Whether the panel is in an entry delay or an exit delay, and how many seconds the delay lasts.
 type SecurityPanelDelayStateAttribute struct {
 	DelayInSeconds *int64                                          `json:"delayInSeconds,omitempty"`
 	PlayOrder      []SecurityPanelDelayStateAttributePlayOrderItem `json:"playOrder,omitempty"`
@@ -6423,12 +12076,12 @@ type SecurityPanelDelayStateAttributePlayOrderItem struct {
 	LoopPauseInMilliseconds *int64  `json:"loopPauseInMilliseconds,omitempty"`
 }
 
-// SecurityPanelFireAlarmAttribute is generated from the Port OS contract.
+// SecurityPanelFireAlarmAttribute: Whether the panel's fire alarm is active.
 type SecurityPanelFireAlarmAttribute struct {
 	Value SecurityPanelFireAlarmAttributeValue `json:"value"`
 }
 
-// SecurityPanelInterfaceArmMessage is generated from the Port OS contract.
+// SecurityPanelInterfaceArmMessage: Arms the security panel. Send an empty object; unknown fields are rejected. Read the arm-state attribute for the resulting mode.
 type SecurityPanelInterfaceArmMessage struct {
 }
 
@@ -6436,12 +12089,54 @@ type SecurityPanelInterfaceArmMessage struct {
 type SecurityPanelInterfaceArmMessageEnvelope struct {
 	Body SecurityPanelInterfaceArmMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                `json:"correlationToken,omitempty"`
+	Header           SecurityPanelInterfaceArmMessageHeader `json:"header"`
 }
 
-// SecurityPanelInterfaceDisarmMessage is generated from the Port OS contract.
+// SecurityPanelInterfaceArmMessageHeader: Identifies this capability message.
+type SecurityPanelInterfaceArmMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                         `json:"id,omitempty"`
+	Name      SecurityPanelInterfaceArmMessageHeaderName      `json:"name"`
+	Namespace SecurityPanelInterfaceArmMessageHeaderNamespace `json:"namespace"`
+	Version   SecurityPanelInterfaceArmMessageHeaderVersion   `json:"version"`
+}
+
+// SecurityPanelInterfaceArmStateAttribute: Whether the security panel is armed away, armed stay, armed night or disarmed.
+type SecurityPanelInterfaceArmStateAttribute struct {
+	Value SecurityPanelInterfaceArmStateAttributeValue `json:"value"`
+}
+
+// SecurityPanelInterfaceBurglaryAlarmAttribute: Whether the panel's burglary alarm is active.
+type SecurityPanelInterfaceBurglaryAlarmAttribute struct {
+	Value SecurityPanelInterfaceBurglaryAlarmAttributeValue `json:"value"`
+}
+
+// SecurityPanelInterfaceCarbonMonoxideAlarmAttribute: Whether the panel's carbon monoxide alarm is active.
+type SecurityPanelInterfaceCarbonMonoxideAlarmAttribute struct {
+	Value SecurityPanelInterfaceCarbonMonoxideAlarmAttributeValue `json:"value"`
+}
+
+// SecurityPanelInterfaceConfiguration is generated from the Port OS contract.
+type SecurityPanelInterfaceConfiguration struct {
+	Alerts                      []SecurityAlert             `json:"alerts,omitempty"`
+	Assets                      []map[string]any            `json:"assets,omitempty"`
+	Playlists                   []SecurityPlaylist          `json:"playlists,omitempty"`
+	SupportedArmStates          []SecurityArmState          `json:"supportedArmStates,omitempty"`
+	SupportedAuthorizationTypes []SecurityAuthorizationType `json:"supportedAuthorizationTypes,omitempty"`
+}
+
+// SecurityPanelInterfaceDelayStateAttribute: Whether the panel is in an entry delay or an exit delay, and how many seconds the delay lasts.
+type SecurityPanelInterfaceDelayStateAttribute struct {
+	DelayInSeconds *int64                                          `json:"delayInSeconds,omitempty"`
+	PlayOrder      []SecurityPlayOrderItem                         `json:"playOrder,omitempty"`
+	PlaylistID     *string                                         `json:"playlistId,omitempty"`
+	State          *SecurityPanelInterfaceDelayStateAttributeState `json:"state,omitempty"`
+}
+
+// SecurityPanelInterfaceDisarmMessage: Disarms the security panel. The body takes no fields: send an empty object ({}). Unknown fields are rejected. Read the arm-state attribute to confirm it reports DISARMED.
 type SecurityPanelInterfaceDisarmMessage struct {
 }
 
@@ -6449,12 +12144,39 @@ type SecurityPanelInterfaceDisarmMessage struct {
 type SecurityPanelInterfaceDisarmMessageEnvelope struct {
 	Body SecurityPanelInterfaceDisarmMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           SecurityPanelInterfaceDisarmMessageHeader `json:"header"`
 }
 
-// SecurityPanelSirenStateAttribute is generated from the Port OS contract.
+// SecurityPanelInterfaceDisarmMessageHeader: Identifies this capability message.
+type SecurityPanelInterfaceDisarmMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      SecurityPanelInterfaceDisarmMessageHeaderName      `json:"name"`
+	Namespace SecurityPanelInterfaceDisarmMessageHeaderNamespace `json:"namespace"`
+	Version   SecurityPanelInterfaceDisarmMessageHeaderVersion   `json:"version"`
+}
+
+// SecurityPanelInterfaceFireAlarmAttribute: Whether the panel's fire alarm is active.
+type SecurityPanelInterfaceFireAlarmAttribute struct {
+	Value SecurityPanelInterfaceFireAlarmAttributeValue `json:"value"`
+}
+
+// SecurityPanelInterfaceSirenStateAttribute: Whether the panel's siren is sounding, and the sounds it plays.
+type SecurityPanelInterfaceSirenStateAttribute struct {
+	PlayOrder  []SecurityPlayOrderItem                         `json:"playOrder,omitempty"`
+	PlaylistID *string                                         `json:"playlistId,omitempty"`
+	State      *SecurityPanelInterfaceSirenStateAttributeState `json:"state,omitempty"`
+}
+
+// SecurityPanelInterfaceWaterAlarmAttribute: Whether the panel's water alarm is active.
+type SecurityPanelInterfaceWaterAlarmAttribute struct {
+	Value SecurityPanelInterfaceWaterAlarmAttributeValue `json:"value"`
+}
+
+// SecurityPanelSirenStateAttribute: Whether the panel's siren is sounding, and the sounds it plays.
 type SecurityPanelSirenStateAttribute struct {
 	PlayOrder  []SecurityPanelSirenStateAttributePlayOrderItem `json:"playOrder,omitempty"`
 	PlaylistID *string                                         `json:"playlistId,omitempty"`
@@ -6468,7 +12190,7 @@ type SecurityPanelSirenStateAttributePlayOrderItem struct {
 	LoopPauseInMilliseconds *int64  `json:"loopPauseInMilliseconds,omitempty"`
 }
 
-// SecurityPanelWaterAlarmAttribute is generated from the Port OS contract.
+// SecurityPanelWaterAlarmAttribute: Whether the panel's water alarm is active.
 type SecurityPanelWaterAlarmAttribute struct {
 	Value SecurityPanelWaterAlarmAttributeValue `json:"value"`
 }
@@ -6484,11 +12206,22 @@ type SecurityPinConfiguration struct {
 	SupportedKinds []SecurityPinConfigurationSupportedKindsItem `json:"supportedKinds,omitempty"`
 }
 
+// SecurityPinInterfaceConfiguration: Verified optional device PIN restrictions. Missing restrictions impose no additional Port OS policy.
+type SecurityPinInterfaceConfiguration struct {
+	MaxLength *int64 `json:"maxLength,omitempty"`
+	// Maximum simultaneous PINs the device holds; 1 means a single-PIN lock. Absent means unknown or unlimited.
+	MaxPins   *int64 `json:"maxPins,omitempty"`
+	MinLength *int64 `json:"minLength,omitempty"`
+	// Explicit device PIN regular expression; absent means no character restriction.
+	Pattern        *string                                               `json:"pattern,omitempty"`
+	SupportedKinds []SecurityPinInterfaceConfigurationSupportedKindsItem `json:"supportedKinds,omitempty"`
+}
+
 // SecurityPinInterfaceCreatePinMessage: Create an endpoint-scoped PIN. TEMPORARY requires both validity timestamps; PERMANENT forbids them. Validate increasing, nonexpired instants and declared restrictions before dispatch.
 type SecurityPinInterfaceCreatePinMessage struct {
 	Kind SecurityPinInterfaceCreatePinMessageKind `json:"kind"`
 	Name string                                   `json:"name"`
-	// Credential preserved as a string. Redact from diagnostics and persisted history.
+	// The code entered on the keypad. Leading zeros are kept.
 	Pin        string  `json:"pin"`
 	ValidFrom  *string `json:"validFrom,omitempty"`
 	ValidUntil *string `json:"validUntil,omitempty"`
@@ -6498,14 +12231,24 @@ type SecurityPinInterfaceCreatePinMessage struct {
 type SecurityPinInterfaceCreatePinMessageEnvelope struct {
 	Body SecurityPinInterfaceCreatePinMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           SecurityPinInterfaceCreatePinMessageHeader `json:"header"`
+}
+
+// SecurityPinInterfaceCreatePinMessageHeader: Identifies this capability message.
+type SecurityPinInterfaceCreatePinMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      SecurityPinInterfaceCreatePinMessageHeaderName      `json:"name"`
+	Namespace SecurityPinInterfaceCreatePinMessageHeaderNamespace `json:"namespace"`
+	Version   SecurityPinInterfaceCreatePinMessageHeaderVersion   `json:"version"`
 }
 
 // SecurityPinInterfaceDeletePinMessage: Delete a record within the authorized endpoint. Emit a correlated terminal result even when enumeration no longer includes the record.
 type SecurityPinInterfaceDeletePinMessage struct {
-	// Opaque record ID; never the PIN value.
+	// The PIN record to delete.
 	ID string `json:"id"`
 }
 
@@ -6513,12 +12256,22 @@ type SecurityPinInterfaceDeletePinMessage struct {
 type SecurityPinInterfaceDeletePinMessageEnvelope struct {
 	Body SecurityPinInterfaceDeletePinMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           SecurityPinInterfaceDeletePinMessageHeader `json:"header"`
 }
 
-// SecurityPinInterfacePinOperationResultMessage: Correlated safe PIN provisioning result. APPLIED requires vendor-confirmed completion, not dispatch acceptance. CREATE supplies recordId once assigned; UPDATE and DELETE retain the requested ID. FAILED requires a safe code; other statuses forbid code. Never include credentials or raw vendor errors.
+// SecurityPinInterfaceDeletePinMessageHeader: Identifies this capability message.
+type SecurityPinInterfaceDeletePinMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      SecurityPinInterfaceDeletePinMessageHeaderName      `json:"name"`
+	Namespace SecurityPinInterfaceDeletePinMessageHeaderNamespace `json:"namespace"`
+	Version   SecurityPinInterfaceDeletePinMessageHeaderVersion   `json:"version"`
+}
+
+// SecurityPinInterfacePinOperationResultMessage: Result of a PIN provisioning operation. APPLIED means the vendor confirmed completion; FAILED carries a safe code. Never includes credentials or raw vendor errors.
 type SecurityPinInterfacePinOperationResultMessage struct {
 	// Stable safe structured failure code. Never raw vendor text, credentials or response bodies.
 	Code               *string                                                         `json:"code,omitempty"`
@@ -6532,9 +12285,26 @@ type SecurityPinInterfacePinOperationResultMessage struct {
 type SecurityPinInterfacePinOperationResultMessageEnvelope struct {
 	Body SecurityPinInterfacePinOperationResultMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           SecurityPinInterfacePinOperationResultMessageHeader `json:"header"`
+}
+
+// SecurityPinInterfacePinOperationResultMessageHeader: Identifies this capability message.
+type SecurityPinInterfacePinOperationResultMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      SecurityPinInterfacePinOperationResultMessageHeaderName      `json:"name"`
+	Namespace SecurityPinInterfacePinOperationResultMessageHeaderNamespace `json:"namespace"`
+	Version   SecurityPinInterfacePinOperationResultMessageHeaderVersion   `json:"version"`
+}
+
+// SecurityPinInterfacePinRecordsAttribute: Bounded endpoint-scoped PIN record page containing no credentials. Permanent records omit validity bounds; temporary records include both. Provisioning status is separate from observation freshness.
+type SecurityPinInterfacePinRecordsAttribute struct {
+	Items []SecurityPinRecord `json:"items"`
+	// Opaque continuation bound to endpoint, caller and query; omitted on the final page.
+	NextToken *string `json:"nextToken,omitempty"`
 }
 
 // SecurityPinInterfacePinRecordsReportMessage: Bounded credential-free record page aligned with the pin-records attribute. Echo the query correlation token in the message header.
@@ -6548,12 +12318,32 @@ type SecurityPinInterfacePinRecordsReportMessage struct {
 type SecurityPinInterfacePinRecordsReportMessageEnvelope struct {
 	Body SecurityPinInterfacePinRecordsReportMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           SecurityPinInterfacePinRecordsReportMessageHeader `json:"header"`
 }
 
-// SecurityPinInterfaceQueryOperationMessage: Retrieve an endpoint-scoped PIN operation result by its original correlation token. Enforce caller and endpoint ownership. Return pin-operation-result, preserving the original operation correlation token in its payload and using this query's correlation token in the response header.
+// SecurityPinInterfacePinRecordsReportMessageHeader: Identifies this capability message.
+type SecurityPinInterfacePinRecordsReportMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      SecurityPinInterfacePinRecordsReportMessageHeaderName      `json:"name"`
+	Namespace SecurityPinInterfacePinRecordsReportMessageHeaderNamespace `json:"namespace"`
+	Version   SecurityPinInterfacePinRecordsReportMessageHeaderVersion   `json:"version"`
+}
+
+// SecurityPinInterfacePinSupportAttribute: Verified optional restrictions from endpoint configuration. Omit unknown restrictions; absence does not guarantee vendor acceptance.
+type SecurityPinInterfacePinSupportAttribute struct {
+	MaxLength *int64 `json:"maxLength,omitempty"`
+	// Maximum simultaneous PINs the device holds; 1 means a single-PIN lock. Omitted when unknown.
+	MaxPins        *int64                                                      `json:"maxPins,omitempty"`
+	MinLength      *int64                                                      `json:"minLength,omitempty"`
+	Pattern        *string                                                     `json:"pattern,omitempty"`
+	SupportedKinds []SecurityPinInterfacePinSupportAttributeSupportedKindsItem `json:"supportedKinds,omitempty"`
+}
+
+// SecurityPinInterfaceQueryOperationMessage: Retrieve the result of a PIN operation by its original correlation token. Replies with pin-operation-result; only the owning caller and endpoint can read it.
 type SecurityPinInterfaceQueryOperationMessage struct {
 	CorrelationToken string `json:"correlationToken"`
 }
@@ -6562,12 +12352,22 @@ type SecurityPinInterfaceQueryOperationMessage struct {
 type SecurityPinInterfaceQueryOperationMessageEnvelope struct {
 	Body SecurityPinInterfaceQueryOperationMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           SecurityPinInterfaceQueryOperationMessageHeader `json:"header"`
 }
 
-// SecurityPinInterfaceQueryPinsMessage: Query a bounded endpoint-scoped PIN record page. Requires message-send permission. Continuations bind caller, endpoint and page size; return pin-records-report with the request correlation token in its header.
+// SecurityPinInterfaceQueryOperationMessageHeader: Identifies this capability message.
+type SecurityPinInterfaceQueryOperationMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      SecurityPinInterfaceQueryOperationMessageHeaderName      `json:"name"`
+	Namespace SecurityPinInterfaceQueryOperationMessageHeaderNamespace `json:"namespace"`
+	Version   SecurityPinInterfaceQueryOperationMessageHeaderVersion   `json:"version"`
+}
+
+// SecurityPinInterfaceQueryPinsMessage: Query a bounded page of the endpoint's PIN records. Requires message-send permission. Replies with pin-records-report.
 type SecurityPinInterfaceQueryPinsMessage struct {
 	MaxResults *int64  `json:"maxResults,omitempty"`
 	NextToken  *string `json:"nextToken,omitempty"`
@@ -6577,17 +12377,27 @@ type SecurityPinInterfaceQueryPinsMessage struct {
 type SecurityPinInterfaceQueryPinsMessageEnvelope struct {
 	Body SecurityPinInterfaceQueryPinsMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           SecurityPinInterfaceQueryPinsMessageHeader `json:"header"`
+}
+
+// SecurityPinInterfaceQueryPinsMessageHeader: Identifies this capability message.
+type SecurityPinInterfaceQueryPinsMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      SecurityPinInterfaceQueryPinsMessageHeaderName      `json:"name"`
+	Namespace SecurityPinInterfaceQueryPinsMessageHeaderNamespace `json:"namespace"`
+	Version   SecurityPinInterfaceQueryPinsMessageHeaderVersion   `json:"version"`
 }
 
 // SecurityPinInterfaceUpdatePinMessage: Update an endpoint-scoped record. Require at least one change. Kind is immutable; validity changes require both timestamps and an authoritative TEMPORARY record.
 type SecurityPinInterfaceUpdatePinMessage struct {
-	// Opaque record ID, resolved only within the authorized endpoint.
+	// The PIN record to change.
 	ID   string  `json:"id"`
 	Name *string `json:"name,omitempty"`
-	// Credential preserved as a string. Redact from diagnostics and persisted history.
+	// The code entered on the keypad. Leading zeros are kept.
 	Pin        *string `json:"pin,omitempty"`
 	ValidFrom  *string `json:"validFrom,omitempty"`
 	ValidUntil *string `json:"validUntil,omitempty"`
@@ -6597,9 +12407,19 @@ type SecurityPinInterfaceUpdatePinMessage struct {
 type SecurityPinInterfaceUpdatePinMessageEnvelope struct {
 	Body SecurityPinInterfaceUpdatePinMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           SecurityPinInterfaceUpdatePinMessageHeader `json:"header"`
+}
+
+// SecurityPinInterfaceUpdatePinMessageHeader: Identifies this capability message.
+type SecurityPinInterfaceUpdatePinMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      SecurityPinInterfaceUpdatePinMessageHeaderName      `json:"name"`
+	Namespace SecurityPinInterfaceUpdatePinMessageHeaderNamespace `json:"namespace"`
+	Version   SecurityPinInterfaceUpdatePinMessageHeaderVersion   `json:"version"`
 }
 
 // SecurityPinPinRecordsAttribute: Bounded endpoint-scoped PIN record page containing no credentials. Permanent records omit validity bounds; temporary records include both. Provisioning status is separate from observation freshness.
@@ -6639,10 +12459,17 @@ type SecurityPinRecord struct {
 	ValidUntil         *string                             `json:"validUntil,omitempty"`
 }
 
-// SetEndpointGroupNameRequest: Request payload for renaming an endpoint group. A user group name is `{"type": "PLAIN", "value": ...}` whose value is non-blank UTF-8 text of at most 256 bytes with no control characters; anything else is rejected with BAD_REQUEST.
-type SetEndpointGroupNameRequest struct {
-	// The new name for the endpoint group as a human readable string or a localizable asset
-	Name TypeValue `json:"name"`
+// SecurityPlayOrderItem: A play order item for security panel audio playback
+type SecurityPlayOrderItem struct {
+	AssetID                 *string `json:"assetId,omitempty"`
+	LoopCount               *int64  `json:"loopCount,omitempty"`
+	LoopPauseInMilliseconds *int64  `json:"loopPauseInMilliseconds,omitempty"`
+}
+
+// SecurityPlaylist: A security panel audio playlist
+type SecurityPlaylist struct {
+	ID        *string                 `json:"id,omitempty"`
+	PlayOrder []SecurityPlayOrderItem `json:"playOrder,omitempty"`
 }
 
 // Simulator: An endpoint simulator.
@@ -6658,18 +12485,22 @@ type Simulator struct {
 	CreatedAt *string `json:"created_at,omitempty"`
 	// The type of device being simulated
 	DeviceType SimulatorSharedFieldsDeviceType `json:"device_type"`
+	// Strong version of simulator name, device type and configuration. Observed state does not advance this version.
+	Etag string `json:"etag"`
 	// The unique identifier for the simulator
 	ID   string    `json:"id"`
 	Name TypeValue `json:"name"`
-	// Initial or replacement simulated device state. Omit to preserve state on update; an empty object resets observations. Fixture state does not control physical devices.
+	// Current observed simulated-device state. Updated by the simulator provider, independently of the writable configuration version.
 	State map[string]any `json:"state,omitempty"`
 	// The timestamp when the simulator was last updated
 	UpdatedAt *string `json:"updated_at,omitempty"`
 }
 
-// SimulatorConfiguration: Typed simulator producer settings. Omitted camera profile advertises motion/person; doorbell adds chime. Profile must be compatible with device_type.
+// SimulatorConfiguration: Typed simulator producer settings. Omitted camera profile advertises motion/person; doorbell adds chime. Profile must be compatible with device_type. Rooms are valid only for a VACUUM or LIGHTING_HUB simulator; an omitted list gives a vacuum Living room, Kitchen, Bedroom and Hallway; a LIGHTING_HUB must list them.
 type SimulatorConfiguration struct {
 	EventProfile *SimulatorConfigurationEventProfile `json:"eventProfile,omitempty"`
+	// Rooms of the simulator, each an endpoint group. A VACUUM cleans them with clean-room (omitted gives the default layout); a LIGHTING_HUB room groups its member lights and offers native scenes.
+	Rooms []SimulatorRoom `json:"rooms,omitempty"`
 }
 
 // SimulatorQueryResponse: Paginated simulator results.
@@ -6694,12 +12525,24 @@ type SimulatorRecordFields struct {
 	CreatedAt *string `json:"created_at,omitempty"`
 	// The type of device being simulated
 	DeviceType SimulatorSharedFieldsDeviceType `json:"device_type"`
+	// Strong version of simulator name, device type and configuration. Observed state does not advance this version.
+	Etag string `json:"etag"`
 	// The unique identifier for the simulator
 	ID string `json:"id"`
-	// Initial or replacement simulated device state. Omit to preserve state on update; an empty object resets observations. Fixture state does not control physical devices.
+	// Current observed simulated-device state. Updated by the simulator provider, independently of the writable configuration version.
 	State map[string]any `json:"state,omitempty"`
 	// The timestamp when the simulator was last updated
 	UpdatedAt *string `json:"updated_at,omitempty"`
+}
+
+// SimulatorRoom: A room of a simulator. A vacuum's room becomes an endpoint group the robot can clean with clean-room, shown on its house map when it has a polygon. A lighting hub's room is an endpoint group of its member lights that offers scene activate, create-scene and delete-scene.
+type SimulatorRoom struct {
+	// IDs of the LIGHT or COLORED_LIGHT simulators of the same owner in the room. Required for a LIGHTING_HUB room and not allowed on a VACUUM room.
+	MemberSimulatorIDs []string `json:"memberSimulatorIds,omitempty"`
+	// Room name, unique within the simulator ignoring case
+	Name string `json:"name"`
+	// Outline of the room as [x, y] points in metres, in the simulator's single map frame (x increases right, y increases up). The ring is closed for you. Omit it to leave the room off the map.
+	Polygon [][]float64 `json:"polygon,omitempty"`
 }
 
 // SimulatorSharedFields is generated from the Port OS contract.
@@ -6707,17 +12550,34 @@ type SimulatorSharedFields struct {
 	Configuration *SimulatorConfiguration `json:"configuration,omitempty"`
 	// The type of device being simulated
 	DeviceType SimulatorSharedFieldsDeviceType `json:"device_type"`
-	// Initial or replacement simulated device state. Omit to preserve state on update; an empty object resets observations. Fixture state does not control physical devices.
-	State map[string]any `json:"state,omitempty"`
 }
 
-// SmokeCoAlarmAlarmStateAttribute is generated from the Port OS contract.
+// SleepNodeConfiguration is generated from the Port OS contract.
+type SleepNodeConfiguration struct {
+	// The duration to sleep for, representated as ISO8601
+	Duration string `json:"duration"`
+}
+
+// SmokeCoAlarmAlarmStateAttribute: The alarm state the smoke and carbon monoxide alarm reports.
 type SmokeCoAlarmAlarmStateAttribute struct {
 	// Alarm state
 	Value SmokeCoAlarmAlarmStateAttributeValue `json:"value"`
 }
 
-// SnapshotInterfaceGetSnapshotMessage: Request a still image from the camera. responseFormat chooses how the image comes back: URL (default) is a short-lived Port OS link, BASE64 is the image bytes inline.
+// SmokeCoAlarmInterfaceAlarmStateAttribute: The alarm state the smoke and carbon monoxide alarm reports.
+type SmokeCoAlarmInterfaceAlarmStateAttribute struct {
+	Value AlarmState `json:"value"`
+}
+
+// SmokeCoAlarmInterfaceConfiguration is generated from the Port OS contract.
+type SmokeCoAlarmInterfaceConfiguration struct {
+}
+
+// SnapshotInterfaceConfiguration is generated from the Port OS contract.
+type SnapshotInterfaceConfiguration struct {
+}
+
+// SnapshotInterfaceGetSnapshotMessage: Request a still image from the camera or screen. responseFormat chooses a short-lived URL (default) or inline BASE64 bytes.
 type SnapshotInterfaceGetSnapshotMessage struct {
 	ResponseFormat *BinaryResponseFormat `json:"responseFormat,omitempty"`
 }
@@ -6726,9 +12586,19 @@ type SnapshotInterfaceGetSnapshotMessage struct {
 type SnapshotInterfaceGetSnapshotMessageEnvelope struct {
 	Body SnapshotInterfaceGetSnapshotMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           SnapshotInterfaceGetSnapshotMessageHeader `json:"header"`
+}
+
+// SnapshotInterfaceGetSnapshotMessageHeader: Identifies this capability message.
+type SnapshotInterfaceGetSnapshotMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      SnapshotInterfaceGetSnapshotMessageHeaderName      `json:"name"`
+	Namespace SnapshotInterfaceGetSnapshotMessageHeaderNamespace `json:"namespace"`
+	Version   SnapshotInterfaceGetSnapshotMessageHeaderVersion   `json:"version"`
 }
 
 // SnapshotInterfaceGetSnapshotResponseMessage: A camera still image, as a short-lived URL or inline base64 according to the request's responseFormat, with the time it was captured
@@ -6741,12 +12611,32 @@ type SnapshotInterfaceGetSnapshotResponseMessage struct {
 type SnapshotInterfaceGetSnapshotResponseMessageEnvelope struct {
 	Body SnapshotInterfaceGetSnapshotResponseMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           SnapshotInterfaceGetSnapshotResponseMessageHeader `json:"header"`
 }
 
-// SoilMoistureSensorMeasuredValueAttribute is generated from the Port OS contract.
+// SnapshotInterfaceGetSnapshotResponseMessageHeader: Identifies this capability message.
+type SnapshotInterfaceGetSnapshotResponseMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      SnapshotInterfaceGetSnapshotResponseMessageHeaderName      `json:"name"`
+	Namespace SnapshotInterfaceGetSnapshotResponseMessageHeaderNamespace `json:"namespace"`
+	Version   SnapshotInterfaceGetSnapshotResponseMessageHeaderVersion   `json:"version"`
+}
+
+// SoilMoistureSensorInterfaceConfiguration is generated from the Port OS contract.
+type SoilMoistureSensorInterfaceConfiguration struct {
+}
+
+// SoilMoistureSensorInterfaceMeasuredValueAttribute: The soil moisture the sensor measures, with its unit.
+type SoilMoistureSensorInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// SoilMoistureSensorMeasuredValueAttribute: The soil moisture the sensor measures, with its unit.
 type SoilMoistureSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit SoilMoistureSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -6767,11 +12657,11 @@ type SpatialActiveAttribute struct {
 	Value bool `json:"value"`
 }
 
-// SpatialConfiguration: Descriptive spatial declaration of a group route (home, floor/map, room or zone). The spatial interface declares no control messages; cleaning is sent to the robot endpoint.
+// SpatialConfiguration: Descriptive spatial declaration of a group route (home, floor/map, room or zone) or of a located endpoint (role DEVICE). It declares no control messages.
 type SpatialConfiguration struct {
 	// Coordinate system of a provider frame. Declared only where the provider's units and axes are proven.
 	CoordinateSystem *SpatialConfigurationCoordinateSystem `json:"coordinateSystem,omitempty"`
-	// Spatial role of a group route: a whole home, a floor or map, a room, or a zone within a room
+	// Home, floor/map, room, zone or located device. Zones may overlap. DEVICE is a located thing, declared on an endpoint route, that reports its pose.
 	Role SpatialConfigurationRole `json:"role"`
 }
 
@@ -6786,13 +12676,23 @@ type SpatialConfigurationCoordinateSystem struct {
 	YAxis SpatialConfigurationCoordinateSystemXAxis `json:"yAxis"`
 }
 
-// SpatialGeometryAttribute: Observed area of the group route in the coordinate system of its reference frame
+// SpatialCoordinateSystem: Coordinate system of a provider frame. Declared only where the provider's units and axes are proven.
+type SpatialCoordinateSystem struct {
+	// Number of coordinate dimensions
+	Dimensions int64 `json:"dimensions"`
+	// Length unit of coordinates in this frame
+	Unit  SpatialCoordinateSystemUnit `json:"unit"`
+	XAxis SpatialAxisDirection        `json:"xAxis"`
+	YAxis SpatialAxisDirection        `json:"yAxis"`
+}
+
+// SpatialGeometryAttribute: Observed area of the group route as a MultiPolygon in its reference frame; later rings of a polygon are holes. Cached from the last map read; observedAt says when.
 type SpatialGeometryAttribute struct {
 	// When the provider observed this geometry
 	ObservedAt string `json:"observedAt"`
-	// Canonical endpoint group whose frame the coordinates use
+	// Reserved: the host does not fill it today, so it is omitted. Use relativeToGroupRouteId to compare a pose's frame with this geometry.
 	RelativeToGroupID *string `json:"relativeToGroupId,omitempty"`
-	// Provider group route whose coordinate system the coordinates use
+	// Provider group route whose coordinate system the coordinates use. A pose with the same value shares this frame.
 	RelativeToGroupRouteID *string `json:"relativeToGroupRouteId,omitempty"`
 	// Area covered by a group route, as a polygon or multi-polygon
 	Shape SpatialGeometryAttributeShape `json:"shape"`
@@ -6808,6 +12708,95 @@ type SpatialGeometryAttributeShapeMultiPolygon struct {
 type SpatialGeometryAttributeShapePolygon struct {
 	Coordinates [][][]float64                            `json:"coordinates"`
 	Type        SpatialGeometryAttributeShapePolygonType `json:"type"`
+}
+
+// SpatialInterfaceActiveAttribute: Whether this map or floor is the provider's currently loaded map (maps only)
+type SpatialInterfaceActiveAttribute struct {
+	Value bool `json:"value"`
+}
+
+// SpatialInterfaceConfiguration: Descriptive spatial declaration of a group route (home, floor/map, room or zone) or of a located endpoint (role DEVICE). It declares no control messages.
+type SpatialInterfaceConfiguration struct {
+	CoordinateSystem *SpatialCoordinateSystem `json:"coordinateSystem,omitempty"`
+	Role             SpatialRole              `json:"role"`
+}
+
+// SpatialInterfaceGeometryAttribute: Observed area of the group route as a MultiPolygon in its reference frame; later rings of a polygon are holes. Cached from the last map read; observedAt says when.
+type SpatialInterfaceGeometryAttribute struct {
+	// When the provider observed this geometry
+	ObservedAt string `json:"observedAt"`
+	// Reserved: the host does not fill it today, so it is omitted. Use relativeToGroupRouteId to compare a pose's frame with this geometry.
+	RelativeToGroupID *string `json:"relativeToGroupId,omitempty"`
+	// Provider group route whose coordinate system the coordinates use. A pose with the same value shares this frame.
+	RelativeToGroupRouteID *string      `json:"relativeToGroupRouteId,omitempty"`
+	Shape                  SpatialShape `json:"shape"`
+}
+
+// SpatialInterfacePoseAttribute: Live position of a located device (for example a robot vacuum) on a map: a GeoJSON Point of [x, y] metres in the frame named by relativeToGroupRouteId, plus heading. Omitted when unknown.
+type SpatialInterfacePoseAttribute struct {
+	// Id of the room group that contains point, the same id group_query returns. Omitted when the point is in no mapped room or the caller cannot read the room group.
+	ContainedInRoomGroupID *string `json:"containedInRoomGroupId,omitempty"`
+	// Provider to host only: the provider's route id of the containing room. The host replaces it with containedInRoomGroupId, so callers never receive it.
+	ContainedInRoomGroupRouteID *string `json:"containedInRoomGroupRouteId,omitempty"`
+	// Direction the device faces in degrees from 0 to 360. 0 is the frame's positive x axis and the angle grows counter-clockwise. Omitted when unknown, such as when docked.
+	Heading *float32 `json:"heading,omitempty"`
+	// When the provider observed this pose
+	ObservedAt string       `json:"observedAt"`
+	Point      SpatialPoint `json:"point"`
+	// Provider group route whose coordinate system the point uses. Poses and geometries with equal values share a frame; different values must not be compared.
+	RelativeToGroupRouteID string `json:"relativeToGroupRouteId"`
+}
+
+// SpatialInterfacePositionAttribute: Anchor point of the group route in its reference frame. It is a label anchor, not a navigation target.
+type SpatialInterfacePositionAttribute struct {
+	// When the provider observed this position
+	ObservedAt string       `json:"observedAt"`
+	Point      SpatialPoint `json:"point"`
+	// Canonical endpoint group whose frame the coordinates use
+	RelativeToGroupID *string `json:"relativeToGroupId,omitempty"`
+	// Provider group route whose coordinate system the coordinates use
+	RelativeToGroupRouteID *string `json:"relativeToGroupRouteId,omitempty"`
+}
+
+// SpatialMultiPolygon: GeoJSON-like multi-polygon: a list of polygons, each a list of rings
+type SpatialMultiPolygon struct {
+	Coordinates [][]SpatialLinearRing   `json:"coordinates"`
+	Type        SpatialMultiPolygonType `json:"type"`
+}
+
+// SpatialPoint: GeoJSON-like point
+type SpatialPoint struct {
+	Coordinates SpatialCoordinate `json:"coordinates"`
+	Type        SpatialPointType  `json:"type"`
+}
+
+// SpatialPolygon: GeoJSON-like polygon: an exterior ring followed by optional interior rings (holes)
+type SpatialPolygon struct {
+	Coordinates []SpatialLinearRing `json:"coordinates"`
+	Type        SpatialPolygonType  `json:"type"`
+}
+
+// SpatialPoseAttribute: Live position of a located device (for example a robot vacuum) on a map: a GeoJSON Point of [x, y] metres in the frame named by relativeToGroupRouteId, plus heading. Omitted when unknown.
+type SpatialPoseAttribute struct {
+	// Id of the room group that contains point, the same id group_query returns. Omitted when the point is in no mapped room or the caller cannot read the room group.
+	ContainedInRoomGroupID *string `json:"containedInRoomGroupId,omitempty"`
+	// Provider to host only: the provider's route id of the containing room. The host replaces it with containedInRoomGroupId, so callers never receive it.
+	ContainedInRoomGroupRouteID *string `json:"containedInRoomGroupRouteId,omitempty"`
+	// Direction the device faces in degrees from 0 to 360. 0 is the frame's positive x axis and the angle grows counter-clockwise. Omitted when unknown, such as when docked.
+	Heading *float32 `json:"heading,omitempty"`
+	// When the provider observed this pose
+	ObservedAt string `json:"observedAt"`
+	// GeoJSON-like point
+	Point SpatialPoseAttributePoint `json:"point"`
+	// Provider group route whose coordinate system the point uses. Poses and geometries with equal values share a frame; different values must not be compared.
+	RelativeToGroupRouteID string `json:"relativeToGroupRouteId"`
+}
+
+// SpatialPoseAttributePoint: GeoJSON-like point
+type SpatialPoseAttributePoint struct {
+	// A position as [x, y] or [x, y, z] in the frame's coordinate system
+	Coordinates []float64                     `json:"coordinates"`
+	Type        SpatialPoseAttributePointType `json:"type"`
 }
 
 // SpatialPositionAttribute: Anchor point of the group route in its reference frame. It is a label anchor, not a navigation target.
@@ -6829,7 +12818,7 @@ type SpatialPositionAttributePoint struct {
 	Type        SpatialPositionAttributePointType `json:"type"`
 }
 
-// SpeakerInterfaceAdjustVolumeMessage is generated from the Port OS contract.
+// SpeakerInterfaceAdjustVolumeMessage: Raise or lower the volume by an amount relative to its current value.
 type SpeakerInterfaceAdjustVolumeMessage struct {
 	VolumeDelta float64 `json:"volumeDelta"`
 }
@@ -6838,12 +12827,31 @@ type SpeakerInterfaceAdjustVolumeMessage struct {
 type SpeakerInterfaceAdjustVolumeMessageEnvelope struct {
 	Body SpeakerInterfaceAdjustVolumeMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                   `json:"correlationToken,omitempty"`
+	Header           SpeakerInterfaceAdjustVolumeMessageHeader `json:"header"`
 }
 
-// SpeakerInterfaceSetMuteMessage is generated from the Port OS contract.
+// SpeakerInterfaceAdjustVolumeMessageHeader: Identifies this capability message.
+type SpeakerInterfaceAdjustVolumeMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                            `json:"id,omitempty"`
+	Name      SpeakerInterfaceAdjustVolumeMessageHeaderName      `json:"name"`
+	Namespace SpeakerInterfaceAdjustVolumeMessageHeaderNamespace `json:"namespace"`
+	Version   SpeakerInterfaceAdjustVolumeMessageHeaderVersion   `json:"version"`
+}
+
+// SpeakerInterfaceConfiguration is generated from the Port OS contract.
+type SpeakerInterfaceConfiguration struct {
+}
+
+// SpeakerInterfaceMutedAttribute: Whether the speaker is muted.
+type SpeakerInterfaceMutedAttribute struct {
+	Value bool `json:"value"`
+}
+
+// SpeakerInterfaceSetMuteMessage: Mute or unmute the speaker.
 type SpeakerInterfaceSetMuteMessage struct {
 	Mute bool `json:"mute"`
 }
@@ -6852,12 +12860,22 @@ type SpeakerInterfaceSetMuteMessage struct {
 type SpeakerInterfaceSetMuteMessageEnvelope struct {
 	Body SpeakerInterfaceSetMuteMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                              `json:"correlationToken,omitempty"`
+	Header           SpeakerInterfaceSetMuteMessageHeader `json:"header"`
 }
 
-// SpeakerInterfaceSetVolumeMessage is generated from the Port OS contract.
+// SpeakerInterfaceSetMuteMessageHeader: Identifies this capability message.
+type SpeakerInterfaceSetMuteMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                       `json:"id,omitempty"`
+	Name      SpeakerInterfaceSetMuteMessageHeaderName      `json:"name"`
+	Namespace SpeakerInterfaceSetMuteMessageHeaderNamespace `json:"namespace"`
+	Version   SpeakerInterfaceSetMuteMessageHeaderVersion   `json:"version"`
+}
+
+// SpeakerInterfaceSetVolumeMessage: Set the speaker volume to a specific value.
 type SpeakerInterfaceSetVolumeMessage struct {
 	Volume float64 `json:"volume"`
 }
@@ -6866,22 +12884,37 @@ type SpeakerInterfaceSetVolumeMessage struct {
 type SpeakerInterfaceSetVolumeMessageEnvelope struct {
 	Body SpeakerInterfaceSetVolumeMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                `json:"correlationToken,omitempty"`
+	Header           SpeakerInterfaceSetVolumeMessageHeader `json:"header"`
 }
 
-// SpeakerMutedAttribute is generated from the Port OS contract.
+// SpeakerInterfaceSetVolumeMessageHeader: Identifies this capability message.
+type SpeakerInterfaceSetVolumeMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                         `json:"id,omitempty"`
+	Name      SpeakerInterfaceSetVolumeMessageHeaderName      `json:"name"`
+	Namespace SpeakerInterfaceSetVolumeMessageHeaderNamespace `json:"namespace"`
+	Version   SpeakerInterfaceSetVolumeMessageHeaderVersion   `json:"version"`
+}
+
+// SpeakerInterfaceVolumeAttribute: The speaker volume.
+type SpeakerInterfaceVolumeAttribute struct {
+	Value float64 `json:"value"`
+}
+
+// SpeakerMutedAttribute: Whether the speaker is muted.
 type SpeakerMutedAttribute struct {
 	Value bool `json:"value"`
 }
 
-// SpeakerVolumeAttribute is generated from the Port OS contract.
+// SpeakerVolumeAttribute: The speaker volume.
 type SpeakerVolumeAttribute struct {
 	Value float64 `json:"value"`
 }
 
-// SpeechAudioGenerationInterfaceAudioGeneratedMessage: The speech audio synthesized by generate-speech, as a short-lived URL or inline base64 according to the request's responseFormat
+// SpeechAudioGenerationInterfaceAudioGeneratedMessage: The speech audio synthesized by generate-speech, as a short-lived URL or inline base64 according to the request's responseFormat.
 type SpeechAudioGenerationInterfaceAudioGeneratedMessage struct {
 	Audio MediaContent `json:"audio"`
 }
@@ -6890,27 +12923,55 @@ type SpeechAudioGenerationInterfaceAudioGeneratedMessage struct {
 type SpeechAudioGenerationInterfaceAudioGeneratedMessageEnvelope struct {
 	Body SpeechAudioGenerationInterfaceAudioGeneratedMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                   `json:"correlationToken,omitempty"`
+	Header           SpeechAudioGenerationInterfaceAudioGeneratedMessageHeader `json:"header"`
 }
 
-// SpeechAudioGenerationInterfaceGenerateSpeechMessage is generated from the Port OS contract.
+// SpeechAudioGenerationInterfaceAudioGeneratedMessageHeader: Identifies this capability message.
+type SpeechAudioGenerationInterfaceAudioGeneratedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                            `json:"id,omitempty"`
+	Name      SpeechAudioGenerationInterfaceAudioGeneratedMessageHeaderName      `json:"name"`
+	Namespace SpeechAudioGenerationInterfaceAudioGeneratedMessageHeaderNamespace `json:"namespace"`
+	Version   SpeechAudioGenerationInterfaceAudioGeneratedMessageHeaderVersion   `json:"version"`
+}
+
+// SpeechAudioGenerationInterfaceConfiguration is generated from the Port OS contract.
+type SpeechAudioGenerationInterfaceConfiguration struct {
+}
+
+// SpeechAudioGenerationInterfaceGenerateSpeechMessage: Turn text into speech audio using a model and voice from the model catalog. With responseFormat URL (the default) the reply carries a short-lived Port OS audio.url.
 type SpeechAudioGenerationInterfaceGenerateSpeechMessage struct {
+	// Model identifier from the model catalog (query-models). An unknown model is rejected.
+	Model          string                `json:"model"`
 	ResponseFormat *BinaryResponseFormat `json:"responseFormat,omitempty"`
-	// URL or base64 data URI of the speaker embedding for voice characteristics
-	SpeakerEmbeddingURL *string `json:"speakerEmbeddingUrl,omitempty"`
+	// Delivery direction separate from the spoken text, for models whose catalog entry supports it
+	StyleInstructions *string `json:"styleInstructions,omitempty"`
 	// The text content to synthesize into speech audio
 	Text string `json:"text"`
+	// Voice from the model catalog entry. Omit for the vendor default voice.
+	Voice *string `json:"voice,omitempty"`
 }
 
 // SpeechAudioGenerationInterfaceGenerateSpeechMessageEnvelope: The `generate-speech` message (version 1.0) of the `port1/systems/zero/capability-interfaces/speech-audio-generation` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
 type SpeechAudioGenerationInterfaceGenerateSpeechMessageEnvelope struct {
 	Body SpeechAudioGenerationInterfaceGenerateSpeechMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                                   `json:"correlationToken,omitempty"`
+	Header           SpeechAudioGenerationInterfaceGenerateSpeechMessageHeader `json:"header"`
+}
+
+// SpeechAudioGenerationInterfaceGenerateSpeechMessageHeader: Identifies this capability message.
+type SpeechAudioGenerationInterfaceGenerateSpeechMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                                            `json:"id,omitempty"`
+	Name      SpeechAudioGenerationInterfaceGenerateSpeechMessageHeaderName      `json:"name"`
+	Namespace SpeechAudioGenerationInterfaceGenerateSpeechMessageHeaderNamespace `json:"namespace"`
+	Version   SpeechAudioGenerationInterfaceGenerateSpeechMessageHeaderVersion   `json:"version"`
 }
 
 // SpeechInput: Speech synthesis input
@@ -6926,7 +12987,12 @@ type SpeechSynthesizerConfiguration struct {
 	SupportedInputTypes []SpeechSynthesizerConfigurationSupportedInputTypesItem `json:"supportedInputTypes,omitempty"`
 }
 
-// SpeechSynthesizerInterfaceSpeakMessage is generated from the Port OS contract.
+// SpeechSynthesizerInterfaceConfiguration is generated from the Port OS contract.
+type SpeechSynthesizerInterfaceConfiguration struct {
+	SupportedInputTypes []SpeechSynthesizerInterfaceConfigurationSupportedInputTypesItem `json:"supportedInputTypes,omitempty"`
+}
+
+// SpeechSynthesizerInterfaceSpeakMessage: Speak the input aloud on the device.
 type SpeechSynthesizerInterfaceSpeakMessage struct {
 	Input SpeechInput `json:"input"`
 }
@@ -6935,16 +13001,92 @@ type SpeechSynthesizerInterfaceSpeakMessage struct {
 type SpeechSynthesizerInterfaceSpeakMessageEnvelope struct {
 	Body SpeechSynthesizerInterfaceSpeakMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                      `json:"correlationToken,omitempty"`
+	Header           SpeechSynthesizerInterfaceSpeakMessageHeader `json:"header"`
+}
+
+// SpeechSynthesizerInterfaceSpeakMessageHeader: Identifies this capability message.
+type SpeechSynthesizerInterfaceSpeakMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                               `json:"id,omitempty"`
+	Name      SpeechSynthesizerInterfaceSpeakMessageHeaderName      `json:"name"`
+	Namespace SpeechSynthesizerInterfaceSpeakMessageHeaderNamespace `json:"namespace"`
+	Version   SpeechSynthesizerInterfaceSpeakMessageHeaderVersion   `json:"version"`
+}
+
+// SpeechToSpeechInterfaceConfiguration is generated from the Port OS contract.
+type SpeechToSpeechInterfaceConfiguration struct {
+}
+
+// SpeechToSpeechInterfaceConvertSpeechMessage: Convert the voice in input audio to another voice, keeping the words and delivery. Inputs carry base64 data (url inputs are rejected); inputAudio is at most 60 seconds.
+type SpeechToSpeechInterfaceConvertSpeechMessage struct {
+	InputAudio MediaContent `json:"inputAudio"`
+	// Model identifier from the model catalog (query-models). An unknown model is rejected.
+	Model            string                `json:"model"`
+	ResponseFormat   *BinaryResponseFormat `json:"responseFormat,omitempty"`
+	SpeakerReference *MediaContent         `json:"speakerReference,omitempty"`
+	// A preset target voice from the model catalog entry, used when no speakerReference is given
+	Voice *string `json:"voice,omitempty"`
+}
+
+// SpeechToSpeechInterfaceConvertSpeechMessageEnvelope: The `convert-speech` message (version 1.0) of the `port1/systems/zero/capability-interfaces/speech-to-speech` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type SpeechToSpeechInterfaceConvertSpeechMessageEnvelope struct {
+	Body SpeechToSpeechInterfaceConvertSpeechMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           SpeechToSpeechInterfaceConvertSpeechMessageHeader `json:"header"`
+}
+
+// SpeechToSpeechInterfaceConvertSpeechMessageHeader: Identifies this capability message.
+type SpeechToSpeechInterfaceConvertSpeechMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      SpeechToSpeechInterfaceConvertSpeechMessageHeaderName      `json:"name"`
+	Namespace SpeechToSpeechInterfaceConvertSpeechMessageHeaderNamespace `json:"namespace"`
+	Version   SpeechToSpeechInterfaceConvertSpeechMessageHeaderVersion   `json:"version"`
+}
+
+// SpeechToSpeechInterfaceSpeechConvertedMessage: The converted speech produced by convert-speech, as a short-lived URL or inline base64 according to the responseFormat of the request
+type SpeechToSpeechInterfaceSpeechConvertedMessage struct {
+	Audio MediaContent `json:"audio"`
+}
+
+// SpeechToSpeechInterfaceSpeechConvertedMessageEnvelope: The `speech-converted` message (version 1.0) of the `port1/systems/zero/capability-interfaces/speech-to-speech` capability interface, as returned by an endpoint. The header identifies the message and selects the body schema.
+type SpeechToSpeechInterfaceSpeechConvertedMessageEnvelope struct {
+	Body SpeechToSpeechInterfaceSpeechConvertedMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           SpeechToSpeechInterfaceSpeechConvertedMessageHeader `json:"header"`
+}
+
+// SpeechToSpeechInterfaceSpeechConvertedMessageHeader: Identifies this capability message.
+type SpeechToSpeechInterfaceSpeechConvertedMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      SpeechToSpeechInterfaceSpeechConvertedMessageHeaderName      `json:"name"`
+	Namespace SpeechToSpeechInterfaceSpeechConvertedMessageHeaderNamespace `json:"namespace"`
+	Version   SpeechToSpeechInterfaceSpeechConvertedMessageHeaderVersion   `json:"version"`
+}
+
+// SpeechToTextNodeConfiguration is generated from the Port OS contract.
+type SpeechToTextNodeConfiguration struct {
 }
 
 // StorageItem: A cloud storage item (file or folder)
 type StorageItem struct {
+	// When the item was created. For photos, the date the photo was taken. Omitted when the provider does not report it.
+	CreatedAt *string `json:"createdAt,omitempty"`
 	Extension *string `json:"extension,omitempty"`
 	ItemID    *string `json:"itemId,omitempty"`
-	Name      string  `json:"name"`
+	// Media type of the item's content, for example image/jpeg. Omitted when the provider does not report it.
+	MimeType *string `json:"mimeType,omitempty"`
+	Name     string  `json:"name"`
 	// File size in bytes
 	Size *int64 `json:"size,omitempty"`
 	// Item type: FILE, FOLDER, or APP_LIBRARY
@@ -6955,6 +13097,8 @@ type StorageItem struct {
 type Subscription struct {
 	// Structured filter criteria for granular device event matching. Keys are dot-notation paths into the message (e.g., "header.namespace", "header.name"). Values are the expected values to match. All context entries must match for the subscription to fire. Omitting context matches all events.
 	Context map[string]any `json:"context,omitempty"`
+	// Opaque strong entity tag of the stored subscription version.
+	Etag string `json:"etag"`
 	// Supported typed event query validation profile, when this is an event monitor.
 	EventQueryProfile *string `json:"eventQueryProfile,omitempty"`
 	// Finite expiration; null means indefinite.
@@ -6970,6 +13114,37 @@ type Subscription struct {
 	// Event monitor lifecycle.
 	Status *SubscriptionStatus `json:"status,omitempty"`
 	Target MessageTarget       `json:"target"`
+}
+
+// SubscriptionInput: Complete writable subscription. Omit id to create with a server-assigned ID; include an existing id to replace with If-Match. Verified event monitors retain their original query, context and target; only their label may change.
+type SubscriptionInput struct {
+	Context map[string]any `json:"context,omitempty"`
+	ID      *string        `json:"id,omitempty"`
+	Name    *TypeValue     `json:"name,omitempty"`
+	Query   Query          `json:"query"`
+	Target  MessageTarget  `json:"target"`
+}
+
+// SupportedEvent: A supported event detection category
+type SupportedEvent struct {
+	Category *string `json:"category,omitempty"`
+	SubType  *string `json:"subType,omitempty"`
+}
+
+// SupportedInput: A supported input source
+type SupportedInput struct {
+	// Input index
+	Index *int64 `json:"index,omitempty"`
+	// Type of input connector
+	InputType *SupportedInputInputType `json:"inputType,omitempty"`
+	Name      string                   `json:"name"`
+}
+
+// SupportedMediaResource: A provider, media type and resource-kind combination accepted by a control route.
+type SupportedMediaResource struct {
+	MediaType     SupportedMediaResourceMediaType `json:"mediaType"`
+	Provider      MediaProvider                   `json:"provider"`
+	ResourceKinds []string                        `json:"resourceKinds"`
 }
 
 // SynchronizationItemError: One rejected discovery item of a `SynchronizationRequest`, keyed by the plugin-owned identity of the rejected item: `pluginRouteId` for a route or group route, or `relationshipExternalId` for a relationship. Exactly one of the two is set. It shares the `code`, `family`, `status` and `message` fields of `BatchItemError`; discovery items are keyed by plugin-owned identity because they carry no `requestId`. A request with any rejected item is rejected as a whole and lists every rejected item.
@@ -6990,55 +13165,118 @@ type SynchronizationItemError struct {
 	Version *string `json:"version,omitempty"`
 }
 
-// SynchronizationRequest: Request payload for synchronizing plugin routes, group routes and their relationships with the system. When a route in this payload includes `id`, that value is advisory for synchronization and is not the stable identifier to assert after enumeration unless a specific implementation documents preservation. Newly persisted synchronized routes can receive backend-generated, owner-scoped Port OS route IDs; use each route's `associatedPluginRouteId` to match the stable plugin-owned or fixture route identity. Omitted group routes and relationships are not deletion instructions. Every reference must resolve to committed data or to an item in the same request.
+// SynchronizationRequest: Provider observations of routes, group routes and their relationships. New routes omit id and receive server-assigned identifiers. A supplied id must name an existing authorized route; an unknown id returns 404. Reported observations cannot replace the customer's writable route document. Match routes across reports by associatedPluginRouteId. Omitted group routes and relationships are not deletion instructions. References must resolve to committed data or to another item of the same report.
 type SynchronizationRequest struct {
 	// The ID of the auth link
 	AuthLinkIdentity *string `json:"authLinkIdentity,omitempty"`
 	// Group routes (maps, rooms, provider groups) to create or update, keyed by `pluginRouteId` within the plugin and auth link.
 	GroupRoutes    []GroupRoute    `json:"groupRoutes,omitempty"`
 	PluginIdentity *ClientIdentity `json:"pluginIdentity,omitempty"`
-	// Typed relationships between the reported routes and group routes.
+	// Typed relationships between the reported routes and group routes. MEMBER_OF is an output projection and cannot be submitted here, including native route-to-group-route edges. Report native membership through groupRoutes[].memberPluginRouteIds; customer membership intent is changed through the group management APIs.
 	Relationships []PluginDiscoveryRelationship `json:"relationships,omitempty"`
-	// List of routes to synchronize. Route `id` values supplied here are not the stable plugin capability lookup surface after synchronization; match enumerated routes by `associatedPluginRouteId`.
+	// Routes to reconcile as one atomic report. Omit id for a new resource; use associatedPluginRouteId for the stable plugin-native identity.
 	Routes []ProviderDiscoveredRoute `json:"routes"`
 }
 
-// SyntheticEventAccepted: 202 is returned only after durable admission. Semantic duplicates return the same IDs. Acceptance does not prove delivery or ChatGPT task execution.
-type SyntheticEventAccepted struct {
-	EndpointID string                       `json:"endpointId"`
-	EventID    string                       `json:"eventId"`
-	ReceiptID  string                       `json:"receiptId"`
-	Status     SyntheticEventAcceptedStatus `json:"status"`
+// SystemCommandsInterfaceAuthLinkDisconnectMessage: Disconnect the named auth link and remove derived resources.
+type SystemCommandsInterfaceAuthLinkDisconnectMessage struct {
+	// Full auth link ID.
+	AuthLinkID string `json:"authLinkId"`
+	// Current strong auth link etag.
+	Etag string `json:"etag"`
 }
 
-// SyntheticEventEndpoint: Endpoint identity resolved to the authorized active simulator source binding.
-type SyntheticEventEndpoint struct {
-	ID string `json:"id"`
+// SystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope: The `auth-link-disconnect` message (version 1.0) of the `port1/systems/zero/capability-interfaces/system-commands` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type SystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope struct {
+	Body SystemCommandsInterfaceAuthLinkDisconnectMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                                `json:"correlationToken,omitempty"`
+	Header           SystemCommandsInterfaceAuthLinkDisconnectMessageHeader `json:"header"`
 }
 
-// SyntheticEventHeader: Capability occurrence or ambient attribute header. No caller-supplied occurrence identity or timestamp.
-type SyntheticEventHeader struct {
-	Name      string `json:"name"`
-	Namespace string `json:"namespace"`
-	Version   string `json:"version"`
+// SystemCommandsInterfaceAuthLinkDisconnectMessageHeader: Identifies this capability message.
+type SystemCommandsInterfaceAuthLinkDisconnectMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                         `json:"id,omitempty"`
+	Name      SystemCommandsInterfaceAuthLinkDisconnectMessageHeaderName      `json:"name"`
+	Namespace SystemCommandsInterfaceAuthLinkDisconnectMessageHeaderNamespace `json:"namespace"`
+	Version   SystemCommandsInterfaceAuthLinkDisconnectMessageHeaderVersion   `json:"version"`
 }
 
-// SyntheticEventRequest: Authenticated synthetic admission on enabled simulator endpoints only. Server derives tenant, active source binding, event ID and occurrence time. Maximum encoded request size is 64 KiB, enforced by the service; per-source rate limit is 10 requests per second with tenant quotas.
-type SyntheticEventRequest struct {
-	// Validated against the selected canonical capability schema and enabled simulator profile. Unsupported fields are rejected.
-	Body     map[string]any         `json:"body"`
-	Endpoint SyntheticEventEndpoint `json:"endpoint"`
-	Header   SyntheticEventHeader   `json:"header"`
-	// Idempotency key scoped to authenticated tenant and resolved simulator binding. Reuse with different semantic input fails 409.
-	RequestID string `json:"requestId"`
+// SystemCommandsInterfaceAuthLinkRefreshMessage: Refresh credentials through the named link provider.
+type SystemCommandsInterfaceAuthLinkRefreshMessage struct {
+	// Full auth link ID.
+	AuthLinkID string `json:"authLinkId"`
+	// Current strong auth link etag.
+	Etag string `json:"etag"`
 }
 
-// TemperatureSensorOperationModeAttribute is generated from the Port OS contract.
+// SystemCommandsInterfaceAuthLinkRefreshMessageEnvelope: The `auth-link-refresh` message (version 1.0) of the `port1/systems/zero/capability-interfaces/system-commands` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type SystemCommandsInterfaceAuthLinkRefreshMessageEnvelope struct {
+	Body SystemCommandsInterfaceAuthLinkRefreshMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                             `json:"correlationToken,omitempty"`
+	Header           SystemCommandsInterfaceAuthLinkRefreshMessageHeader `json:"header"`
+}
+
+// SystemCommandsInterfaceAuthLinkRefreshMessageHeader: Identifies this capability message.
+type SystemCommandsInterfaceAuthLinkRefreshMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                      `json:"id,omitempty"`
+	Name      SystemCommandsInterfaceAuthLinkRefreshMessageHeaderName      `json:"name"`
+	Namespace SystemCommandsInterfaceAuthLinkRefreshMessageHeaderNamespace `json:"namespace"`
+	Version   SystemCommandsInterfaceAuthLinkRefreshMessageHeaderVersion   `json:"version"`
+}
+
+// SystemCommandsInterfaceGatewayPushMessage: Publish one canonical provider event to Port OS. The authenticated provider identity governs admission.
+type SystemCommandsInterfaceGatewayPushMessage struct {
+	Event ProviderEventMessage `json:"event"`
+}
+
+// SystemCommandsInterfaceGatewayPushMessageEnvelope: The `gateway-push` message (version 1.0) of the `port1/systems/zero/capability-interfaces/system-commands` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type SystemCommandsInterfaceGatewayPushMessageEnvelope struct {
+	Body SystemCommandsInterfaceGatewayPushMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           SystemCommandsInterfaceGatewayPushMessageHeader `json:"header"`
+}
+
+// SystemCommandsInterfaceGatewayPushMessageHeader: Identifies this capability message.
+type SystemCommandsInterfaceGatewayPushMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      SystemCommandsInterfaceGatewayPushMessageHeaderName      `json:"name"`
+	Namespace SystemCommandsInterfaceGatewayPushMessageHeaderNamespace `json:"namespace"`
+	Version   SystemCommandsInterfaceGatewayPushMessageHeaderVersion   `json:"version"`
+}
+
+// TemperatureSensorInterfaceConfiguration is generated from the Port OS contract.
+type TemperatureSensorInterfaceConfiguration struct {
+}
+
+// TemperatureSensorInterfaceOperationModeAttribute: The operation mode the temperature sensor reports.
+type TemperatureSensorInterfaceOperationModeAttribute struct {
+	Value string `json:"value"`
+}
+
+// TemperatureSensorInterfaceTemperatureAttribute: The temperature the sensor measures, with its scale.
+type TemperatureSensorInterfaceTemperatureAttribute struct {
+	Scale TemperatureSensorInterfaceTemperatureAttributeScale `json:"scale"`
+	Value float64                                             `json:"value"`
+}
+
+// TemperatureSensorOperationModeAttribute: The operation mode the temperature sensor reports.
 type TemperatureSensorOperationModeAttribute struct {
 	Value string `json:"value"`
 }
 
-// TemperatureSensorTemperatureAttribute is generated from the Port OS contract.
+// TemperatureSensorTemperatureAttribute: The temperature the sensor measures, with its scale.
 type TemperatureSensorTemperatureAttribute struct {
 	Scale TemperatureSensorTemperatureAttributeScale `json:"scale"`
 	Value float64                                    `json:"value"`
@@ -7050,7 +13288,7 @@ type TemperatureSetpoint struct {
 	Value float64                  `json:"value"`
 }
 
-// TextInterfaceTextMessage is generated from the Port OS contract.
+// TextInterfaceTextMessage: Send text to the device or service.
 type TextInterfaceTextMessage struct {
 	// The text content of the message
 	Text string `json:"text"`
@@ -7060,9 +13298,29 @@ type TextInterfaceTextMessage struct {
 type TextInterfaceTextMessageEnvelope struct {
 	Body TextInterfaceTextMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                        `json:"correlationToken,omitempty"`
+	Header           TextInterfaceTextMessageHeader `json:"header"`
+}
+
+// TextInterfaceTextMessageHeader: Identifies this capability message.
+type TextInterfaceTextMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                 `json:"id,omitempty"`
+	Name      TextInterfaceTextMessageHeaderName      `json:"name"`
+	Namespace TextInterfaceTextMessageHeaderNamespace `json:"namespace"`
+	Version   TextInterfaceTextMessageHeaderVersion   `json:"version"`
+}
+
+// TextOutNodeConfiguration is generated from the Port OS contract.
+type TextOutNodeConfiguration struct {
+	// Text encoding for output
+	Encoding *TextOutNodeConfigurationEncoding `json:"encoding,omitempty"`
+	// Maximum length of text output
+	MaxLength *int64 `json:"maxLength,omitempty"`
+	// Format for text output
+	OutputFormat *TextOutNodeConfigurationOutputFormat `json:"outputFormat,omitempty"`
 }
 
 // TextStreamConfiguration: Text streams emit text as a stream of messages. Use the stream to consume output as it becomes available.
@@ -7079,7 +13337,7 @@ type TextStreamConfiguration struct {
 	SupportedEncodings []TextStreamConfigurationSupportedEncodingsItem `json:"supportedEncodings"`
 }
 
-// TextStreamInterfaceTextStreamMessage is generated from the Port OS contract.
+// TextStreamInterfaceTextStreamMessage: A chunk of streamed text, with its stream ID and sequence, and whether it is the final chunk.
 type TextStreamInterfaceTextStreamMessage struct {
 	// Whether this is the final chunk in the stream
 	IsFinal bool `json:"isFinal"`
@@ -7094,9 +13352,37 @@ type TextStreamInterfaceTextStreamMessage struct {
 type TextStreamInterfaceTextStreamMessageEnvelope struct {
 	Body TextStreamInterfaceTextStreamMessage `json:"body"`
 	// Token used for correlating related messages
+	CorrelationToken *string                                    `json:"correlationToken,omitempty"`
+	Header           TextStreamInterfaceTextStreamMessageHeader `json:"header"`
+}
+
+// TextStreamInterfaceTextStreamMessageHeader: Identifies this capability message.
+type TextStreamInterfaceTextStreamMessageHeader struct {
+	// Token used for correlating related messages
 	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	// Unique identifier for the message
+	ID        *string                                             `json:"id,omitempty"`
+	Name      TextStreamInterfaceTextStreamMessageHeaderName      `json:"name"`
+	Namespace TextStreamInterfaceTextStreamMessageHeaderNamespace `json:"namespace"`
+	Version   TextStreamInterfaceTextStreamMessageHeaderVersion   `json:"version"`
+}
+
+// TextToSpeechNodeConfiguration is generated from the Port OS contract.
+type TextToSpeechNodeConfiguration struct {
+	// Output audio format
+	AudioFormat *TextToSpeechNodeConfigurationAudioFormat `json:"audioFormat,omitempty"`
+	// The language code for text-to-speech conversion
+	Language *string `json:"language,omitempty"`
+	// TTS provider backend
+	Provider *TextToSpeechNodeConfigurationProvider `json:"provider,omitempty"`
+	// Audio sample rate in Hz
+	SampleRate *TextToSpeechNodeConfigurationSampleRate `json:"sampleRate,omitempty"`
+	// Speech rate multiplier (0.5 = half speed, 2.0 = double speed)
+	Speed *float64 `json:"speed,omitempty"`
+	// Voice identifier for the selected TTS provider
+	Voice *string `json:"voice,omitempty"`
+	// Volume level (0.0 = silent, 1.0 = maximum)
+	Volume *float64 `json:"volume,omitempty"`
 }
 
 // ThermostatConfiguration: Thermostats set a target temperature and select a heating or cooling mode. Read the reported setpoints and operating mode to show the current settings.
@@ -7105,7 +13391,7 @@ type ThermostatConfiguration struct {
 	SupportedModes    []string `json:"supportedModes,omitempty"`
 }
 
-// ThermostatInterfaceAdjustTargetTemperatureMessage is generated from the Port OS contract.
+// ThermostatInterfaceAdjustTargetTemperatureMessage: Raise or lower the target temperature by an amount relative to its current value.
 type ThermostatInterfaceAdjustTargetTemperatureMessage struct {
 	TargetSetpointDelta TemperatureSetpoint `json:"targetSetpointDelta"`
 }
@@ -7114,12 +13400,34 @@ type ThermostatInterfaceAdjustTargetTemperatureMessage struct {
 type ThermostatInterfaceAdjustTargetTemperatureMessageEnvelope struct {
 	Body ThermostatInterfaceAdjustTargetTemperatureMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                 `json:"correlationToken,omitempty"`
+	Header           ThermostatInterfaceAdjustTargetTemperatureMessageHeader `json:"header"`
 }
 
-// ThermostatInterfaceSetTargetTemperatureMessage is generated from the Port OS contract.
+// ThermostatInterfaceAdjustTargetTemperatureMessageHeader: Identifies this capability message.
+type ThermostatInterfaceAdjustTargetTemperatureMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                          `json:"id,omitempty"`
+	Name      ThermostatInterfaceAdjustTargetTemperatureMessageHeaderName      `json:"name"`
+	Namespace ThermostatInterfaceAdjustTargetTemperatureMessageHeaderNamespace `json:"namespace"`
+	Version   ThermostatInterfaceAdjustTargetTemperatureMessageHeaderVersion   `json:"version"`
+}
+
+// ThermostatInterfaceConfiguration is generated from the Port OS contract.
+type ThermostatInterfaceConfiguration struct {
+	SupportedFanModes []string `json:"supportedFanModes,omitempty"`
+	SupportedModes    []string `json:"supportedModes,omitempty"`
+}
+
+// ThermostatInterfaceLowerSetpointAttribute: The lower temperature setpoint the thermostat holds when it works to a range, with its scale.
+type ThermostatInterfaceLowerSetpointAttribute struct {
+	Scale ThermostatInterfaceLowerSetpointAttributeScale `json:"scale"`
+	Value float64                                        `json:"value"`
+}
+
+// ThermostatInterfaceSetTargetTemperatureMessage: Set the target temperature, or the lower and upper setpoints when the thermostat works to a range.
 type ThermostatInterfaceSetTargetTemperatureMessage struct {
 	LowerSetpoint  *TemperatureSetpoint `json:"lowerSetpoint,omitempty"`
 	TargetSetpoint *TemperatureSetpoint `json:"targetSetpoint,omitempty"`
@@ -7130,12 +13438,22 @@ type ThermostatInterfaceSetTargetTemperatureMessage struct {
 type ThermostatInterfaceSetTargetTemperatureMessageEnvelope struct {
 	Body ThermostatInterfaceSetTargetTemperatureMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                              `json:"correlationToken,omitempty"`
+	Header           ThermostatInterfaceSetTargetTemperatureMessageHeader `json:"header"`
 }
 
-// ThermostatInterfaceSetThermostatModeMessage is generated from the Port OS contract.
+// ThermostatInterfaceSetTargetTemperatureMessageHeader: Identifies this capability message.
+type ThermostatInterfaceSetTargetTemperatureMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                       `json:"id,omitempty"`
+	Name      ThermostatInterfaceSetTargetTemperatureMessageHeaderName      `json:"name"`
+	Namespace ThermostatInterfaceSetTargetTemperatureMessageHeaderNamespace `json:"namespace"`
+	Version   ThermostatInterfaceSetTargetTemperatureMessageHeaderVersion   `json:"version"`
+}
+
+// ThermostatInterfaceSetThermostatModeMessage: Set the thermostat's mode.
 type ThermostatInterfaceSetThermostatModeMessage struct {
 	Mode ThermostatInterfaceSetThermostatModeMessageMode `json:"mode"`
 }
@@ -7144,29 +13462,56 @@ type ThermostatInterfaceSetThermostatModeMessage struct {
 type ThermostatInterfaceSetThermostatModeMessageEnvelope struct {
 	Body ThermostatInterfaceSetThermostatModeMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                           `json:"correlationToken,omitempty"`
+	Header           ThermostatInterfaceSetThermostatModeMessageHeader `json:"header"`
 }
 
-// ThermostatLowerSetpointAttribute is generated from the Port OS contract.
+// ThermostatInterfaceSetThermostatModeMessageHeader: Identifies this capability message.
+type ThermostatInterfaceSetThermostatModeMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                    `json:"id,omitempty"`
+	Name      ThermostatInterfaceSetThermostatModeMessageHeaderName      `json:"name"`
+	Namespace ThermostatInterfaceSetThermostatModeMessageHeaderNamespace `json:"namespace"`
+	Version   ThermostatInterfaceSetThermostatModeMessageHeaderVersion   `json:"version"`
+}
+
+// ThermostatInterfaceTargetSetpointAttribute: The temperature the thermostat is set to hold, with its scale.
+type ThermostatInterfaceTargetSetpointAttribute struct {
+	Scale ThermostatInterfaceTargetSetpointAttributeScale `json:"scale"`
+	Value float64                                         `json:"value"`
+}
+
+// ThermostatInterfaceThermostatModeAttribute: The mode the thermostat is in: heat, cool, auto, eco or off.
+type ThermostatInterfaceThermostatModeAttribute struct {
+	Value ThermostatInterfaceThermostatModeAttributeValue `json:"value"`
+}
+
+// ThermostatInterfaceUpperSetpointAttribute: The upper temperature setpoint the thermostat holds when it works to a range, with its scale.
+type ThermostatInterfaceUpperSetpointAttribute struct {
+	Scale ThermostatInterfaceUpperSetpointAttributeScale `json:"scale"`
+	Value float64                                        `json:"value"`
+}
+
+// ThermostatLowerSetpointAttribute: The lower temperature setpoint the thermostat holds when it works to a range, with its scale.
 type ThermostatLowerSetpointAttribute struct {
 	Scale ThermostatLowerSetpointAttributeScale `json:"scale"`
 	Value float64                               `json:"value"`
 }
 
-// ThermostatTargetSetpointAttribute is generated from the Port OS contract.
+// ThermostatTargetSetpointAttribute: The temperature the thermostat is set to hold, with its scale.
 type ThermostatTargetSetpointAttribute struct {
 	Scale ThermostatTargetSetpointAttributeScale `json:"scale"`
 	Value float64                                `json:"value"`
 }
 
-// ThermostatThermostatModeAttribute is generated from the Port OS contract.
+// ThermostatThermostatModeAttribute: The mode the thermostat is in: heat, cool, auto, eco or off.
 type ThermostatThermostatModeAttribute struct {
 	Value ThermostatThermostatModeAttributeValue `json:"value"`
 }
 
-// ThermostatUpperSetpointAttribute is generated from the Port OS contract.
+// ThermostatUpperSetpointAttribute: The upper temperature setpoint the thermostat holds when it works to a range, with its scale.
 type ThermostatUpperSetpointAttribute struct {
 	Scale ThermostatUpperSetpointAttributeScale `json:"scale"`
 	Value float64                               `json:"value"`
@@ -7178,6 +13523,8 @@ type TokenListItem struct {
 	ClientID *string `json:"client_id,omitempty"`
 	// When the token was created (ISO 8601).
 	CreatedAt *string `json:"created_at,omitempty"`
+	// Opaque strong resource version.
+	Etag string `json:"etag"`
 	// When the token expires (ISO 8601).
 	ExpiresAt *string `json:"expires_at,omitempty"`
 	// Token identifier (same as JWT jti).
@@ -7189,6 +13536,33 @@ type TokenListItem struct {
 	Scope *string `json:"scope,omitempty"`
 	// Principal path that is the subject of the token.
 	Subject *string `json:"subject,omitempty"`
+}
+
+// TouchInputInterfaceTapMessage: Tap the device screen once, as a finger would. x and y are fractions of the screen in the device's snapshot: 0,0 is the top-left corner and 1,1 the bottom-right.
+type TouchInputInterfaceTapMessage struct {
+	// Horizontal position as a fraction of the screen width in the device's snapshot, from 0 (left edge) to 1 (right edge).
+	X float64 `json:"x"`
+	// Vertical position as a fraction of the screen height in the device's snapshot, from 0 (top edge) to 1 (bottom edge).
+	Y float64 `json:"y"`
+}
+
+// TouchInputInterfaceTapMessageEnvelope: The `tap` message (version 1.0) of the `port1/systems/zero/capability-interfaces/touch-input` capability interface, as sent to an endpoint. The header identifies the message and selects the body schema.
+type TouchInputInterfaceTapMessageEnvelope struct {
+	Body TouchInputInterfaceTapMessage `json:"body"`
+	// Token used for correlating related messages
+	CorrelationToken *string                             `json:"correlationToken,omitempty"`
+	Header           TouchInputInterfaceTapMessageHeader `json:"header"`
+}
+
+// TouchInputInterfaceTapMessageHeader: Identifies this capability message.
+type TouchInputInterfaceTapMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                      `json:"id,omitempty"`
+	Name      TouchInputInterfaceTapMessageHeaderName      `json:"name"`
+	Namespace TouchInputInterfaceTapMessageHeaderNamespace `json:"namespace"`
+	Version   TouchInputInterfaceTapMessageHeaderVersion   `json:"version"`
 }
 
 // Track: Track information
@@ -7211,33 +13585,6 @@ type TypeValue struct {
 	Value string `json:"value"`
 }
 
-// UpdateAuthLinkDraftRequest: Update a draft auth link. Omitted fields are unchanged.
-type UpdateAuthLinkDraftRequest struct {
-	// The customer OAuth client, either an existing secret or new client credentials.
-	OAuthClient           UpdateAuthLinkDraftRequestOauthClient `json:"oauthClient,omitzero"`
-	ProviderConfiguration *AuthLinkProviderConfiguration        `json:"providerConfiguration,omitempty"`
-	// The plugin regionalization the link targets.
-	RegionalizationID *string `json:"regionalizationId,omitempty"`
-}
-
-// UpdateAuthLinkDraftRequestOauthClientExistingOAuthClient is generated from the Port OS contract.
-type UpdateAuthLinkDraftRequestOauthClientExistingOAuthClient struct {
-	// An existing OAuth client secret owned by the caller.
-	SecretID string `json:"secretId"`
-}
-
-// UpdateAuthLinkDraftRequestOauthClientNewOAuthClient is generated from the Port OS contract.
-type UpdateAuthLinkDraftRequestOauthClientNewOAuthClient struct {
-	ClientID     string `json:"clientId"`
-	ClientSecret string `json:"clientSecret"`
-}
-
-// UpdateOAuthClientResponse: Response returned after successfully updating an OAuth client.
-type UpdateOAuthClientResponse struct {
-	// The updated OAuth client ID
-	ClientID string `json:"clientId"`
-}
-
 // UpsertAccessControlRuleRequest is generated from the Port OS contract.
 type UpsertAccessControlRuleRequest struct {
 	// Conditions on the operation context that must all match for the rule to apply. Omitting conditions means the rule has none.
@@ -7246,98 +13593,134 @@ type UpsertAccessControlRuleRequest struct {
 	// The ID of the access control rule to upsert on.
 	ID *string `json:"id,omitempty"`
 	// The identity to grant access to. This could be a user, a role, a group, etc. You can define this as either a class of identities, or a specific identity.
-	// Examples: - port1/account/john/users/alice grants access to alice - port1/account/john/users/* grants access to all users owned by john - * just grants access to all identities
+	// Examples: - port1/principals/bob grants access to bob - * just grants access to all identities
 	Identity string `json:"identity"`
 	// The operation to grant access to.  This could be a read, write, delete, etc.  Please see the access controls list specification for all operations and their descriptions.
 	Operation string `json:"operation"`
 	// Optional operator-supplied reason recorded in the audit log for this change.
 	Reason *string `json:"reason,omitempty"`
 	// The resource to grant access to.  This could be an endpoint, a flow, a secret, etc.  You can define this as either a class of resources, or a specific resource.
-	// Examples: - port1/users/alice/endpoints/thermostat-zero grants access to that thermostat - port1/users/alice/flows/* grants access to all flows owned by alice
+	// Examples: - port1/principals/alice/endpoints/thermostat-zero grants access to that thermostat - port1/principals/alice/flows/* grants access to all flows owned by alice
 	Resource string `json:"resource"`
 }
 
-// UpsertAccessControlRuleResponse is generated from the Port OS contract.
-type UpsertAccessControlRuleResponse struct {
-	// The ID of the access control rule
-	ID string `json:"id"`
-}
-
-// UpsertAuthLinkRequest: A request denoting the creation of an auth link between a principal and a plugin
+// UpsertAuthLinkRequest: Creates a link between the caller and a plugin, or fully replaces the writable representation of an existing link. A renewal retains its plugin, variant and region.
 type UpsertAuthLinkRequest struct {
 	AuthLink AuthLink `json:"authLink"`
+	// Optional credentials installed atomically with the link. Omission preserves stored credentials on replacement.
+	Credentials *AuthLinkCredentials `json:"credentials,omitempty"`
 }
 
-// UpsertAuthLinkResponse is generated from the Port OS contract.
-type UpsertAuthLinkResponse struct {
-	// The created auth link ID
-	ID string `json:"id"`
+// UpsertEndpointGroupItem: Full customer document. Omit id to create; an id replaces an existing group. Membership is the complete desired effective member set, reconciled against provider truth through the group management engine.
+type UpsertEndpointGroupItem struct {
+	Enablement Enablement `json:"enablement"`
+	// Existing canonical group ID; unknown IDs return 404. The server assigns IDs on create.
+	ID                *string  `json:"id,omitempty"`
+	MemberEndpointIDs []string `json:"memberEndpointIds"`
+	// A PLAIN display name with non-blank UTF-8 text of at most 256 bytes and no control characters.
+	Name TypeValue `json:"name"`
 }
 
-// UpsertEndpointRequest is generated from the Port OS contract.
+// UpsertEndpointGroupRequest is generated from the Port OS contract.
+type UpsertEndpointGroupRequest struct {
+	Item         UpsertEndpointGroupItem    `json:"item"`
+	ProviderSync *EndpointGroupProviderSync `json:"providerSync,omitempty"`
+}
+
+// UpsertEndpointGroupResponse: Stored group and evaluated provider outcome. Failed provider synchronization can return NOT_APPLIED with no item; received provider truth and this response are retained for replay.
+type UpsertEndpointGroupResponse struct {
+	Errors             []Error                          `json:"errors"`
+	Item               *EndpointGroup                   `json:"item,omitempty"`
+	ProviderDispatches []EndpointGroupProviderDispatch  `json:"providerDispatches"`
+	Status             EndpointGroupsManageResultStatus `json:"status"`
+}
+
+// UpsertEndpointRequest: Complete writable endpoint document. Omit id on create; replace an existing id using If-Match.
 type UpsertEndpointRequest struct {
-	// The endpoint ID
-	ID   string     `json:"id"`
-	Name *TypeValue `json:"name,omitempty"`
+	Enablement Enablement `json:"enablement"`
+	// Existing endpoint to replace. Omit on create; the server assigns the ID.
+	ID   *string   `json:"id,omitempty"`
+	Name TypeValue `json:"name"`
 	// The endpoint type
-	Type *string `json:"type,omitempty"`
+	Type string `json:"type"`
+}
+
+// UpsertOAuthClientRequest: Full writable OAuth client document. Omit id to create; supply an existing id and If-Match to replace. Omitted metadata is cleared or defaulted; omitted clientSecret preserves its stored value.
+type UpsertOAuthClientRequest struct {
+	// An array of authorized JavaScript origin strings. When set, the server validates the Origin header on token requests against this list. Origins are scheme + host (+ optional port), with no path.
+	AllowedOrigins []string `json:"allowedOrigins,omitempty"`
+	// A human-readable string name of the client to be presented to the end-user during authorization. If omitted, the authorization server may display the raw "client_id" value to the end-user instead. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	ClientName string `json:"clientName"`
+	// Optional secret replacement. Omission preserves an existing secret; creations generate one for confidential clients.
+	ClientSecret *string `json:"clientSecret,omitempty"`
+	// A URL string of a web page providing information about the client. If present, the server should display this URL to the end-user in a clickable fashion. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	ClientURI *string `json:"clientUri,omitempty"`
+	// An array of strings representing ways to contact people responsible for this client, typically email addresses. The authorization server may make these contact addresses available to end-users for support requests for the client. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	Contacts []string `json:"contacts,omitempty"`
+	// An array of OAuth 2.0 grant type strings that the client can use at the token endpoint, each at most once. The token endpoint refuses any other grant with `unauthorized_client`, and a refresh token is issued only to a client that registered refresh_token. authorization_code requires redirect_uris; client_credentials requires a client_secret_post, client_secret_basic or private_key_jwt client. When omitted, the server registers authorization_code and refresh_token, or client_credentials for a private_key_jwt client, and returns the registered list (RFC 7591 lets the server substitute values). See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	GrantTypes []UpsertOAuthClientRequestGrantTypesItem `json:"grantTypes,omitempty"`
+	// Existing server-assigned client ID; unknown IDs return 404.
+	ID   *string          `json:"id,omitempty"`
+	JWKS *OAuthClientJwks `json:"jwks,omitempty"`
+	// A URL string referencing the client's JSON Web Key (JWK) Set document, which contains the client's public keys. These keys can be used by higher-level protocols that use signing or encryption. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	JWKSURI *string `json:"jwksUri,omitempty"`
+	// A URL string that references a logo for the client. If present, the server should display this image to the end-user during approval. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	LogoURI *string `json:"logoUri,omitempty"`
+	// A URL string that points to a human-readable privacy policy document that describes how the deployment organization collects, uses, retains, and discloses personal data. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	PolicyURI *string `json:"policyUri,omitempty"`
+	// An array of redirection URI strings for use in redirect-based flows such as the authorization code and implicit flows. Clients using these flows must register their redirection URI values. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	RedirectUris []string `json:"redirectUris,omitempty"`
+	// Whether this client requires PKCE.
+	RequiresPKCE *bool `json:"requiresPkce,omitempty"`
+	// An array of OAuth 2.0 response type strings that the client can use at the authorization endpoint. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	ResponseTypes []UpsertOAuthClientRequestResponseTypesItem `json:"responseTypes,omitempty"`
+	// List of OAuth scopes that this client can request. This is the primary field for specifying scopes. Scopes are mapped to Cedar permissions (e.g., "endpoint:read" maps to "endpoint.read"). See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	Scopes []OAuthScope `json:"scopes,omitempty"`
+	// A unique identifier string assigned by the client developer or software publisher used by registration endpoints to identify the client software to be dynamically registered. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	SoftwareID *string `json:"softwareId,omitempty"`
+	// A version identifier string for the client software identified by "software_id". The value of the "software_version" should change on any update to the client software identified by the same "software_id". See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	SoftwareVersion *string `json:"softwareVersion,omitempty"`
+	// A string indicating the requested authentication method for the token endpoint. Values defined by this specification are "client_secret_post", "client_secret_basic", "client_secret_jwt", "private_key_jwt", and "none". See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	TokenEndpointAuthMethod *UpsertOAuthClientRequestTokenEndpointAuthMethod `json:"tokenEndpointAuthMethod,omitempty"`
+	// A string containing a JWS signing algorithm (alg value) that MUST be used for signing the JWT used to authenticate the client at the token endpoint for the "private_key_jwt" and "client_secret_jwt" authentication methods. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	TokenEndpointAuthSigningAlg *UpsertOAuthClientRequestTokenEndpointAuthSigningAlg `json:"tokenEndpointAuthSigningAlg,omitempty"`
+	// A URL string that points to a human-readable terms of service document for the client that describes a contractual relationship between the end-user and the client that the end-user accepts when authorizing the client. See https://datatracker.ietf.org/doc/html/rfc7591#section-2
+	TosURI *string `json:"tosUri,omitempty"`
 }
 
 // UpsertPluginRequest is generated from the Port OS contract.
 type UpsertPluginRequest struct {
-	// APNS authentication token secret (required when creating an APPLE_PUSH_NOTIFICATION plugin with new credentials)
-	ApplePushNotificationSecret *UpsertPluginRequestApplePushNotificationSecret `json:"applePushNotificationSecret,omitempty"`
-	Plugin                      Plugin                                          `json:"plugin,omitzero"`
+	ApplePushNotificationSecret *ApplePushNotificationSecret         `json:"applePushNotificationSecret,omitempty"`
+	Connection                  *ConnectionPluginRegistrationRequest `json:"connection,omitempty"`
+	ManifestDocument            *PluginManifestDocument              `json:"manifestDocument,omitempty"`
+	Plugin                      *PluginInput                         `json:"plugin,omitempty"`
 	// Reference to an existing secret in the secret store (use instead of inline credentials when the secret already exists)
 	SecretReferenceID *string `json:"secretReferenceId,omitempty"`
 }
 
-// UpsertPluginRequestApplePushNotificationSecret: APNS authentication token secret (required when creating an APPLE_PUSH_NOTIFICATION plugin with new credentials)
-type UpsertPluginRequestApplePushNotificationSecret struct {
-	// The Apple Push Notification private key (P8 file contents)
-	AuthKey *string `json:"authKey,omitempty"`
-	// The Apple Push Notification key ID
-	KeyID *string `json:"keyId,omitempty"`
-}
-
-// UpsertPluginResponse is generated from the Port OS contract.
-type UpsertPluginResponse struct {
-	// The created plugin ID
-	ID string `json:"id"`
-}
-
 // UpsertPrincipalRequest is generated from the Port OS contract.
 type UpsertPrincipalRequest struct {
-	Item *Principal `json:"item,omitempty"`
+	Item PrincipalInput `json:"item"`
 }
 
 // UpsertPrincipalResponse is generated from the Port OS contract.
 type UpsertPrincipalResponse struct {
-	Result *Principal `json:"result,omitempty"`
+	Result Principal `json:"result"`
 }
 
 // UpsertRouteRequest is generated from the Port OS contract.
 type UpsertRouteRequest struct {
-	// The endpoint ID
+	// Existing authentication link for this route, or __none__ for an accountless plugin.
+	AuthLinkID string `json:"authLinkId"`
+	// Endpoint to associate with the route. The caller must be allowed to write it.
 	EndpointID string `json:"endpointId"`
-	// The route ID
-	ID string `json:"id"`
-	// List of interfaces to support
-	Interfaces []ApplicationInterface `json:"interfaces,omitempty"`
-	// Additional metadata about the route
-	Metadata *UpsertRouteRequestMetadata `json:"metadata,omitempty"`
-	// The plugin ID
+	// Existing route to replace. Omit on create; the server assigns the resource ID.
+	ID   *string   `json:"id,omitempty"`
+	Name TypeValue `json:"name"`
+	// Plugin receiving this route's messages. The caller must be allowed to use it.
 	PluginID string `json:"pluginId"`
-}
-
-// UpsertRouteRequestMetadata: Additional metadata about the route
-type UpsertRouteRequestMetadata struct {
-	// The manufacturer of the device
-	Manufacturer *string `json:"manufacturer,omitempty"`
-	// The model of the device
-	Model *string `json:"model,omitempty"`
-	// The name of the route
-	Name *string `json:"name,omitempty"`
+	// Plugin-native routing identity, distinct from the server-assigned route resource ID.
+	PluginRouteID string `json:"pluginRouteId"`
 }
 
 // UpsertSecretRequest is generated from the Port OS contract.
@@ -7345,38 +13728,19 @@ type UpsertSecretRequest struct {
 	Secret Secret `json:"secret"`
 }
 
-// UpsertSecretResponse is generated from the Port OS contract.
-type UpsertSecretResponse struct {
-	// The created secret ID
-	ID string `json:"id"`
-}
-
-// UpsertSimulatorRequest: Creates or updates an endpoint simulator.
+// UpsertSimulatorRequest: Creates a server-identified simulator or fully replaces its writable document. Omitted configuration resets to the device type defaults. Observed state and associations are server-owned.
 type UpsertSimulatorRequest struct {
 	Configuration *SimulatorConfiguration `json:"configuration,omitempty"`
 	// The type of device being simulated
-	DeviceType SimulatorSharedFieldsDeviceType `json:"device_type"`
-	// The unique identifier for the simulator (optional; if provided, performs an update/upsert)
+	DeviceType UpsertSimulatorRequestDeviceType `json:"device_type"`
+	// Existing simulator ID to replace; omitted on create. An unknown ID returns 404.
 	ID   *string   `json:"id,omitempty"`
 	Name TypeValue `json:"name"`
-	// Initial or replacement simulated device state. Omit to preserve state on update; an empty object resets observations. Fixture state does not control physical devices.
-	State map[string]any `json:"state,omitempty"`
 }
 
 // UpsertSubscriptionRequest is generated from the Port OS contract.
 type UpsertSubscriptionRequest struct {
-	Subscription *Subscription `json:"subscription,omitempty"`
-}
-
-// UpsertSubscriptionResponse is generated from the Port OS contract.
-type UpsertSubscriptionResponse struct {
-	Result *UpsertSubscriptionResult `json:"result,omitempty"`
-}
-
-// UpsertSubscriptionResult is generated from the Port OS contract.
-type UpsertSubscriptionResult struct {
-	// The ID of the subscription
-	ID *string `json:"id,omitempty"`
+	Subscription SubscriptionInput `json:"subscription"`
 }
 
 // WaterHeaterConfiguration: Water heaters set a temperature and operating mode. Read the temperature setpoint and mode to show the settings supplied by a connected heater.
@@ -7385,7 +13749,18 @@ type WaterHeaterConfiguration struct {
 	SupportedModes []WaterHeaterConfigurationSupportedModesItem `json:"supportedModes,omitempty"`
 }
 
-// WaterHeaterInterfaceSetModeMessage is generated from the Port OS contract.
+// WaterHeaterInterfaceConfiguration is generated from the Port OS contract.
+type WaterHeaterInterfaceConfiguration struct {
+	// Supported water heater modes
+	SupportedModes []WaterHeaterInterfaceConfigurationSupportedModesItem `json:"supportedModes,omitempty"`
+}
+
+// WaterHeaterInterfaceModeAttribute: The mode the water heater is in.
+type WaterHeaterInterfaceModeAttribute struct {
+	Value WaterHeaterInterfaceModeAttributeValue `json:"value"`
+}
+
+// WaterHeaterInterfaceSetModeMessage: Set the water heater's mode.
 type WaterHeaterInterfaceSetModeMessage struct {
 	Mode WaterHeaterInterfaceSetModeMessageMode `json:"mode"`
 }
@@ -7394,12 +13769,22 @@ type WaterHeaterInterfaceSetModeMessage struct {
 type WaterHeaterInterfaceSetModeMessageEnvelope struct {
 	Body WaterHeaterInterfaceSetModeMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                  `json:"correlationToken,omitempty"`
+	Header           WaterHeaterInterfaceSetModeMessageHeader `json:"header"`
 }
 
-// WaterHeaterInterfaceSetTemperatureMessage is generated from the Port OS contract.
+// WaterHeaterInterfaceSetModeMessageHeader: Identifies this capability message.
+type WaterHeaterInterfaceSetModeMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                           `json:"id,omitempty"`
+	Name      WaterHeaterInterfaceSetModeMessageHeaderName      `json:"name"`
+	Namespace WaterHeaterInterfaceSetModeMessageHeaderNamespace `json:"namespace"`
+	Version   WaterHeaterInterfaceSetModeMessageHeaderVersion   `json:"version"`
+}
+
+// WaterHeaterInterfaceSetTemperatureMessage: Set the temperature the water heater should reach, in degrees Celsius.
 type WaterHeaterInterfaceSetTemperatureMessage struct {
 	// Temperature setpoint in degrees Celsius
 	Temperature float64 `json:"temperature"`
@@ -7409,20 +13794,59 @@ type WaterHeaterInterfaceSetTemperatureMessage struct {
 type WaterHeaterInterfaceSetTemperatureMessageEnvelope struct {
 	Body WaterHeaterInterfaceSetTemperatureMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                         `json:"correlationToken,omitempty"`
+	Header           WaterHeaterInterfaceSetTemperatureMessageHeader `json:"header"`
 }
 
-// WaterHeaterModeAttribute is generated from the Port OS contract.
+// WaterHeaterInterfaceSetTemperatureMessageHeader: Identifies this capability message.
+type WaterHeaterInterfaceSetTemperatureMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                  `json:"id,omitempty"`
+	Name      WaterHeaterInterfaceSetTemperatureMessageHeaderName      `json:"name"`
+	Namespace WaterHeaterInterfaceSetTemperatureMessageHeaderNamespace `json:"namespace"`
+	Version   WaterHeaterInterfaceSetTemperatureMessageHeaderVersion   `json:"version"`
+}
+
+// WaterHeaterInterfaceTemperatureSetpointAttribute: The temperature the water heater is set to reach, in degrees Celsius.
+type WaterHeaterInterfaceTemperatureSetpointAttribute struct {
+	// Temperature setpoint in degrees Celsius
+	Value float64 `json:"value"`
+}
+
+// WaterHeaterModeAttribute: The mode the water heater is in.
 type WaterHeaterModeAttribute struct {
 	Value WaterHeaterModeAttributeValue `json:"value"`
 }
 
-// WaterHeaterTemperatureSetpointAttribute is generated from the Port OS contract.
+// WaterHeaterTemperatureSetpointAttribute: The temperature the water heater is set to reach, in degrees Celsius.
 type WaterHeaterTemperatureSetpointAttribute struct {
 	// Temperature setpoint in degrees Celsius
 	Value float64 `json:"value"`
+}
+
+// WaterLeakSensorDetectionStateAttribute: The sensor's water-leak alarm state. DETECTED means the alarm is active. Missing, stale or unreachable readings do not show that an area is dry.
+type WaterLeakSensorDetectionStateAttribute struct {
+	Value WaterLeakSensorDetectionStateAttributeValue `json:"value"`
+}
+
+// WaterLeakSensorInterfaceConfiguration: Configuration for a water-leak sensor. Readings require an explicit provider observation.
+type WaterLeakSensorInterfaceConfiguration struct {
+}
+
+// WaterLeakSensorInterfaceDetectionStateAttribute: The sensor's water-leak alarm state. DETECTED means the alarm is active. Missing, stale or unreachable readings do not show that an area is dry.
+type WaterLeakSensorInterfaceDetectionStateAttribute struct {
+	Value WaterLeakSensorInterfaceDetectionStateAttributeValue `json:"value"`
+}
+
+// WebhookDispatchNodeConfiguration is generated from the Port OS contract.
+type WebhookDispatchNodeConfiguration struct {
+	// Optional value to send in the HTTP Authorization header during webhook delivery.
+	Authorization *string  `json:"authorization,omitempty"`
+	Message       *Message `json:"message,omitempty"`
+	// Webhook target URL. HTTPS URLs are accepted by default. HTTP URLs are accepted only for localhost or loopback targets when a local functional-test or manual-QA allowance is explicitly enabled.
+	WebhookURL string `json:"webhookUrl"`
 }
 
 // WebservicePlugin is generated from the Port OS contract.
@@ -7440,13 +13864,21 @@ type WebservicePlugin struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	// List of plugin entries
 	Entries []PluginEntry `json:"entries,omitempty"`
+	// Strong opaque revision tag for this persisted plugin. Copy it unchanged to If-Match on replacement or deletion.
+	//
+	// Read-only: set by the server.
+	Etag string `json:"etag"`
 	// Icon identifier from plugin metadata (populated when expand=metadata)
 	Icon *string `json:"icon,omitempty"`
 	// The unique identifier for the plugin
-	ID          string                     `json:"id"`
-	Multifactor *PluginMetadataMultifactor `json:"multifactor,omitempty"`
-	Name        *TypeValue                 `json:"name,omitempty"`
-	OAuth       *PluginMetadataOAuth       `json:"oauth,omitempty"`
+	ID string `json:"id"`
+	// The admitted public declaration for a registered external plugin; no credentials or executable implementation are included.
+	//
+	// Read-only: set by the server.
+	ManifestDocument *PluginManifestDocument    `json:"manifestDocument,omitempty"`
+	Multifactor      *PluginMetadataMultifactor `json:"multifactor,omitempty"`
+	Name             *TypeValue                 `json:"name,omitempty"`
+	OAuth            *PluginMetadataOAuth       `json:"oauth,omitempty"`
 	// OAuth2 connection data for the webservice plugin
 	OAuthConnectionData OAuth2ConnectionData `json:"oauthConnectionData"`
 	Owner               *Principal           `json:"owner,omitempty"`
@@ -7459,6 +13891,16 @@ type WebservicePlugin struct {
 	// Whether the plugin supports event subscription
 	SupportsEventSubscription *bool  `json:"supportsEventSubscription,omitempty"`
 	Type                      string `json:"type"`
+}
+
+// WebservicePluginInputConstraint: Requires the complete webservice routing and authorization settings within the closed plugin write document.
+type WebservicePluginInputConstraint struct {
+	Type *PluginType `json:"type,omitempty"`
+}
+
+// WebsocketConnectionPluginConstraint: Restricts a connection registration to the canonical WEBSOCKET transport; the enclosing request defines its complete writable fields.
+type WebsocketConnectionPluginConstraint struct {
+	Type *PluginType `json:"type,omitempty"`
 }
 
 // WebsocketPlugin is generated from the Port OS contract.
@@ -7480,14 +13922,22 @@ type WebsocketPlugin struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	// List of plugin entries
 	Entries []PluginEntry `json:"entries,omitempty"`
+	// Strong opaque revision tag for this persisted plugin. Copy it unchanged to If-Match on replacement or deletion.
+	//
+	// Read-only: set by the server.
+	Etag string `json:"etag"`
 	// Icon identifier from plugin metadata (populated when expand=metadata)
 	Icon *string `json:"icon,omitempty"`
 	// The unique identifier for the plugin
-	ID          string                     `json:"id"`
-	Multifactor *PluginMetadataMultifactor `json:"multifactor,omitempty"`
-	Name        *TypeValue                 `json:"name,omitempty"`
-	OAuth       *PluginMetadataOAuth       `json:"oauth,omitempty"`
-	Owner       *Principal                 `json:"owner,omitempty"`
+	ID string `json:"id"`
+	// The admitted public declaration for a registered external plugin; no credentials or executable implementation are included.
+	//
+	// Read-only: set by the server.
+	ManifestDocument *PluginManifestDocument    `json:"manifestDocument,omitempty"`
+	Multifactor      *PluginMetadataMultifactor `json:"multifactor,omitempty"`
+	Name             *TypeValue                 `json:"name,omitempty"`
+	OAuth            *PluginMetadataOAuth       `json:"oauth,omitempty"`
+	Owner            *Principal                 `json:"owner,omitempty"`
 	// Regionalizations the plugin supports (populated when expand=metadata)
 	Regionalizations []PluginRegionalization `json:"regionalizations,omitempty"`
 	// List of associated resource groups
@@ -7497,7 +13947,17 @@ type WebsocketPlugin struct {
 	Type                      string `json:"type"`
 }
 
-// WindSpeedSensorMeasuredValueAttribute is generated from the Port OS contract.
+// WindSpeedSensorInterfaceConfiguration is generated from the Port OS contract.
+type WindSpeedSensorInterfaceConfiguration struct {
+}
+
+// WindSpeedSensorInterfaceMeasuredValueAttribute: The wind speed the sensor measures, with its unit.
+type WindSpeedSensorInterfaceMeasuredValueAttribute struct {
+	Unit  MeasurementUnit  `json:"unit"`
+	Value MeasurementValue `json:"value"`
+}
+
+// WindSpeedSensorMeasuredValueAttribute: The wind speed the sensor measures, with its unit.
 type WindSpeedSensorMeasuredValueAttribute struct {
 	// Unit of measurement
 	Unit WindSpeedSensorMeasuredValueAttributeUnit `json:"unit"`
@@ -7521,9 +13981,17 @@ type WindowCoveringConfiguration struct {
 	SupportsTilt *bool `json:"supportsTilt,omitempty"`
 }
 
-// WindowCoveringInterfaceGoToLiftPercentageMessage is generated from the Port OS contract.
+// WindowCoveringInterfaceConfiguration is generated from the Port OS contract.
+type WindowCoveringInterfaceConfiguration struct {
+	// Whether the window covering supports lift control
+	SupportsLift *bool `json:"supportsLift,omitempty"`
+	// Whether the window covering supports tilt control
+	SupportsTilt *bool `json:"supportsTilt,omitempty"`
+}
+
+// WindowCoveringInterfaceGoToLiftPercentageMessage: Move the covering to a lift position, in hundredths of a percent where 10000 is 100%.
 type WindowCoveringInterfaceGoToLiftPercentageMessage struct {
-	// Lift position in percent (0-10000, where 10000 = 100%)
+	// Lift position as percent open (0-10000, where 0 = fully closed and 10000 = fully open)
 	LiftPercent100thsValue int64 `json:"liftPercent100thsValue"`
 }
 
@@ -7531,12 +13999,22 @@ type WindowCoveringInterfaceGoToLiftPercentageMessage struct {
 type WindowCoveringInterfaceGoToLiftPercentageMessageEnvelope struct {
 	Body WindowCoveringInterfaceGoToLiftPercentageMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                `json:"correlationToken,omitempty"`
+	Header           WindowCoveringInterfaceGoToLiftPercentageMessageHeader `json:"header"`
 }
 
-// WindowCoveringInterfaceGoToTiltPercentageMessage is generated from the Port OS contract.
+// WindowCoveringInterfaceGoToLiftPercentageMessageHeader: Identifies this capability message.
+type WindowCoveringInterfaceGoToLiftPercentageMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                         `json:"id,omitempty"`
+	Name      WindowCoveringInterfaceGoToLiftPercentageMessageHeaderName      `json:"name"`
+	Namespace WindowCoveringInterfaceGoToLiftPercentageMessageHeaderNamespace `json:"namespace"`
+	Version   WindowCoveringInterfaceGoToLiftPercentageMessageHeaderVersion   `json:"version"`
+}
+
+// WindowCoveringInterfaceGoToTiltPercentageMessage: Move the covering to a tilt position, in hundredths of a percent where 10000 is 100%.
 type WindowCoveringInterfaceGoToTiltPercentageMessage struct {
 	// Tilt position in percent (0-10000, where 10000 = 100%)
 	TiltPercent100thsValue int64 `json:"tiltPercent100thsValue"`
@@ -7546,25 +14024,57 @@ type WindowCoveringInterfaceGoToTiltPercentageMessage struct {
 type WindowCoveringInterfaceGoToTiltPercentageMessageEnvelope struct {
 	Body WindowCoveringInterfaceGoToTiltPercentageMessage `json:"body"`
 	// Token used for correlating related messages
-	CorrelationToken *string `json:"correlationToken,omitempty"`
-	// Identifies this capability message.
-	Header MessageHeader `json:"header"`
+	CorrelationToken *string                                                `json:"correlationToken,omitempty"`
+	Header           WindowCoveringInterfaceGoToTiltPercentageMessageHeader `json:"header"`
 }
 
-// WindowCoveringPositionAttribute is generated from the Port OS contract.
-type WindowCoveringPositionAttribute struct {
-	// Lift position percentage (0-100)
+// WindowCoveringInterfaceGoToTiltPercentageMessageHeader: Identifies this capability message.
+type WindowCoveringInterfaceGoToTiltPercentageMessageHeader struct {
+	// Token used for correlating related messages
+	CorrelationToken *string `json:"correlationToken,omitempty"`
+	// Unique identifier for the message
+	ID        *string                                                         `json:"id,omitempty"`
+	Name      WindowCoveringInterfaceGoToTiltPercentageMessageHeaderName      `json:"name"`
+	Namespace WindowCoveringInterfaceGoToTiltPercentageMessageHeaderNamespace `json:"namespace"`
+	Version   WindowCoveringInterfaceGoToTiltPercentageMessageHeaderVersion   `json:"version"`
+}
+
+// WindowCoveringInterfacePositionAttribute: How far the covering is lifted and tilted, each as a percentage from 0 to 100.
+type WindowCoveringInterfacePositionAttribute struct {
+	// Lift position as percent open (0 = fully closed, 100 = fully open)
 	LiftPosition int64 `json:"liftPosition"`
 	// Tilt position percentage (0-100)
 	TiltPosition *int64 `json:"tiltPosition,omitempty"`
 }
 
-// WindowLockStateAttribute is generated from the Port OS contract.
+// WindowCoveringPositionAttribute: How far the covering is lifted and tilted, each as a percentage from 0 to 100.
+type WindowCoveringPositionAttribute struct {
+	// Lift position as percent open (0 = fully closed, 100 = fully open)
+	LiftPosition int64 `json:"liftPosition"`
+	// Tilt position percentage (0-100)
+	TiltPosition *int64 `json:"tiltPosition,omitempty"`
+}
+
+// WindowInterfaceConfiguration is generated from the Port OS contract.
+type WindowInterfaceConfiguration struct {
+}
+
+// WindowInterfaceLockStateAttribute: Whether the window's lock is engaged.
+type WindowInterfaceLockStateAttribute struct {
+	Value WindowInterfaceLockStateAttributeValue `json:"value"`
+}
+
+// WindowInterfaceWindowStateAttribute: Whether the window is open, closed or tilted.
+type WindowInterfaceWindowStateAttribute struct {
+	Value WindowInterfaceWindowStateAttributeValue `json:"value"`
+}
+
+// WindowLockStateAttribute: Whether the window's lock is engaged.
 type WindowLockStateAttribute struct {
 	Value WindowLockStateAttributeValue `json:"value"`
 }
 
-// WindowWindowStateAttribute is generated from the Port OS contract.
+// WindowWindowStateAttribute: Whether the window is open, closed or tilted.
 type WindowWindowStateAttribute struct {
 	Value WindowWindowStateAttributeValue `json:"value"`
 }

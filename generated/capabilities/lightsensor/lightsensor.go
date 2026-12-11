@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeIlluminance decodes the value of the illuminance attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The light level the sensor measures, in lux.
 func DecodeIlluminance(value any) (models.LightSensorIlluminanceAttribute, error) {
 	return capabilities.Decode[models.LightSensorIlluminanceAttribute](value)
 }

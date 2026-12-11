@@ -28,19 +28,41 @@ type Configuration = models.RtcSessionConfiguration
 // Message names.
 const (
 	MessageAnswerGeneratedForSession = "answer-generated-for-session" // direction: out
+	MessageCompleteSessionWithAnswer = "complete-session-with-answer" // direction: in
 	MessageDisconnectSession         = "disconnect-session"           // direction: in
+	MessageInitiateSessionForAnswer  = "initiate-session-for-answer"  // direction: in
 	MessageInitiateSessionWithOffer  = "initiate-session-with-offer"  // direction: in
+	MessageOfferGeneratedForSession  = "offer-generated-for-session"  // direction: out
+	MessageSessionAnswerAccepted     = "session-answer-accepted"      // direction: out
 	MessageSessionDisconnected       = "session-disconnected"         // direction: out
 )
 
+// CompleteSessionWithAnswer builds the complete-session-with-answer message (rtc-session@1.0).
+//
+// Completes a subscriber that initiate-session-for-answer started, with the viewer's SDP answer. The media starts flowing once the viewer connects.
+func CompleteSessionWithAnswer(body models.RtcSessionInterfaceCompleteSessionWithAnswerMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageCompleteSessionWithAnswer, Version: Version, Body: body}
+}
+
 // DisconnectSession builds the disconnect-session message (rtc-session@1.0).
+//
+// Disconnect a real-time communication session by its session ID.
 func DisconnectSession(body models.RtcSessionInterfaceDisconnectSessionMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageDisconnectSession, Version: Version, Body: body}
 }
 
+// InitiateSessionForAnswer builds the initiate-session-for-answer message (rtc-session@1.0).
+//
+// Joins the endpoint's shared session with an offer the endpoint makes. Send the viewer's answer with
+// complete-session-with-answer before answerDeadline. Needs ENDPOINT_OFFER in offerModes.
+func InitiateSessionForAnswer(body models.RtcSessionInterfaceInitiateSessionForAnswerMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageInitiateSessionForAnswer, Version: Version, Body: body}
+}
+
 // InitiateSessionWithOffer builds the initiate-session-with-offer message (rtc-session@1.0).
 //
-// The initiate session with offer message is used to initiate an RTC session between the client and an endpoint.  The offer is expected to be a standard RTC SDP (standard description protocol) offer. The offer must contain all ICE candidates for the session to be established.
+// Initiates an RTC session between a client and an endpoint with a standard RTC SDP offer.
+// The offer must contain all ICE candidates for the session to be established.
 func InitiateSessionWithOffer(body models.RtcSessionInterfaceInitiateSessionWithOfferMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageInitiateSessionWithOffer, Version: Version, Body: body}
 }

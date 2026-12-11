@@ -31,6 +31,8 @@ const (
 )
 
 // Speak builds the speak message (speech-synthesizer@1.0).
+//
+// Speak the input aloud on the device.
 func Speak(body models.SpeechSynthesizerInterfaceSpeakMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSpeak, Version: Version, Body: body}
 }

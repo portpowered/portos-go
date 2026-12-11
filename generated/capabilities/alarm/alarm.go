@@ -42,11 +42,15 @@ func RingAlarm() capabilities.Message {
 }
 
 // SilenceAlarm builds the silence-alarm message (alarm@1.0).
+//
+// Silence an alarm that is sounding. Requires an endpoint that can silence its alarm.
 func SilenceAlarm() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSilenceAlarm, Version: Version, Body: models.AlarmInterfaceSilenceAlarmMessage{}}
 }
 
 // TestAlarm builds the test-alarm message (alarm@1.0).
+//
+// Run the alarm self-test so you can confirm the siren works. Requires an endpoint that supports alarm testing.
 func TestAlarm() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageTestAlarm, Version: Version, Body: models.AlarmInterfaceTestAlarmMessage{}}
 }

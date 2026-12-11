@@ -38,21 +38,29 @@ const (
 )
 
 // SetMode builds the set-mode message (water-heater@1.0).
+//
+// Set the water heater's mode.
 func SetMode(body models.WaterHeaterInterfaceSetModeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetMode, Version: Version, Body: body}
 }
 
 // SetTemperature builds the set-temperature message (water-heater@1.0).
+//
+// Set the temperature the water heater should reach, in degrees Celsius.
 func SetTemperature(body models.WaterHeaterInterfaceSetTemperatureMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetTemperature, Version: Version, Body: body}
 }
 
 // DecodeMode decodes the value of the mode attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The mode the water heater is in.
 func DecodeMode(value any) (models.WaterHeaterModeAttribute, error) {
 	return capabilities.Decode[models.WaterHeaterModeAttribute](value)
 }
 
 // DecodeTemperatureSetpoint decodes the value of the temperature-setpoint attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The temperature the water heater is set to reach, in degrees Celsius.
 func DecodeTemperatureSetpoint(value any) (models.WaterHeaterTemperatureSetpointAttribute, error) {
 	return capabilities.Decode[models.WaterHeaterTemperatureSetpointAttribute](value)
 }

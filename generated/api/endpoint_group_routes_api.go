@@ -5,6 +5,7 @@ package api
 import (
 	"context"
 	"iter"
+	"net/http"
 	"net/url"
 
 	"github.com/portpowered/portos-go/generated/models"
@@ -33,6 +34,18 @@ type DeleteGroupRouteParams struct {
 	//
 	// Path parameter "groupId", required.
 	GroupID string
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
 }
 
 // Delete calls deleteGroupRoute: DELETE /{namespace}/{principalType}/{principalId}/group-routes/{groupId}.
@@ -58,11 +71,66 @@ func (s *EndpointGroupRoutesService) Delete(ctx context.Context, params *DeleteG
 	}
 	req := &Request{OperationID: "deleteGroupRoute", Method: "DELETE", PathTemplate: "/{namespace}/{principalType}/{principalId}/group-routes/{groupId}", Auth: true, Idempotent: true}
 	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/group-routes/" + pathParam(params.GroupID)
+	req.Header = http.Header{}
+	setHeader(req.Header, "If-Match", params.IfMatch)
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
 	return s.doer.Do(ctx, req, nil)
 }
 
-// EnumerateGroupRoutesParams holds the parameters of enumerateGroupRoutes.
-type EnumerateGroupRoutesParams struct {
+// GetEndpointGroupRouteParams holds the parameters of getEndpointGroupRoute.
+type GetEndpointGroupRouteParams struct {
+	// The namespace of the principal
+	//
+	// Path parameter "namespace", required.
+	Namespace string
+	// The type of principal
+	//
+	// Path parameter "principalType", required.
+	PrincipalType string
+	// The ID of the principal
+	//
+	// Path parameter "principalId", required.
+	PrincipalID string
+	// The ID of the group route to retrieve
+	//
+	// Path parameter "groupId", required.
+	GroupID string
+}
+
+// Get calls getEndpointGroupRoute: GET /{namespace}/{principalType}/{principalId}/group-routes/{groupId}.
+//
+// # Get a group route
+//
+// OAuth scopes: group:read.
+func (s *EndpointGroupRoutesService) Get(ctx context.Context, params *GetEndpointGroupRouteParams) (*models.EndpointGroupRoute, error) {
+	var out models.EndpointGroupRoute
+	if params == nil {
+		return nil, missing("getEndpointGroupRoute", "params")
+	}
+	if params.Namespace == "" {
+		return nil, missing("getEndpointGroupRoute", "namespace")
+	}
+	if params.PrincipalType == "" {
+		return nil, missing("getEndpointGroupRoute", "principalType")
+	}
+	if params.PrincipalID == "" {
+		return nil, missing("getEndpointGroupRoute", "principalId")
+	}
+	if params.GroupID == "" {
+		return nil, missing("getEndpointGroupRoute", "groupId")
+	}
+	req := &Request{OperationID: "getEndpointGroupRoute", Method: "GET", PathTemplate: "/{namespace}/{principalType}/{principalId}/group-routes/{groupId}", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/group-routes/" + pathParam(params.GroupID)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListGroupRoutesParams holds the parameters of listGroupRoutes.
+type ListGroupRoutesParams struct {
 	// Filter the results by the owner of the resource.
 	//
 	// Defaults to the authenticated caller's resources when omitted. Use '~caller'
@@ -83,7 +151,7 @@ type EnumerateGroupRoutesParams struct {
 	NextToken *string
 	// Maximum number of results to return in one page.
 	//
-	// Defaults to 10. Values from 1 through 100 are accepted.
+	// Defaults to 100. Values from 1 through 100 are accepted.
 	//
 	//
 	// Query parameter "maxResults".
@@ -98,17 +166,17 @@ type EnumerateGroupRoutesParams struct {
 	Expand []string
 }
 
-// Enumerate calls enumerateGroupRoutes: GET /group-routes.
+// List calls listGroupRoutes: GET /group-routes.
 //
 // # List group routes
 //
 // OAuth scopes: group:read.
-func (s *EndpointGroupRoutesService) Enumerate(ctx context.Context, params *EnumerateGroupRoutesParams) (*models.EnumerateGroupRoutesResponse, error) {
+func (s *EndpointGroupRoutesService) List(ctx context.Context, params *ListGroupRoutesParams) (*models.EnumerateGroupRoutesResponse, error) {
 	var out models.EnumerateGroupRoutesResponse
 	if params == nil {
-		params = &EnumerateGroupRoutesParams{}
+		params = &ListGroupRoutesParams{}
 	}
-	req := &Request{OperationID: "enumerateGroupRoutes", Method: "GET", PathTemplate: "/group-routes", Auth: true, Idempotent: true}
+	req := &Request{OperationID: "listGroupRoutes", Method: "GET", PathTemplate: "/group-routes", Auth: true, Idempotent: true}
 	req.Path = "/group-routes"
 	req.Query = url.Values{}
 	if params.Owner != nil {
@@ -129,17 +197,17 @@ func (s *EndpointGroupRoutesService) Enumerate(ctx context.Context, params *Enum
 	return &out, nil
 }
 
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *EndpointGroupRoutesService) EnumerateAll(ctx context.Context, params *EnumerateGroupRoutesParams) iter.Seq2[models.EndpointGroupRoute, error] {
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *EndpointGroupRoutesService) ListAll(ctx context.Context, params *ListGroupRoutesParams) iter.Seq2[models.EndpointGroupRoute, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateGroupRoutesResponse, error) {
-		var p EnumerateGroupRoutesParams
+		var p ListGroupRoutesParams
 		if params != nil {
 			p = *params
 		}
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.Enumerate(ctx, &p)
+		return s.List(ctx, &p)
 	}, func(r *models.EnumerateGroupRoutesResponse) (items []models.EndpointGroupRoute, next string) {
 		items = []models.EndpointGroupRoute(r.Results)
 		if v1 := r.PaginationContext; v1 != nil {

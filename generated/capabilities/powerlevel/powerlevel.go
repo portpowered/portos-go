@@ -34,16 +34,22 @@ const (
 )
 
 // AdjustPowerLevel builds the adjust-power-level message (power-level@1.0).
+//
+// Raise or lower the power level by an amount relative to its current value.
 func AdjustPowerLevel(body models.PowerLevelInterfaceAdjustPowerLevelMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageAdjustPowerLevel, Version: Version, Body: body}
 }
 
 // SetPowerLevel builds the set-power-level message (power-level@1.0).
+//
+// Set the power level to a specific value.
 func SetPowerLevel(body models.PowerLevelInterfaceSetPowerLevelMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetPowerLevel, Version: Version, Body: body}
 }
 
 // DecodePowerLevel decodes the value of the power-level attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The power level the device is set to.
 func DecodePowerLevel(value any) (models.PowerLevelPowerLevelAttribute, error) {
 	return capabilities.Decode[models.PowerLevelPowerLevelAttribute](value)
 }

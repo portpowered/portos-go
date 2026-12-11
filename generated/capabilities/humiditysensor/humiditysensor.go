@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeRelativeHumidity decodes the value of the relative-humidity attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The relative humidity the sensor measures.
 func DecodeRelativeHumidity(value any) (models.HumiditySensorRelativeHumidityAttribute, error) {
 	return capabilities.Decode[models.HumiditySensorRelativeHumidityAttribute](value)
 }

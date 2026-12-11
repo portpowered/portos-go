@@ -32,11 +32,15 @@ const (
 )
 
 // LaunchContent builds the launch-content message (content-launcher@1.0).
+//
+// Search for content on the device and open it, optionally starting playback automatically.
 func LaunchContent(body models.ContentLauncherInterfaceLaunchContentMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageLaunchContent, Version: Version, Body: body}
 }
 
 // LaunchURL builds the launch-url message (content-launcher@1.0).
+//
+// Open content on the device from a URL.
 func LaunchURL(body models.ContentLauncherInterfaceLaunchUrlMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageLaunchURL, Version: Version, Body: body}
 }

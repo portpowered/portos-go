@@ -5,6 +5,7 @@ package api
 import (
 	"context"
 	"iter"
+	"net/http"
 	"net/url"
 
 	"github.com/portpowered/portos-go/generated/models"
@@ -15,19 +16,45 @@ type EndpointsService struct {
 	doer Doer
 }
 
-// Delete calls deleteEndpoint: DELETE /endpoints.
+// DeleteEndpointParams holds the parameters of deleteEndpoint.
+type DeleteEndpointParams struct {
+	// URL-encoded complete endpoint identifier.
+	//
+	// Path parameter "id", required.
+	ID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
+}
+
+// Delete calls deleteEndpoint: DELETE /endpoints/{id}.
 //
 // # Delete Endpoint
 //
 // OAuth scopes: endpoint:write.
-func (s *EndpointsService) Delete(ctx context.Context, body *models.DeleteEndpointRequest) error {
-	if body == nil {
-		return missing("deleteEndpoint", "body")
+func (s *EndpointsService) Delete(ctx context.Context, params *DeleteEndpointParams) error {
+	if params == nil {
+		return missing("deleteEndpoint", "params")
 	}
-	req := &Request{OperationID: "deleteEndpoint", Method: "DELETE", PathTemplate: "/endpoints", Auth: true, Idempotent: true}
-	req.Path = "/endpoints"
-	req.Body = body
-	req.ContentType = "application/json"
+	if params.ID == "" {
+		return missing("deleteEndpoint", "id")
+	}
+	req := &Request{OperationID: "deleteEndpoint", Method: "DELETE", PathTemplate: "/endpoints/{id}", Auth: true, Idempotent: true}
+	req.Path = "/endpoints/" + pathParam(params.ID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
 	return s.doer.Do(ctx, req, nil)
 }
 
@@ -51,8 +78,37 @@ func (s *EndpointsService) Query(ctx context.Context, body *models.EndpointQuery
 	return &out, nil
 }
 
-// EnumerateEndpointsParams holds the parameters of enumerateEndpoints.
-type EnumerateEndpointsParams struct {
+// GetEndpointParams holds the parameters of getEndpoint.
+type GetEndpointParams struct {
+	// URL-encoded complete endpoint identifier.
+	//
+	// Path parameter "id", required.
+	ID string
+}
+
+// Get calls getEndpoint: GET /endpoints/{id}.
+//
+// # Get Endpoint
+//
+// OAuth scopes: endpoint:read.
+func (s *EndpointsService) Get(ctx context.Context, params *GetEndpointParams) (*models.Endpoint, error) {
+	var out models.Endpoint
+	if params == nil {
+		return nil, missing("getEndpoint", "params")
+	}
+	if params.ID == "" {
+		return nil, missing("getEndpoint", "id")
+	}
+	req := &Request{OperationID: "getEndpoint", Method: "GET", PathTemplate: "/endpoints/{id}", Auth: true, Idempotent: true}
+	req.Path = "/endpoints/" + pathParam(params.ID)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListEndpointsParams holds the parameters of listEndpoints.
+type ListEndpointsParams struct {
 	// Filter the results by enablement.
 	//
 	// Enablement is a customer setting that stops Port OS from using a resource
@@ -106,7 +162,11 @@ type EnumerateEndpointsParams struct {
 	//
 	//
 	// Query parameter "expand".
-	Expand []models.EnumerateEndpointsExpandItem
+	Expand []models.ListEndpointsExpandItem
+	// A list returns root endpoints only: an endpoint that is part of another endpoint (for example an oven cavity of its range, which reports `parentEndpointId`) is left out so one physical device is one entry, and the parent lists its parts in `childEndpointIds`. Send `true` to list those parts too. An exact `id` lookup always returns the endpoint it names, part or not. A part whose parent the caller cannot read is still listed.
+	//
+	// Query parameter "includeChildEndpoints".
+	IncludeChildEndpoints *bool
 	// Forces a live device-backed attribute refresh for endpoint-state
 	// queries.
 	//
@@ -118,22 +178,32 @@ type EnumerateEndpointsParams struct {
 	// `false` values use stored state. Invalid values, or `true` without
 	// the required expansion, return 400.
 	//
+	// A forced read asks the provider; it cannot make a provider's old
+	// sample newer. Each returned attribute carries `sampledAt` and
+	// `freshness`: treat a `STALE` value as the provider's last known
+	// reading, not the present state.
+	//
+	// When the provider answers a forced read but gives no value for a
+	// declared, requested attribute, that attribute is returned with no
+	// `value` and an `error` whose code is `PROVIDER_NO_STATE`. It is not
+	// omitted and the request does not fail; treat the state as unknown.
+	//
 	//
 	// Query parameter "forceDeviceAttributeQuery".
 	ForceDeviceAttributeQuery *bool
 }
 
-// Enumerate calls enumerateEndpoints: GET /endpoints.
+// List calls listEndpoints: GET /endpoints.
 //
 // # Enumerate Endpoints
 //
 // OAuth scopes: endpoint:read.
-func (s *EndpointsService) Enumerate(ctx context.Context, params *EnumerateEndpointsParams) (*models.EndpointQueryResponse, error) {
+func (s *EndpointsService) List(ctx context.Context, params *ListEndpointsParams) (*models.EndpointQueryResponse, error) {
 	var out models.EndpointQueryResponse
 	if params == nil {
-		params = &EnumerateEndpointsParams{}
+		params = &ListEndpointsParams{}
 	}
-	req := &Request{OperationID: "enumerateEndpoints", Method: "GET", PathTemplate: "/endpoints", Auth: true, Idempotent: true}
+	req := &Request{OperationID: "listEndpoints", Method: "GET", PathTemplate: "/endpoints", Auth: true, Idempotent: true}
 	req.Path = "/endpoints"
 	req.Query = url.Values{}
 	if params.Enablement != nil {
@@ -160,6 +230,9 @@ func (s *EndpointsService) Enumerate(ctx context.Context, params *EnumerateEndpo
 	if params.Expand != nil {
 		addQuery(req.Query, "expand", params.Expand, false)
 	}
+	if params.IncludeChildEndpoints != nil {
+		addQuery(req.Query, "includeChildEndpoints", *params.IncludeChildEndpoints, false)
+	}
 	if params.ForceDeviceAttributeQuery != nil {
 		addQuery(req.Query, "forceDeviceAttributeQuery", *params.ForceDeviceAttributeQuery, false)
 	}
@@ -169,17 +242,17 @@ func (s *EndpointsService) Enumerate(ctx context.Context, params *EnumerateEndpo
 	return &out, nil
 }
 
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *EndpointsService) EnumerateAll(ctx context.Context, params *EnumerateEndpointsParams) iter.Seq2[models.Endpoint, error] {
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *EndpointsService) ListAll(ctx context.Context, params *ListEndpointsParams) iter.Seq2[models.Endpoint, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.EndpointQueryResponse, error) {
-		var p EnumerateEndpointsParams
+		var p ListEndpointsParams
 		if params != nil {
 			p = *params
 		}
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.Enumerate(ctx, &p)
+		return s.List(ctx, &p)
 	}, func(r *models.EndpointQueryResponse) (items []models.Endpoint, next string) {
 		items = []models.Endpoint(r.Results)
 		if v1 := r.PaginationContext; v1 != nil {
@@ -191,20 +264,19 @@ func (s *EndpointsService) EnumerateAll(ctx context.Context, params *EnumerateEn
 	})
 }
 
-// Modify calls modifyEndpoint: PATCH /endpoints.
-//
-// # Modify Endpoint
-//
-// OAuth scopes: endpoint:write.
-func (s *EndpointsService) Modify(ctx context.Context, body *models.ModifyEndpointRequest) error {
-	if body == nil {
-		return missing("modifyEndpoint", "body")
-	}
-	req := &Request{OperationID: "modifyEndpoint", Method: "PATCH", PathTemplate: "/endpoints", Auth: true, Idempotent: false}
-	req.Path = "/endpoints"
-	req.Body = body
-	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
+// UpsertEndpointParams holds the parameters of upsertEndpoint.
+type UpsertEndpointParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
 }
 
 // Upsert calls upsertEndpoint: POST /endpoints.
@@ -212,13 +284,65 @@ func (s *EndpointsService) Modify(ctx context.Context, body *models.ModifyEndpoi
 // # Upsert Endpoint
 //
 // OAuth scopes: endpoint:write.
-func (s *EndpointsService) Upsert(ctx context.Context, body *models.UpsertEndpointRequest) error {
-	if body == nil {
-		return missing("upsertEndpoint", "body")
+func (s *EndpointsService) Upsert(ctx context.Context, params *UpsertEndpointParams, body *models.UpsertEndpointRequest) (*models.Endpoint, error) {
+	var out models.Endpoint
+	if params == nil {
+		params = &UpsertEndpointParams{}
 	}
-	req := &Request{OperationID: "upsertEndpoint", Method: "POST", PathTemplate: "/endpoints", Auth: true, Idempotent: false}
+	if body == nil {
+		return nil, missing("upsertEndpoint", "body")
+	}
+	req := &Request{OperationID: "upsertEndpoint", Method: "POST", PathTemplate: "/endpoints", Auth: true, Idempotent: true}
 	req.Path = "/endpoints"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
-	return s.doer.Do(ctx, req, nil)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpsertEndpointsBatchParams holds the parameters of upsertEndpointsBatch.
+type UpsertEndpointsBatchParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+}
+
+// UpsertBatch calls upsertEndpointsBatch: POST /endpoints-manage.
+//
+// # Manage Endpoints
+//
+// OAuth scopes: endpoint:write.
+func (s *EndpointsService) UpsertBatch(ctx context.Context, params *UpsertEndpointsBatchParams, body *models.EndpointsManageRequest) (*models.EndpointsManageResponse, error) {
+	var out models.EndpointsManageResponse
+	if params == nil {
+		params = &UpsertEndpointsBatchParams{}
+	}
+	if body == nil {
+		return nil, missing("upsertEndpointsBatch", "body")
+	}
+	req := &Request{OperationID: "upsertEndpointsBatch", Method: "POST", PathTemplate: "/endpoints-manage", Auth: true, Idempotent: true}
+	req.Path = "/endpoints-manage"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	req.Body = body
+	req.ContentType = "application/json"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }

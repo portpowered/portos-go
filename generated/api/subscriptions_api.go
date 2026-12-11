@@ -5,6 +5,7 @@ package api
 import (
 	"context"
 	"iter"
+	"net/http"
 	"net/url"
 
 	"github.com/portpowered/portos-go/generated/models"
@@ -33,6 +34,18 @@ type DeleteSubscriptionParams struct {
 	//
 	// Path parameter "subscriptionId", required.
 	SubscriptionID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
 }
 
 // Delete calls deleteSubscription: DELETE /{namespace}/{principalType}/{principalId}/subscriptions/{subscriptionId}.
@@ -58,104 +71,12 @@ func (s *SubscriptionsService) Delete(ctx context.Context, params *DeleteSubscri
 	}
 	req := &Request{OperationID: "deleteSubscription", Method: "DELETE", PathTemplate: "/{namespace}/{principalType}/{principalId}/subscriptions/{subscriptionId}", Auth: true, Idempotent: true}
 	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/subscriptions/" + pathParam(params.SubscriptionID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
 	return s.doer.Do(ctx, req, nil)
-}
-
-// EnumerateSubscriptionsParams holds the parameters of enumerateSubscriptions.
-type EnumerateSubscriptionsParams struct {
-	// Exact subscription ID to retrieve, subject to the caller's read permission.
-	//
-	// Query parameter "id".
-	ID *string
-	// Filter the results by the owner of the resource.
-	//
-	// Defaults to the authenticated caller's resources when omitted. Use '~caller'
-	// to make that scope explicit.
-	//
-	// Another owner can be selected only for resources the caller can read.
-	//
-	//
-	// Query parameter "owner".
-	Owner *string
-	// Expansion tokens that request related or computed fields for each result.
-	//
-	// When omitted, the response contains only the default, shallower set of
-	// fields for each result.
-	//
-	//
-	// Query parameter "expand".
-	Expand []string
-	// Opaque token for the next page of results.
-	//
-	// Pass the continuation token returned by the previous response, unchanged.
-	// Omit it to start from the first page.
-	//
-	//
-	// Query parameter "nextToken".
-	NextToken *string
-	// Maximum number of results to return in one page.
-	//
-	// Defaults to 10. Values from 1 through 100 are accepted.
-	//
-	//
-	// Query parameter "maxResults".
-	MaxResults *int64
-}
-
-// Enumerate calls enumerateSubscriptions: GET /subscriptions.
-//
-// # Enumerate Subscriptions
-//
-// OAuth scopes: subscription:read.
-func (s *SubscriptionsService) Enumerate(ctx context.Context, params *EnumerateSubscriptionsParams) (*models.EnumerateSubscriptionsResponse, error) {
-	var out models.EnumerateSubscriptionsResponse
-	if params == nil {
-		params = &EnumerateSubscriptionsParams{}
-	}
-	req := &Request{OperationID: "enumerateSubscriptions", Method: "GET", PathTemplate: "/subscriptions", Auth: true, Idempotent: true}
-	req.Path = "/subscriptions"
-	req.Query = url.Values{}
-	if params.ID != nil {
-		addQuery(req.Query, "id", *params.ID, false)
-	}
-	if params.Owner != nil {
-		addQuery(req.Query, "owner", *params.Owner, false)
-	}
-	if params.Expand != nil {
-		addQuery(req.Query, "expand", params.Expand, false)
-	}
-	if params.NextToken != nil {
-		addQuery(req.Query, "nextToken", *params.NextToken, false)
-	}
-	if params.MaxResults != nil {
-		addQuery(req.Query, "maxResults", *params.MaxResults, false)
-	}
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *SubscriptionsService) EnumerateAll(ctx context.Context, params *EnumerateSubscriptionsParams) iter.Seq2[models.Subscription, error] {
-	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateSubscriptionsResponse, error) {
-		var p EnumerateSubscriptionsParams
-		if params != nil {
-			p = *params
-		}
-		if token != "" {
-			p.NextToken = &token
-		}
-		return s.Enumerate(ctx, &p)
-	}, func(r *models.EnumerateSubscriptionsResponse) (items []models.Subscription, next string) {
-		items = []models.Subscription(r.Results)
-		if v1 := r.PaginationContext; v1 != nil {
-			if v2 := v1.NextToken; v2 != nil {
-				next = *v2
-			}
-		}
-		return items, next
-	})
 }
 
 // GetSubscriptionParams holds the parameters of getSubscription.
@@ -216,59 +137,116 @@ func (s *SubscriptionsService) Get(ctx context.Context, params *GetSubscriptionP
 	return &out, nil
 }
 
-// PatchSubscriptionParams holds the parameters of patchSubscription.
-type PatchSubscriptionParams struct {
-	// The namespace of the principal
+// ListSubscriptionsParams holds the parameters of listSubscriptions.
+type ListSubscriptionsParams struct {
+	// Exact subscription ID to retrieve, subject to the caller's read permission.
 	//
-	// Path parameter "namespace", required.
-	Namespace string
-	// The type of principal
+	// Query parameter "id".
+	ID *string
+	// Filter the results by the owner of the resource.
 	//
-	// Path parameter "principalType", required.
-	PrincipalType string
-	// The ID of the principal
+	// Defaults to the authenticated caller's resources when omitted. Use '~caller'
+	// to make that scope explicit.
 	//
-	// Path parameter "principalId", required.
-	PrincipalID string
-	// The ID of the subscription to delete
+	// Another owner can be selected only for resources the caller can read.
 	//
-	// Path parameter "subscriptionId", required.
-	SubscriptionID string
+	//
+	// Query parameter "owner".
+	Owner *string
+	// Expansion tokens that request related or computed fields for each result.
+	//
+	// When omitted, the response contains only the default, shallower set of
+	// fields for each result.
+	//
+	//
+	// Query parameter "expand".
+	Expand []string
+	// Opaque token for the next page of results.
+	//
+	// Pass the continuation token returned by the previous response, unchanged.
+	// Omit it to start from the first page.
+	//
+	//
+	// Query parameter "nextToken".
+	NextToken *string
+	// Maximum number of results to return in one page.
+	//
+	// Defaults to 100. Values from 1 through 100 are accepted.
+	//
+	//
+	// Query parameter "maxResults".
+	MaxResults *int64
 }
 
-// Patch calls patchSubscription: PATCH /{namespace}/{principalType}/{principalId}/subscriptions/{subscriptionId}.
+// List calls listSubscriptions: GET /subscriptions.
 //
-// # Edit an authorized subscription label
+// # Enumerate Subscriptions
 //
-// OAuth scopes: subscription:write.
-func (s *SubscriptionsService) Patch(ctx context.Context, params *PatchSubscriptionParams, body *models.PatchSubscriptionRequest) (*models.Subscription, error) {
-	var out models.Subscription
+// OAuth scopes: subscription:read.
+func (s *SubscriptionsService) List(ctx context.Context, params *ListSubscriptionsParams) (*models.EnumerateSubscriptionsResponse, error) {
+	var out models.EnumerateSubscriptionsResponse
 	if params == nil {
-		return nil, missing("patchSubscription", "params")
+		params = &ListSubscriptionsParams{}
 	}
-	if body == nil {
-		return nil, missing("patchSubscription", "body")
+	req := &Request{OperationID: "listSubscriptions", Method: "GET", PathTemplate: "/subscriptions", Auth: true, Idempotent: true}
+	req.Path = "/subscriptions"
+	req.Query = url.Values{}
+	if params.ID != nil {
+		addQuery(req.Query, "id", *params.ID, false)
 	}
-	if params.Namespace == "" {
-		return nil, missing("patchSubscription", "namespace")
+	if params.Owner != nil {
+		addQuery(req.Query, "owner", *params.Owner, false)
 	}
-	if params.PrincipalType == "" {
-		return nil, missing("patchSubscription", "principalType")
+	if params.Expand != nil {
+		addQuery(req.Query, "expand", params.Expand, false)
 	}
-	if params.PrincipalID == "" {
-		return nil, missing("patchSubscription", "principalId")
+	if params.NextToken != nil {
+		addQuery(req.Query, "nextToken", *params.NextToken, false)
 	}
-	if params.SubscriptionID == "" {
-		return nil, missing("patchSubscription", "subscriptionId")
+	if params.MaxResults != nil {
+		addQuery(req.Query, "maxResults", *params.MaxResults, false)
 	}
-	req := &Request{OperationID: "patchSubscription", Method: "PATCH", PathTemplate: "/{namespace}/{principalType}/{principalId}/subscriptions/{subscriptionId}", Auth: true, Idempotent: false}
-	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/subscriptions/" + pathParam(params.SubscriptionID)
-	req.Body = body
-	req.ContentType = "application/json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
+}
+
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *SubscriptionsService) ListAll(ctx context.Context, params *ListSubscriptionsParams) iter.Seq2[models.Subscription, error] {
+	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateSubscriptionsResponse, error) {
+		var p ListSubscriptionsParams
+		if params != nil {
+			p = *params
+		}
+		if token != "" {
+			p.NextToken = &token
+		}
+		return s.List(ctx, &p)
+	}, func(r *models.EnumerateSubscriptionsResponse) (items []models.Subscription, next string) {
+		items = []models.Subscription(r.Results)
+		if v1 := r.PaginationContext; v1 != nil {
+			if v2 := v1.NextToken; v2 != nil {
+				next = *v2
+			}
+		}
+		return items, next
+	})
+}
+
+// UpsertSubscriptionParams holds the parameters of upsertSubscription.
+type UpsertSubscriptionParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
 }
 
 // Upsert calls upsertSubscription: POST /subscriptions.
@@ -276,13 +254,23 @@ func (s *SubscriptionsService) Patch(ctx context.Context, params *PatchSubscript
 // # Upsert Subscription
 //
 // OAuth scopes: subscription:write.
-func (s *SubscriptionsService) Upsert(ctx context.Context, body *models.UpsertSubscriptionRequest) (*models.UpsertSubscriptionResponse, error) {
-	var out models.UpsertSubscriptionResponse
+func (s *SubscriptionsService) Upsert(ctx context.Context, params *UpsertSubscriptionParams, body *models.UpsertSubscriptionRequest) (*models.Subscription, error) {
+	var out models.Subscription
+	if params == nil {
+		params = &UpsertSubscriptionParams{}
+	}
 	if body == nil {
 		return nil, missing("upsertSubscription", "body")
 	}
-	req := &Request{OperationID: "upsertSubscription", Method: "POST", PathTemplate: "/subscriptions", Auth: true, Idempotent: false}
+	req := &Request{OperationID: "upsertSubscription", Method: "POST", PathTemplate: "/subscriptions", Auth: true, Idempotent: true}
 	req.Path = "/subscriptions"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {

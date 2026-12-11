@@ -30,16 +30,22 @@ const (
 )
 
 // DecodeMaxMeasuredValue decodes the value of the max-measured-value attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The highest carbon dioxide concentration the sensor can measure.
 func DecodeMaxMeasuredValue(value any) (models.CarbonDioxideConcentrationSensorMaxMeasuredValueAttribute, error) {
 	return capabilities.Decode[models.CarbonDioxideConcentrationSensorMaxMeasuredValueAttribute](value)
 }
 
 // DecodeMeasuredValue decodes the value of the measured-value attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The carbon dioxide concentration the sensor measures, with its unit.
 func DecodeMeasuredValue(value any) (models.CarbonDioxideConcentrationSensorMeasuredValueAttribute, error) {
 	return capabilities.Decode[models.CarbonDioxideConcentrationSensorMeasuredValueAttribute](value)
 }
 
 // DecodeMinMeasuredValue decodes the value of the min-measured-value attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The lowest carbon dioxide concentration the sensor can measure.
 func DecodeMinMeasuredValue(value any) (models.CarbonDioxideConcentrationSensorMinMeasuredValueAttribute, error) {
 	return capabilities.Decode[models.CarbonDioxideConcentrationSensorMinMeasuredValueAttribute](value)
 }

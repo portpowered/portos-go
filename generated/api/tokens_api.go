@@ -5,6 +5,7 @@ package api
 import (
 	"context"
 	"iter"
+	"net/http"
 	"net/url"
 
 	"github.com/portpowered/portos-go/generated/models"
@@ -15,26 +16,135 @@ type TokensService struct {
 	doer Doer
 }
 
-// Create calls createToken: POST /tokens.
+// DeleteTokenParams holds the parameters of deleteToken.
+type DeleteTokenParams struct {
+	// The token identifier (partial ID)
+	//
+	// Path parameter "tokenId", required.
+	TokenID string
+	// The namespace of the principal
+	//
+	// Path parameter "namespace", required.
+	Namespace string
+	// The type of principal
+	//
+	// Path parameter "principalType", required.
+	PrincipalType string
+	// The ID of the principal
+	//
+	// Path parameter "principalId", required.
+	PrincipalID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
+}
+
+// Delete calls deleteToken: DELETE /{namespace}/{principalType}/{principalId}/tokens/{tokenId}.
 //
-// Create Token
-func (s *TokensService) Create(ctx context.Context, body *models.CreateTokenRequest) (*models.CreateTokenResponse, error) {
-	var out models.CreateTokenResponse
-	if body == nil {
-		return nil, missing("createToken", "body")
+// Invalidate Token
+func (s *TokensService) Delete(ctx context.Context, params *DeleteTokenParams) error {
+	if params == nil {
+		return missing("deleteToken", "params")
 	}
-	req := &Request{OperationID: "createToken", Method: "POST", PathTemplate: "/tokens", Auth: true, Idempotent: false}
-	req.Path = "/tokens"
+	if params.TokenID == "" {
+		return missing("deleteToken", "tokenId")
+	}
+	if params.Namespace == "" {
+		return missing("deleteToken", "namespace")
+	}
+	if params.PrincipalType == "" {
+		return missing("deleteToken", "principalType")
+	}
+	if params.PrincipalID == "" {
+		return missing("deleteToken", "principalId")
+	}
+	req := &Request{OperationID: "deleteToken", Method: "DELETE", PathTemplate: "/{namespace}/{principalType}/{principalId}/tokens/{tokenId}", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/tokens/" + pathParam(params.TokenID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
+	return s.doer.Do(ctx, req, nil)
+}
+
+// Generate calls generateToken: POST /auth/token.
+//
+// OAuth2 Token Endpoint
+func (s *TokensService) Generate(ctx context.Context, body *models.GenerateTokenRequest) (*models.GenerateTokenResponse, error) {
+	var out models.GenerateTokenResponse
+	if body == nil {
+		return nil, missing("generateToken", "body")
+	}
+	req := &Request{OperationID: "generateToken", Method: "POST", PathTemplate: "/auth/token", Auth: false, Idempotent: false}
+	req.Path = "/auth/token"
 	req.Body = body
-	req.ContentType = "application/json"
+	req.ContentType = "application/x-www-form-urlencoded"
 	if err := s.doer.Do(ctx, req, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// EnumerateTokensParams holds the parameters of enumerateTokens.
-type EnumerateTokensParams struct {
+// GetTokenParams holds the parameters of getToken.
+type GetTokenParams struct {
+	// The token identifier (partial ID)
+	//
+	// Path parameter "tokenId", required.
+	TokenID string
+	// The namespace of the principal
+	//
+	// Path parameter "namespace", required.
+	Namespace string
+	// The type of principal
+	//
+	// Path parameter "principalType", required.
+	PrincipalType string
+	// The ID of the principal
+	//
+	// Path parameter "principalId", required.
+	PrincipalID string
+}
+
+// Get calls getToken: GET /{namespace}/{principalType}/{principalId}/tokens/{tokenId}.
+//
+// Get Token
+func (s *TokensService) Get(ctx context.Context, params *GetTokenParams) (*models.TokenListItem, error) {
+	var out models.TokenListItem
+	if params == nil {
+		return nil, missing("getToken", "params")
+	}
+	if params.TokenID == "" {
+		return nil, missing("getToken", "tokenId")
+	}
+	if params.Namespace == "" {
+		return nil, missing("getToken", "namespace")
+	}
+	if params.PrincipalType == "" {
+		return nil, missing("getToken", "principalType")
+	}
+	if params.PrincipalID == "" {
+		return nil, missing("getToken", "principalId")
+	}
+	req := &Request{OperationID: "getToken", Method: "GET", PathTemplate: "/{namespace}/{principalType}/{principalId}/tokens/{tokenId}", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/tokens/" + pathParam(params.TokenID)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListTokensParams holds the parameters of listTokens.
+type ListTokensParams struct {
 	// Opaque token for the next page of results.
 	//
 	// Pass the continuation token returned by the previous response, unchanged.
@@ -57,15 +167,15 @@ type EnumerateTokensParams struct {
 	Expand []string
 }
 
-// Enumerate calls enumerateTokens: GET /tokens.
+// List calls listTokens: GET /tokens.
 //
 // Enumerate Tokens
-func (s *TokensService) Enumerate(ctx context.Context, params *EnumerateTokensParams) (*models.EnumerateTokensResponse, error) {
+func (s *TokensService) List(ctx context.Context, params *ListTokensParams) (*models.EnumerateTokensResponse, error) {
 	var out models.EnumerateTokensResponse
 	if params == nil {
-		params = &EnumerateTokensParams{}
+		params = &ListTokensParams{}
 	}
-	req := &Request{OperationID: "enumerateTokens", Method: "GET", PathTemplate: "/tokens", Auth: true, Idempotent: true}
+	req := &Request{OperationID: "listTokens", Method: "GET", PathTemplate: "/tokens", Auth: true, Idempotent: true}
 	req.Path = "/tokens"
 	req.Query = url.Values{}
 	if params.NextToken != nil {
@@ -83,17 +193,17 @@ func (s *TokensService) Enumerate(ctx context.Context, params *EnumerateTokensPa
 	return &out, nil
 }
 
-// EnumerateAll iterates over the results of every page of Enumerate, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *TokensService) EnumerateAll(ctx context.Context, params *EnumerateTokensParams) iter.Seq2[models.TokenListItem, error] {
+// ListAll iterates over the results of every page of List, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *TokensService) ListAll(ctx context.Context, params *ListTokensParams) iter.Seq2[models.TokenListItem, error] {
 	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateTokensResponse, error) {
-		var p EnumerateTokensParams
+		var p ListTokensParams
 		if params != nil {
 			p = *params
 		}
 		if token != "" {
 			p.NextToken = &token
 		}
-		return s.Enumerate(ctx, &p)
+		return s.List(ctx, &p)
 	}, func(r *models.EnumerateTokensResponse) (items []models.TokenListItem, next string) {
 		items = []models.TokenListItem(r.Results)
 		if v1 := r.PaginationContext; v1 != nil {
@@ -105,76 +215,10 @@ func (s *TokensService) EnumerateAll(ctx context.Context, params *EnumerateToken
 	})
 }
 
-// Generate calls generateToken: POST /auth/token.
-//
-// OAuth2 Token Endpoint
-func (s *TokensService) Generate(ctx context.Context, body *models.GenerateTokenRequest) (*models.GenerateTokenResponse, error) {
-	var out models.GenerateTokenResponse
-	if body == nil {
-		return nil, missing("generateToken", "body")
-	}
-	req := &Request{OperationID: "generateToken", Method: "POST", PathTemplate: "/auth/token", Auth: false, Idempotent: false}
-	req.Path = "/auth/token"
-	req.Body = body
-	req.ContentType = "application/x-www-form-urlencoded"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// InvalidateTokenParams holds the parameters of invalidateToken.
-type InvalidateTokenParams struct {
-	// The token identifier (partial ID)
-	//
-	// Path parameter "tokenId", required.
-	TokenID string
-	// The namespace of the principal
-	//
-	// Path parameter "namespace", required.
-	Namespace string
-	// The type of principal
-	//
-	// Path parameter "principalType", required.
-	PrincipalType string
-	// The ID of the principal
-	//
-	// Path parameter "principalId", required.
-	PrincipalID string
-}
-
-// Invalidate calls invalidateToken: DELETE /{namespace}/{principalType}/{principalId}/tokens/{tokenId}.
-//
-// Invalidate Token
-func (s *TokensService) Invalidate(ctx context.Context, params *InvalidateTokenParams) (*models.InvalidateTokenResponse, error) {
-	var out models.InvalidateTokenResponse
-	if params == nil {
-		return nil, missing("invalidateToken", "params")
-	}
-	if params.TokenID == "" {
-		return nil, missing("invalidateToken", "tokenId")
-	}
-	if params.Namespace == "" {
-		return nil, missing("invalidateToken", "namespace")
-	}
-	if params.PrincipalType == "" {
-		return nil, missing("invalidateToken", "principalType")
-	}
-	if params.PrincipalID == "" {
-		return nil, missing("invalidateToken", "principalId")
-	}
-	req := &Request{OperationID: "invalidateToken", Method: "DELETE", PathTemplate: "/{namespace}/{principalType}/{principalId}/tokens/{tokenId}", Auth: true, Idempotent: true}
-	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/tokens/" + pathParam(params.TokenID)
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // RevokeOAuthGrant calls revokeOAuthGrant: POST /auth/revoke.
 //
 // Revoke a delegated REST or MCP grant
-func (s *TokensService) RevokeOAuthGrant(ctx context.Context, body *models.RevokeOAuthGrantRequest) error {
+func (s *TokensService) RevokeOAuthGrant(ctx context.Context, body *models.RevokeTokenRequest) error {
 	if body == nil {
 		return missing("revokeOAuthGrant", "body")
 	}
@@ -183,4 +227,47 @@ func (s *TokensService) RevokeOAuthGrant(ctx context.Context, body *models.Revok
 	req.Body = body
 	req.ContentType = "application/x-www-form-urlencoded"
 	return s.doer.Do(ctx, req, nil)
+}
+
+// UpsertTokenParams holds the parameters of upsertToken.
+type UpsertTokenParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
+}
+
+// Upsert calls upsertToken: POST /tokens.
+//
+// Upsert Token
+func (s *TokensService) Upsert(ctx context.Context, params *UpsertTokenParams, body *models.CreateTokenRequest) (*models.CreateTokenResponse, error) {
+	var out models.CreateTokenResponse
+	if params == nil {
+		params = &UpsertTokenParams{}
+	}
+	if body == nil {
+		return nil, missing("upsertToken", "body")
+	}
+	req := &Request{OperationID: "upsertToken", Method: "POST", PathTemplate: "/tokens", Auth: true, Idempotent: true}
+	req.Path = "/tokens"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
+	req.Body = body
+	req.ContentType = "application/json"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }

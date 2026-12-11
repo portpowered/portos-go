@@ -37,16 +37,22 @@ const (
 )
 
 // GoToLiftPercentage builds the go-to-lift-percentage message (window-covering@1.0).
+//
+// Move the covering to a lift position, in hundredths of a percent where 10000 is 100%.
 func GoToLiftPercentage(body models.WindowCoveringInterfaceGoToLiftPercentageMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageGoToLiftPercentage, Version: Version, Body: body}
 }
 
 // GoToTiltPercentage builds the go-to-tilt-percentage message (window-covering@1.0).
+//
+// Move the covering to a tilt position, in hundredths of a percent where 10000 is 100%.
 func GoToTiltPercentage(body models.WindowCoveringInterfaceGoToTiltPercentageMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageGoToTiltPercentage, Version: Version, Body: body}
 }
 
 // DecodePosition decodes the value of the position attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// How far the covering is lifted and tilted, each as a percentage from 0 to 100.
 func DecodePosition(value any) (models.WindowCoveringPositionAttribute, error) {
 	return capabilities.Decode[models.WindowCoveringPositionAttribute](value)
 }

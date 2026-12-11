@@ -31,6 +31,8 @@ const (
 )
 
 // SendKey builds the send-key message (keypad-input@1.0).
+//
+// Send a key press to the device, as a remote control would.
 func SendKey(body models.KeypadInputInterfaceSendKeyMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSendKey, Version: Version, Body: body}
 }

@@ -42,16 +42,22 @@ func Reboot() capabilities.Message {
 }
 
 // TurnOff builds the turn-off message (power@1.0).
+//
+// Turn the device off.
 func TurnOff() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageTurnOff, Version: Version, Body: models.PowerInterfaceTurnOffMessage{}}
 }
 
 // TurnOn builds the turn-on message (power@1.0).
+//
+// Turn the device on.
 func TurnOn() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageTurnOn, Version: Version, Body: models.PowerInterfaceTurnOnMessage{}}
 }
 
 // DecodePower decodes the value of the power attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the device is on or off.
 func DecodePower(value any) (models.PowerPowerAttribute, error) {
 	return capabilities.Decode[models.PowerPowerAttribute](value)
 }

@@ -37,16 +37,22 @@ const (
 )
 
 // NavigateInput builds the navigate-input message (input@1.0).
+//
+// Move to the next or previous input in the device's input list.
 func NavigateInput(body models.InputInterfaceNavigateInputMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageNavigateInput, Version: Version, Body: body}
 }
 
 // SelectInput builds the select-input message (input@1.0).
+//
+// Switch the device to an input. Provide the input name or its index.
 func SelectInput(body models.InputInterfaceSelectInputMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSelectInput, Version: Version, Body: body}
 }
 
 // DecodeInput decodes the value of the input attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The input the device is using now, by name and index.
 func DecodeInput(value any) (models.InputInputAttribute, error) {
 	return capabilities.Decode[models.InputInputAttribute](value)
 }

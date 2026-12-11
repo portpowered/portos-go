@@ -5,6 +5,7 @@ package api
 import (
 	"context"
 	"iter"
+	"net/http"
 	"net/url"
 
 	"github.com/portpowered/portos-go/generated/models"
@@ -15,26 +16,12 @@ type ClientsService struct {
 	doer Doer
 }
 
-// CreateOAuth calls createOAuthClient: POST /oauth-clients.
-//
-// Create OAuth Client
-func (s *ClientsService) CreateOAuth(ctx context.Context, body *models.OAuthClientRegistrationRequest) (*models.CreateOAuthClientResponse, error) {
-	var out models.CreateOAuthClientResponse
-	if body == nil {
-		return nil, missing("createOAuthClient", "body")
-	}
-	req := &Request{OperationID: "createOAuthClient", Method: "POST", PathTemplate: "/oauth-clients", Auth: true, Idempotent: false}
-	req.Path = "/oauth-clients"
-	req.Body = body
-	req.ContentType = "application/json"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // DeleteOAuthClientParams holds the parameters of deleteOAuthClient.
 type DeleteOAuthClientParams struct {
+	// Resource namespace. Port OS resource identifiers use port1.
+	//
+	// Path parameter "namespace", required.
+	Namespace string
 	// The type of principal that owns the OAuth client
 	//
 	// Path parameter "principalType", required.
@@ -47,14 +34,29 @@ type DeleteOAuthClientParams struct {
 	//
 	// Path parameter "clientId", required.
 	ClientID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
 }
 
-// DeleteOAuth calls deleteOAuthClient: DELETE /port1/{principalType}/{principalId}/oauth-clients/{clientId}.
+// DeleteOAuth calls deleteOAuthClient: DELETE /{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}.
 //
 // Delete OAuth Client
 func (s *ClientsService) DeleteOAuth(ctx context.Context, params *DeleteOAuthClientParams) error {
 	if params == nil {
 		return missing("deleteOAuthClient", "params")
+	}
+	if params.Namespace == "" {
+		return missing("deleteOAuthClient", "namespace")
 	}
 	if params.PrincipalType == "" {
 		return missing("deleteOAuthClient", "principalType")
@@ -65,120 +67,90 @@ func (s *ClientsService) DeleteOAuth(ctx context.Context, params *DeleteOAuthCli
 	if params.ClientID == "" {
 		return missing("deleteOAuthClient", "clientId")
 	}
-	req := &Request{OperationID: "deleteOAuthClient", Method: "DELETE", PathTemplate: "/port1/{principalType}/{principalId}/oauth-clients/{clientId}", Auth: true, Idempotent: true}
-	req.Path = "/port1/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID)
+	req := &Request{OperationID: "deleteOAuthClient", Method: "DELETE", PathTemplate: "/{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
 	return s.doer.Do(ctx, req, nil)
 }
 
-// EnumerateOAuthClientsParams holds the parameters of enumerateOAuthClients.
-type EnumerateOAuthClientsParams struct {
-	// Opaque token for the next page of results.
+// DeleteOAuthClientSecretParams holds the parameters of deleteOAuthClientSecret.
+type DeleteOAuthClientSecretParams struct {
+	// Resource namespace. Port OS resource identifiers use port1.
 	//
-	// Pass the continuation token returned by the previous response, unchanged.
-	// Omit it to start from the first page.
+	// Path parameter "namespace", required.
+	Namespace string
+	// The type of principal that owns the OAuth client
 	//
-	//
-	// Query parameter "nextToken".
-	NextToken *string
-	// The maximum number of results to return
-	//
-	// Query parameter "maxResults".
-	MaxResults *int64
-	// Expansion tokens that request related or computed fields for each result.
-	//
-	// When omitted, the response contains only the default, shallower set of
-	// fields for each result.
-	//
-	//
-	// Query parameter "expand".
-	Expand []string
-}
-
-// EnumerateOAuth calls enumerateOAuthClients: GET /oauth-clients.
-//
-// Enumerate OAuth Clients
-func (s *ClientsService) EnumerateOAuth(ctx context.Context, params *EnumerateOAuthClientsParams) (*models.EnumerateOAuthClientsResponse, error) {
-	var out models.EnumerateOAuthClientsResponse
-	if params == nil {
-		params = &EnumerateOAuthClientsParams{}
-	}
-	req := &Request{OperationID: "enumerateOAuthClients", Method: "GET", PathTemplate: "/oauth-clients", Auth: true, Idempotent: true}
-	req.Path = "/oauth-clients"
-	req.Query = url.Values{}
-	if params.NextToken != nil {
-		addQuery(req.Query, "nextToken", *params.NextToken, false)
-	}
-	if params.MaxResults != nil {
-		addQuery(req.Query, "maxResults", *params.MaxResults, false)
-	}
-	if params.Expand != nil {
-		addQuery(req.Query, "expand", params.Expand, false)
-	}
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// EnumerateOAuthAll iterates over the results of every page of EnumerateOAuth, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
-func (s *ClientsService) EnumerateOAuthAll(ctx context.Context, params *EnumerateOAuthClientsParams) iter.Seq2[models.OAuthClient, error] {
-	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateOAuthClientsResponse, error) {
-		var p EnumerateOAuthClientsParams
-		if params != nil {
-			p = *params
-		}
-		if token != "" {
-			p.NextToken = &token
-		}
-		return s.EnumerateOAuth(ctx, &p)
-	}, func(r *models.EnumerateOAuthClientsResponse) (items []models.OAuthClient, next string) {
-		items = []models.OAuthClient(r.Results)
-		if v1 := r.PaginationContext; v1 != nil {
-			if v2 := v1.NextToken; v2 != nil {
-				next = *v2
-			}
-		}
-		return items, next
-	})
-}
-
-// GenerateOAuthClientSecretParams holds the parameters of generateOAuthClientSecret.
-type GenerateOAuthClientSecretParams struct {
 	// Path parameter "principalType", required.
 	PrincipalType string
+	// The ID of the principal that owns the OAuth client
+	//
 	// Path parameter "principalId", required.
 	PrincipalID string
+	// The ID of the OAuth client
+	//
 	// Path parameter "clientId", required.
 	ClientID string
+	// The ID of the OAuth client secret
+	//
+	// Path parameter "secretId", required.
+	SecretID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// The quoted strong entity tag of the resource the client last read (its `etag` field or `ETag` response header). The mutation is applied only when it still matches: a stale value returns 412 PRECONDITION_FAILED and a missing header returns 428 PRECONDITION_REQUIRED. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	//
+	// Header parameter "If-Match", required.
+	IfMatch models.EntityTagCondition
 }
 
-// GenerateOAuthSecret calls generateOAuthClientSecret: POST /port1/{principalType}/{principalId}/oauth-clients/{clientId}/secrets.
+// DeleteOAuthSecret calls deleteOAuthClientSecret: DELETE /{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}/secrets/{secretId}.
 //
-// Generate OAuth Client Secret
-func (s *ClientsService) GenerateOAuthSecret(ctx context.Context, params *GenerateOAuthClientSecretParams) (*models.GenerateOAuthClientSecretResponse, error) {
-	var out models.GenerateOAuthClientSecretResponse
+// Revoke OAuth Client Secret
+func (s *ClientsService) DeleteOAuthSecret(ctx context.Context, params *DeleteOAuthClientSecretParams) error {
 	if params == nil {
-		return nil, missing("generateOAuthClientSecret", "params")
+		return missing("deleteOAuthClientSecret", "params")
+	}
+	if params.Namespace == "" {
+		return missing("deleteOAuthClientSecret", "namespace")
 	}
 	if params.PrincipalType == "" {
-		return nil, missing("generateOAuthClientSecret", "principalType")
+		return missing("deleteOAuthClientSecret", "principalType")
 	}
 	if params.PrincipalID == "" {
-		return nil, missing("generateOAuthClientSecret", "principalId")
+		return missing("deleteOAuthClientSecret", "principalId")
 	}
 	if params.ClientID == "" {
-		return nil, missing("generateOAuthClientSecret", "clientId")
+		return missing("deleteOAuthClientSecret", "clientId")
 	}
-	req := &Request{OperationID: "generateOAuthClientSecret", Method: "POST", PathTemplate: "/port1/{principalType}/{principalId}/oauth-clients/{clientId}/secrets", Auth: true, Idempotent: false}
-	req.Path = "/port1/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID) + "/secrets"
-	if err := s.doer.Do(ctx, req, &out); err != nil {
-		return nil, err
+	if params.SecretID == "" {
+		return missing("deleteOAuthClientSecret", "secretId")
 	}
-	return &out, nil
+	req := &Request{OperationID: "deleteOAuthClientSecret", Method: "DELETE", PathTemplate: "/{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}/secrets/{secretId}", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID) + "/secrets/" + pathParam(params.SecretID)
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	setHeader(req.Header, "If-Match", params.IfMatch)
+	return s.doer.Do(ctx, req, nil)
 }
 
 // GetOAuthClientParams holds the parameters of getOAuthClient.
 type GetOAuthClientParams struct {
+	// Resource namespace. Port OS resource identifiers use port1.
+	//
+	// Path parameter "namespace", required.
+	Namespace string
 	// The type of principal that owns the OAuth client
 	//
 	// Path parameter "principalType", required.
@@ -197,13 +169,16 @@ type GetOAuthClientParams struct {
 	Expand []string
 }
 
-// GetOAuth calls getOAuthClient: GET /port1/{principalType}/{principalId}/oauth-clients/{clientId}.
+// GetOAuth calls getOAuthClient: GET /{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}.
 //
 // Get OAuth Client
 func (s *ClientsService) GetOAuth(ctx context.Context, params *GetOAuthClientParams) (*models.OAuthClient, error) {
 	var out models.OAuthClient
 	if params == nil {
 		return nil, missing("getOAuthClient", "params")
+	}
+	if params.Namespace == "" {
+		return nil, missing("getOAuthClient", "namespace")
 	}
 	if params.PrincipalType == "" {
 		return nil, missing("getOAuthClient", "principalType")
@@ -214,8 +189,8 @@ func (s *ClientsService) GetOAuth(ctx context.Context, params *GetOAuthClientPar
 	if params.ClientID == "" {
 		return nil, missing("getOAuthClient", "clientId")
 	}
-	req := &Request{OperationID: "getOAuthClient", Method: "GET", PathTemplate: "/port1/{principalType}/{principalId}/oauth-clients/{clientId}", Auth: true, Idempotent: true}
-	req.Path = "/port1/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID)
+	req := &Request{OperationID: "getOAuthClient", Method: "GET", PathTemplate: "/{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID)
 	req.Query = url.Values{}
 	if params.Expand != nil {
 		addQuery(req.Query, "expand", params.Expand, false)
@@ -226,23 +201,106 @@ func (s *ClientsService) GetOAuth(ctx context.Context, params *GetOAuthClientPar
 	return &out, nil
 }
 
-// ListOAuthClientSecretsParams holds the parameters of listOAuthClientSecrets.
-type ListOAuthClientSecretsParams struct {
+// GetOAuthClientSecretParams holds the parameters of getOAuthClientSecret.
+type GetOAuthClientSecretParams struct {
+	// Resource namespace. Port OS resource identifiers use port1.
+	//
+	// Path parameter "namespace", required.
+	Namespace string
+	// The type of principal that owns the OAuth client
+	//
 	// Path parameter "principalType", required.
 	PrincipalType string
+	// The ID of the principal that owns the OAuth client
+	//
 	// Path parameter "principalId", required.
 	PrincipalID string
+	// The ID of the OAuth client
+	//
 	// Path parameter "clientId", required.
 	ClientID string
+	// The ID of the OAuth client secret
+	//
+	// Path parameter "secretId", required.
+	SecretID string
 }
 
-// ListOAuthSecrets calls listOAuthClientSecrets: GET /port1/{principalType}/{principalId}/oauth-clients/{clientId}/secrets.
+// GetOAuthSecret calls getOAuthClientSecret: GET /{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}/secrets/{secretId}.
+//
+// Get OAuth Client Secret
+func (s *ClientsService) GetOAuthSecret(ctx context.Context, params *GetOAuthClientSecretParams) (*models.OAuthClientSecretInfo, error) {
+	var out models.OAuthClientSecretInfo
+	if params == nil {
+		return nil, missing("getOAuthClientSecret", "params")
+	}
+	if params.Namespace == "" {
+		return nil, missing("getOAuthClientSecret", "namespace")
+	}
+	if params.PrincipalType == "" {
+		return nil, missing("getOAuthClientSecret", "principalType")
+	}
+	if params.PrincipalID == "" {
+		return nil, missing("getOAuthClientSecret", "principalId")
+	}
+	if params.ClientID == "" {
+		return nil, missing("getOAuthClientSecret", "clientId")
+	}
+	if params.SecretID == "" {
+		return nil, missing("getOAuthClientSecret", "secretId")
+	}
+	req := &Request{OperationID: "getOAuthClientSecret", Method: "GET", PathTemplate: "/{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}/secrets/{secretId}", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID) + "/secrets/" + pathParam(params.SecretID)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListOAuthClientSecretsParams holds the parameters of listOAuthClientSecrets.
+type ListOAuthClientSecretsParams struct {
+	// Resource namespace. Port OS resource identifiers use port1.
+	//
+	// Path parameter "namespace", required.
+	Namespace string
+	// The type of principal that owns the OAuth client
+	//
+	// Path parameter "principalType", required.
+	PrincipalType string
+	// The ID of the principal that owns the OAuth client
+	//
+	// Path parameter "principalId", required.
+	PrincipalID string
+	// The ID of the OAuth client
+	//
+	// Path parameter "clientId", required.
+	ClientID string
+	// Opaque token for the next page of results.
+	//
+	// Pass the continuation token returned by the previous response, unchanged.
+	// Omit it to start from the first page.
+	//
+	//
+	// Query parameter "nextToken".
+	NextToken *string
+	// Maximum number of results to return in one page.
+	//
+	// Defaults to 100. Values from 1 through 100 are accepted.
+	//
+	//
+	// Query parameter "maxResults".
+	MaxResults *int64
+}
+
+// ListOAuthSecrets calls listOAuthClientSecrets: GET /{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}/secrets.
 //
 // List OAuth Client Secrets
 func (s *ClientsService) ListOAuthSecrets(ctx context.Context, params *ListOAuthClientSecretsParams) (*models.ListOAuthClientSecretsResponse, error) {
 	var out models.ListOAuthClientSecretsResponse
 	if params == nil {
 		return nil, missing("listOAuthClientSecrets", "params")
+	}
+	if params.Namespace == "" {
+		return nil, missing("listOAuthClientSecrets", "namespace")
 	}
 	if params.PrincipalType == "" {
 		return nil, missing("listOAuthClientSecrets", "principalType")
@@ -253,52 +311,176 @@ func (s *ClientsService) ListOAuthSecrets(ctx context.Context, params *ListOAuth
 	if params.ClientID == "" {
 		return nil, missing("listOAuthClientSecrets", "clientId")
 	}
-	req := &Request{OperationID: "listOAuthClientSecrets", Method: "GET", PathTemplate: "/port1/{principalType}/{principalId}/oauth-clients/{clientId}/secrets", Auth: true, Idempotent: true}
-	req.Path = "/port1/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID) + "/secrets"
+	req := &Request{OperationID: "listOAuthClientSecrets", Method: "GET", PathTemplate: "/{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}/secrets", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID) + "/secrets"
+	req.Query = url.Values{}
+	if params.NextToken != nil {
+		addQuery(req.Query, "nextToken", *params.NextToken, false)
+	}
+	if params.MaxResults != nil {
+		addQuery(req.Query, "maxResults", *params.MaxResults, false)
+	}
 	if err := s.doer.Do(ctx, req, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// RevokeOAuthClientSecretParams holds the parameters of revokeOAuthClientSecret.
-type RevokeOAuthClientSecretParams struct {
-	// Path parameter "principalType", required.
-	PrincipalType string
-	// Path parameter "principalId", required.
-	PrincipalID string
-	// Path parameter "clientId", required.
-	ClientID string
-	// Path parameter "secretId", required.
-	SecretID string
+// ListOAuthSecretsAll iterates over the results of every page of ListOAuthSecrets, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *ClientsService) ListOAuthSecretsAll(ctx context.Context, params *ListOAuthClientSecretsParams) iter.Seq2[models.OAuthClientSecretInfo, error] {
+	return paginate(ctx, func(ctx context.Context, token string) (*models.ListOAuthClientSecretsResponse, error) {
+		var p ListOAuthClientSecretsParams
+		if params != nil {
+			p = *params
+		}
+		if token != "" {
+			p.NextToken = &token
+		}
+		return s.ListOAuthSecrets(ctx, &p)
+	}, func(r *models.ListOAuthClientSecretsResponse) (items []models.OAuthClientSecretInfo, next string) {
+		items = []models.OAuthClientSecretInfo(r.Results)
+		if v2 := r.PaginationContext.NextToken; v2 != nil {
+			next = *v2
+		}
+		return items, next
+	})
 }
 
-// RevokeOAuthSecret calls revokeOAuthClientSecret: DELETE /port1/{principalType}/{principalId}/oauth-clients/{clientId}/secrets/{secretId}.
+// ListOAuthClientsParams holds the parameters of listOAuthClients.
+type ListOAuthClientsParams struct {
+	// Filter the results by the owner of the resource.
+	//
+	// Defaults to the authenticated caller's resources when omitted. Use '~caller'
+	// to make that scope explicit.
+	//
+	// Another owner can be selected only for resources the caller can read.
+	//
+	//
+	// Query parameter "owner".
+	Owner *string
+	// Opaque token for the next page of results.
+	//
+	// Pass the continuation token returned by the previous response, unchanged.
+	// Omit it to start from the first page.
+	//
+	//
+	// Query parameter "nextToken".
+	NextToken *string
+	// Maximum number of results to return in one page.
+	//
+	// Defaults to 100. Values from 1 through 100 are accepted.
+	//
+	//
+	// Query parameter "maxResults".
+	MaxResults *int64
+	// Expansion tokens that request related or computed fields for each result.
+	//
+	// When omitted, the response contains only the default, shallower set of
+	// fields for each result.
+	//
+	//
+	// Query parameter "expand".
+	Expand []string
+}
+
+// ListOAuth calls listOAuthClients: GET /oauth-clients.
 //
-// Revoke OAuth Client Secret
-func (s *ClientsService) RevokeOAuthSecret(ctx context.Context, params *RevokeOAuthClientSecretParams) error {
+// Enumerate OAuth Clients
+func (s *ClientsService) ListOAuth(ctx context.Context, params *ListOAuthClientsParams) (*models.EnumerateOAuthClientsResponse, error) {
+	var out models.EnumerateOAuthClientsResponse
 	if params == nil {
-		return missing("revokeOAuthClientSecret", "params")
+		params = &ListOAuthClientsParams{}
 	}
-	if params.PrincipalType == "" {
-		return missing("revokeOAuthClientSecret", "principalType")
+	req := &Request{OperationID: "listOAuthClients", Method: "GET", PathTemplate: "/oauth-clients", Auth: true, Idempotent: true}
+	req.Path = "/oauth-clients"
+	req.Query = url.Values{}
+	if params.Owner != nil {
+		addQuery(req.Query, "owner", *params.Owner, false)
 	}
-	if params.PrincipalID == "" {
-		return missing("revokeOAuthClientSecret", "principalId")
+	if params.NextToken != nil {
+		addQuery(req.Query, "nextToken", *params.NextToken, false)
 	}
-	if params.ClientID == "" {
-		return missing("revokeOAuthClientSecret", "clientId")
+	if params.MaxResults != nil {
+		addQuery(req.Query, "maxResults", *params.MaxResults, false)
 	}
-	if params.SecretID == "" {
-		return missing("revokeOAuthClientSecret", "secretId")
+	if params.Expand != nil {
+		addQuery(req.Query, "expand", params.Expand, false)
 	}
-	req := &Request{OperationID: "revokeOAuthClientSecret", Method: "DELETE", PathTemplate: "/port1/{principalType}/{principalId}/oauth-clients/{clientId}/secrets/{secretId}", Auth: true, Idempotent: true}
-	req.Path = "/port1/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID) + "/secrets/" + pathParam(params.SecretID)
-	return s.doer.Do(ctx, req, nil)
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
-// UpdateOAuthClientParams holds the parameters of updateOAuthClient.
-type UpdateOAuthClientParams struct {
+// ListOAuthAll iterates over the results of every page of ListOAuth, following paginationContext.nextToken until the server stops returning one. A failed page yields its error and ends the iteration.
+func (s *ClientsService) ListOAuthAll(ctx context.Context, params *ListOAuthClientsParams) iter.Seq2[models.OAuthClient, error] {
+	return paginate(ctx, func(ctx context.Context, token string) (*models.EnumerateOAuthClientsResponse, error) {
+		var p ListOAuthClientsParams
+		if params != nil {
+			p = *params
+		}
+		if token != "" {
+			p.NextToken = &token
+		}
+		return s.ListOAuth(ctx, &p)
+	}, func(r *models.EnumerateOAuthClientsResponse) (items []models.OAuthClient, next string) {
+		items = []models.OAuthClient(r.Results)
+		if v2 := r.PaginationContext.NextToken; v2 != nil {
+			next = *v2
+		}
+		return items, next
+	})
+}
+
+// UpsertOAuthClientParams holds the parameters of upsertOAuthClient.
+type UpsertOAuthClientParams struct {
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
+	// Required for a full replacement when the request identifies an existing resource. Send that resource's quoted strong etag from its last GET. A missing condition on a replacement returns 428 PRECONDITION_REQUIRED; a stale condition returns 412 PRECONDITION_FAILED. Omit this header when creating a new resource without an id. Wildcards are accepted only where the operation explicitly permits them.
+	//
+	// Header parameter "If-Match".
+	IfMatch *models.EntityTagCondition
+}
+
+// UpsertOAuth calls upsertOAuthClient: POST /oauth-clients.
+//
+// Upsert OAuth Client
+func (s *ClientsService) UpsertOAuth(ctx context.Context, params *UpsertOAuthClientParams, body *models.UpsertOAuthClientRequest) (*models.UpsertOAuthClientResponse, error) {
+	var out models.UpsertOAuthClientResponse
+	if params == nil {
+		params = &UpsertOAuthClientParams{}
+	}
+	if body == nil {
+		return nil, missing("upsertOAuthClient", "body")
+	}
+	req := &Request{OperationID: "upsertOAuthClient", Method: "POST", PathTemplate: "/oauth-clients", Auth: true, Idempotent: true}
+	req.Path = "/oauth-clients"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
+	if params.IfMatch != nil {
+		setHeader(req.Header, "If-Match", *params.IfMatch)
+	}
+	req.Body = body
+	req.ContentType = "application/json"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpsertOAuthClientSecretParams holds the parameters of upsertOAuthClientSecret.
+type UpsertOAuthClientSecretParams struct {
+	// Resource namespace. Port OS resource identifiers use port1.
+	//
+	// Path parameter "namespace", required.
+	Namespace string
 	// The type of principal that owns the OAuth client
 	//
 	// Path parameter "principalType", required.
@@ -307,34 +489,48 @@ type UpdateOAuthClientParams struct {
 	//
 	// Path parameter "principalId", required.
 	PrincipalID string
-	// The ID of the OAuth client to update
+	// The ID of the OAuth client
 	//
 	// Path parameter "clientId", required.
 	ClientID string
+	// Client-chosen key that makes a non-idempotent request retry-safe, following draft-ietf-httpapi-idempotency-key-header. A committed response is stored for 24 hours and replayed for the same principal, operation, key and payload. Missing key returns 400 IDEMPOTENCY_KEY_REQUIRED, a key longer than 255 characters returns 400 IDEMPOTENCY_KEY_INVALID, the same key with a different payload returns 422, and the same key while the first request is still in flight returns 409. Requests rolled back before external provider attempts do not consume the key. Group mutations retain terminal failed responses after provider attempts together with received provider truth; their operation contract defines these replayable outcomes.
+	//
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *models.IdempotencyKeyValue
 }
 
-// UpdateOAuth calls updateOAuthClient: PUT /port1/{principalType}/{principalId}/oauth-clients/{clientId}.
+// UpsertOAuthSecret calls upsertOAuthClientSecret: POST /{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}/secrets.
 //
-// Update OAuth Client
-func (s *ClientsService) UpdateOAuth(ctx context.Context, params *UpdateOAuthClientParams, body *models.OAuthClientUpdateRequest) (*models.UpdateOAuthClientResponse, error) {
-	var out models.UpdateOAuthClientResponse
+// Generate OAuth Client Secret
+func (s *ClientsService) UpsertOAuthSecret(ctx context.Context, params *UpsertOAuthClientSecretParams, body *models.CreateOAuthClientSecretRequest) (*models.GenerateOAuthClientSecretResponse, error) {
+	var out models.GenerateOAuthClientSecretResponse
 	if params == nil {
-		return nil, missing("updateOAuthClient", "params")
+		return nil, missing("upsertOAuthClientSecret", "params")
 	}
 	if body == nil {
-		return nil, missing("updateOAuthClient", "body")
+		return nil, missing("upsertOAuthClientSecret", "body")
+	}
+	if params.Namespace == "" {
+		return nil, missing("upsertOAuthClientSecret", "namespace")
 	}
 	if params.PrincipalType == "" {
-		return nil, missing("updateOAuthClient", "principalType")
+		return nil, missing("upsertOAuthClientSecret", "principalType")
 	}
 	if params.PrincipalID == "" {
-		return nil, missing("updateOAuthClient", "principalId")
+		return nil, missing("upsertOAuthClientSecret", "principalId")
 	}
 	if params.ClientID == "" {
-		return nil, missing("updateOAuthClient", "clientId")
+		return nil, missing("upsertOAuthClientSecret", "clientId")
 	}
-	req := &Request{OperationID: "updateOAuthClient", Method: "PUT", PathTemplate: "/port1/{principalType}/{principalId}/oauth-clients/{clientId}", Auth: true, Idempotent: true}
-	req.Path = "/port1/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID)
+	req := &Request{OperationID: "upsertOAuthClientSecret", Method: "POST", PathTemplate: "/{namespace}/{principalType}/{principalId}/oauth-clients/{clientId}/secrets", Auth: true, Idempotent: true}
+	req.Path = "/" + pathParam(params.Namespace) + "/" + pathParam(params.PrincipalType) + "/" + pathParam(params.PrincipalID) + "/oauth-clients/" + pathParam(params.ClientID) + "/secrets"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {

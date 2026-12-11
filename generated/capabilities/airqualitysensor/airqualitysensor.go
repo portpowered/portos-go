@@ -36,11 +36,15 @@ const (
 )
 
 // GetAirQuality builds the get-air-quality message (air-quality-sensor@1.0).
+//
+// Ask the device to report its current air quality reading.
 func GetAirQuality() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageGetAirQuality, Version: Version, Body: models.AirQualitySensorInterfaceGetAirQualityMessage{}}
 }
 
 // DecodeAirQualityIndex decodes the value of the air-quality-index attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The air quality index the device reports, with the standard the value is measured in.
 func DecodeAirQualityIndex(value any) (models.AirQualitySensorAirQualityIndexAttribute, error) {
 	return capabilities.Decode[models.AirQualitySensorAirQualityIndexAttribute](value)
 }

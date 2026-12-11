@@ -39,26 +39,36 @@ const (
 )
 
 // SetMode builds the set-mode message (pump-configuration-and-control@1.0).
+//
+// Set the pump's mode.
 func SetMode(body models.PumpConfigurationAndControlInterfaceSetModeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetMode, Version: Version, Body: body}
 }
 
 // SetSpeed builds the set-speed message (pump-configuration-and-control@1.0).
+//
+// Set the pump speed, as a percentage from 0 to 100.
 func SetSpeed(body models.PumpConfigurationAndControlInterfaceSetSpeedMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetSpeed, Version: Version, Body: body}
 }
 
 // DecodeCapacity decodes the value of the capacity attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The pump's capacity.
 func DecodeCapacity(value any) (models.PumpConfigurationAndControlCapacityAttribute, error) {
 	return capabilities.Decode[models.PumpConfigurationAndControlCapacityAttribute](value)
 }
 
 // DecodePumpMode decodes the value of the pump-mode attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The mode the pump is running in.
 func DecodePumpMode(value any) (models.PumpConfigurationAndControlPumpModeAttribute, error) {
 	return capabilities.Decode[models.PumpConfigurationAndControlPumpModeAttribute](value)
 }
 
 // DecodePumpStatus decodes the value of the pump-status attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The current status of the pump.
 func DecodePumpStatus(value any) (models.PumpConfigurationAndControlPumpStatusAttribute, error) {
 	return capabilities.Decode[models.PumpConfigurationAndControlPumpStatusAttribute](value)
 }

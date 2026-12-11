@@ -43,46 +43,64 @@ const (
 )
 
 // Arm builds the arm message (security-panel@1.0).
+//
+// Arms the security panel. Send an empty object; unknown fields are rejected. Read the arm-state attribute for the resulting mode.
 func Arm() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageArm, Version: Version, Body: models.SecurityPanelInterfaceArmMessage{}}
 }
 
 // Disarm builds the disarm message (security-panel@1.0).
+//
+// Disarms the security panel. The body takes no fields: send an empty object ({}). Unknown fields are rejected. Read the arm-state attribute to confirm it reports DISARMED.
 func Disarm() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageDisarm, Version: Version, Body: models.SecurityPanelInterfaceDisarmMessage{}}
 }
 
 // DecodeArmState decodes the value of the arm-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the security panel is armed away, armed stay, armed night or disarmed.
 func DecodeArmState(value any) (models.SecurityPanelArmStateAttribute, error) {
 	return capabilities.Decode[models.SecurityPanelArmStateAttribute](value)
 }
 
 // DecodeBurglaryAlarm decodes the value of the burglary-alarm attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the panel's burglary alarm is active.
 func DecodeBurglaryAlarm(value any) (models.SecurityPanelBurglaryAlarmAttribute, error) {
 	return capabilities.Decode[models.SecurityPanelBurglaryAlarmAttribute](value)
 }
 
 // DecodeCarbonMonoxideAlarm decodes the value of the carbon-monoxide-alarm attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the panel's carbon monoxide alarm is active.
 func DecodeCarbonMonoxideAlarm(value any) (models.SecurityPanelCarbonMonoxideAlarmAttribute, error) {
 	return capabilities.Decode[models.SecurityPanelCarbonMonoxideAlarmAttribute](value)
 }
 
 // DecodeDelayState decodes the value of the delay-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the panel is in an entry delay or an exit delay, and how many seconds the delay lasts.
 func DecodeDelayState(value any) (models.SecurityPanelDelayStateAttribute, error) {
 	return capabilities.Decode[models.SecurityPanelDelayStateAttribute](value)
 }
 
 // DecodeFireAlarm decodes the value of the fire-alarm attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the panel's fire alarm is active.
 func DecodeFireAlarm(value any) (models.SecurityPanelFireAlarmAttribute, error) {
 	return capabilities.Decode[models.SecurityPanelFireAlarmAttribute](value)
 }
 
 // DecodeSirenState decodes the value of the siren-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the panel's siren is sounding, and the sounds it plays.
 func DecodeSirenState(value any) (models.SecurityPanelSirenStateAttribute, error) {
 	return capabilities.Decode[models.SecurityPanelSirenStateAttribute](value)
 }
 
 // DecodeWaterAlarm decodes the value of the water-alarm attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the panel's water alarm is active.
 func DecodeWaterAlarm(value any) (models.SecurityPanelWaterAlarmAttribute, error) {
 	return capabilities.Decode[models.SecurityPanelWaterAlarmAttribute](value)
 }

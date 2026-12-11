@@ -24,20 +24,21 @@ var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: 
 
 // Message names.
 const (
-	MessageCreateGroup = "create-group" // direction: in
-	MessageDeleteGroup = "delete-group" // direction: in
+	MessageCreateGroup        = "create-group"         // direction: in
+	MessageDeleteGroup        = "delete-group"         // direction: in
+	MessageGroupRoutesChanged = "group-routes-changed" // direction: out
 )
 
 // CreateGroup builds the create-group message (control-route-groups-provider@1.0).
 //
-// Request to delete a group based on its group ID.
+// Create a provider group using the plugin's default group profile. Reply with group-routes-changed after reading back every affected group route.
 func CreateGroup(body models.ControlRouteGroupsProviderInterfaceCreateGroupMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageCreateGroup, Version: Version, Body: body}
 }
 
 // DeleteGroup builds the delete-group message (control-route-groups-provider@1.0).
 //
-// Request to delete a group based on its group ID.
+// Delete a provider group. Reply with group-routes-changed after reading back the affected routes; a group already absent counts as success.
 func DeleteGroup(body models.ControlRouteGroupsProviderInterfaceDeleteGroupMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageDeleteGroup, Version: Version, Body: body}
 }

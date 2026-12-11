@@ -25,6 +25,7 @@ var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: 
 // Message names.
 const (
 	MessageSetTargetTemperature = "set-target-temperature" // direction: in
+	MessageStop                 = "stop"                   // direction: in
 )
 
 // Attribute names.
@@ -36,26 +37,43 @@ const (
 )
 
 // SetTargetTemperature builds the set-target-temperature message (oven@1.0).
-func SetTargetTemperature(body models.OvenSetTargetTemperatureMessage) capabilities.Message {
+//
+// Set the temperature the oven should reach.
+func SetTargetTemperature(body models.OvenInterfaceSetTargetTemperatureMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetTargetTemperature, Version: Version, Body: body}
 }
 
+// Stop builds the stop message (oven@1.0).
+//
+// Stop the current operation of the selected oven or oven cavity. The target must advertise this command. Provider acceptance does not prove the oven has stopped; read its operational-state to verify.
+func Stop() capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageStop, Version: Version, Body: models.OvenInterfaceStopMessage{}}
+}
+
 // DecodeMode decodes the value of the mode attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The cooking mode the oven is in. Mode names are the provider's own, for example Bake or Broil.
 func DecodeMode(value any) (models.OvenModeAttribute, error) {
 	return capabilities.Decode[models.OvenModeAttribute](value)
 }
 
 // DecodeOperationalState decodes the value of the operational-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The current operational state of the oven.
 func DecodeOperationalState(value any) (models.OvenOperationalStateAttribute, error) {
 	return capabilities.Decode[models.OvenOperationalStateAttribute](value)
 }
 
 // DecodeTargetTemperature decodes the value of the target-temperature attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The temperature the oven is set to reach. The scale is the one the device reports its setpoint in.
 func DecodeTargetTemperature(value any) (models.OvenTargetTemperatureAttribute, error) {
 	return capabilities.Decode[models.OvenTargetTemperatureAttribute](value)
 }
 
 // DecodeTemperature decodes the value of the temperature attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The oven's current temperature, in the scale the device reports (Celsius or Fahrenheit).
 func DecodeTemperature(value any) (models.OvenTemperatureAttribute, error) {
 	return capabilities.Decode[models.OvenTemperatureAttribute](value)
 }

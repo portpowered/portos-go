@@ -39,7 +39,7 @@ const (
 
 // SetCleaningMode builds the set-cleaning-mode message (cleaning-mode@1.0).
 //
-// Set whether the robot vacuums, mops or does both, optionally with a suction level and water flow. Omitted levels keep the current non-off value. Values outside the configured supported lists are rejected with 422 before dispatch.
+// Set whether the robot vacuums, mops or does both, optionally with a suction level and water flow. Omitted levels keep their current non-off value.
 func SetCleaningMode(body models.CleaningModeInterfaceSetCleaningModeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetCleaningMode, Version: Version, Body: body}
 }

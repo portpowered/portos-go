@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeBattery decodes the value of the battery attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The battery level of the device and a report of its condition.
 func DecodeBattery(value any) (models.BatteryBatteryAttribute, error) {
 	return capabilities.Decode[models.BatteryBatteryAttribute](value)
 }

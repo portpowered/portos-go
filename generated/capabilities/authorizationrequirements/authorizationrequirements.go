@@ -49,7 +49,7 @@ func RemoveAuthorization(body models.AuthorizationRequirementsInterfaceRemoveAut
 
 // SetAuthorization builds the set-authorization message (authorization-requirements@1.0).
 //
-// Set or replace an encrypted endpoint authorization value. Requires endpoint settings permission. Roborock patterns use positions 1–9 in drawing order. Never include this message or its value in public history or diagnostics.
+// Set or replace an encrypted endpoint authorization value. Requires endpoint settings permission. Never include the value in chat, RTC payloads, history or diagnostics.
 func SetAuthorization(body models.AuthorizationRequirementsInterfaceSetAuthorizationMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetAuthorization, Version: Version, Body: body}
 }

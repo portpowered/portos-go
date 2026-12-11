@@ -4,6 +4,7 @@ package api
 
 import (
 	"context"
+	"net/url"
 
 	"github.com/portpowered/portos-go/generated/models"
 )
@@ -34,8 +35,8 @@ func (s *OAuthFlowsService) DeviceAuthorize(ctx context.Context, body *models.De
 // GetJWKS calls getJWKS: GET /.well-known/jwks.json.
 //
 // JSON Web Key Set
-func (s *OAuthFlowsService) GetJWKS(ctx context.Context) (*models.GetJWKSResponse, error) {
-	var out models.GetJWKSResponse
+func (s *OAuthFlowsService) GetJWKS(ctx context.Context) (*models.JsonWebKeySet, error) {
+	var out models.JsonWebKeySet
 	req := &Request{OperationID: "getJWKS", Method: "GET", PathTemplate: "/.well-known/jwks.json", Auth: false, Idempotent: true}
 	req.Path = "/.well-known/jwks.json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {
@@ -47,10 +48,36 @@ func (s *OAuthFlowsService) GetJWKS(ctx context.Context) (*models.GetJWKSRespons
 // GetMCPOAuthProtectedResourceMetadata calls getMCPOAuthProtectedResourceMetadata: GET /.well-known/oauth-protected-resource/mcp.
 //
 // MCP OAuth protected resource metadata
-func (s *OAuthFlowsService) GetMCPOAuthProtectedResourceMetadata(ctx context.Context) (*models.GetMCPOAuthProtectedResourceMetadataResponse, error) {
-	var out models.GetMCPOAuthProtectedResourceMetadataResponse
+func (s *OAuthFlowsService) GetMCPOAuthProtectedResourceMetadata(ctx context.Context) (*models.OAuthProtectedResourceMetadata, error) {
+	var out models.OAuthProtectedResourceMetadata
 	req := &Request{OperationID: "getMCPOAuthProtectedResourceMetadata", Method: "GET", PathTemplate: "/.well-known/oauth-protected-resource/mcp", Auth: false, Idempotent: true}
 	req.Path = "/.well-known/oauth-protected-resource/mcp"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetOAuthAuthorizationClientParams holds the parameters of getOAuthAuthorizationClient.
+type GetOAuthAuthorizationClientParams struct {
+	// Opaque pending authorization request identifier from the browser handoff.
+	//
+	// Query parameter "request_id", required.
+	RequestID string
+}
+
+// GetOAuthAuthorizationClient calls getOAuthAuthorizationClient: GET /oauth/authorization-request/client.
+//
+// Read the application name before signing in
+func (s *OAuthFlowsService) GetOAuthAuthorizationClient(ctx context.Context, params *GetOAuthAuthorizationClientParams) (*models.OAuthAuthorizationClient, error) {
+	var out models.OAuthAuthorizationClient
+	if params == nil {
+		return nil, missing("getOAuthAuthorizationClient", "params")
+	}
+	req := &Request{OperationID: "getOAuthAuthorizationClient", Method: "GET", PathTemplate: "/oauth/authorization-request/client", Auth: false, Idempotent: true}
+	req.Path = "/oauth/authorization-request/client"
+	req.Query = url.Values{}
+	addQuery(req.Query, "request_id", params.RequestID, false)
 	if err := s.doer.Do(ctx, req, &out); err != nil {
 		return nil, err
 	}
@@ -60,8 +87,8 @@ func (s *OAuthFlowsService) GetMCPOAuthProtectedResourceMetadata(ctx context.Con
 // GetOAuthAuthorizationServerMetadata calls getOAuthAuthorizationServerMetadata: GET /.well-known/oauth-authorization-server.
 //
 // Discover OAuth and DCR endpoints
-func (s *OAuthFlowsService) GetOAuthAuthorizationServerMetadata(ctx context.Context) (*models.GetOAuthAuthorizationServerMetadataResponse, error) {
-	var out models.GetOAuthAuthorizationServerMetadataResponse
+func (s *OAuthFlowsService) GetOAuthAuthorizationServerMetadata(ctx context.Context) (*models.OAuthAuthorizationServerMetadata, error) {
+	var out models.OAuthAuthorizationServerMetadata
 	req := &Request{OperationID: "getOAuthAuthorizationServerMetadata", Method: "GET", PathTemplate: "/.well-known/oauth-authorization-server", Auth: false, Idempotent: true}
 	req.Path = "/.well-known/oauth-authorization-server"
 	if err := s.doer.Do(ctx, req, &out); err != nil {
@@ -73,10 +100,23 @@ func (s *OAuthFlowsService) GetOAuthAuthorizationServerMetadata(ctx context.Cont
 // GetOAuthProtectedResourceMetadata calls getOAuthProtectedResourceMetadata: GET /.well-known/oauth-protected-resource.
 //
 // OAuth protected resource metadata
-func (s *OAuthFlowsService) GetOAuthProtectedResourceMetadata(ctx context.Context) (*models.GetOAuthProtectedResourceMetadataResponse, error) {
-	var out models.GetOAuthProtectedResourceMetadataResponse
+func (s *OAuthFlowsService) GetOAuthProtectedResourceMetadata(ctx context.Context) (*models.OAuthProtectedResourceMetadata, error) {
+	var out models.OAuthProtectedResourceMetadata
 	req := &Request{OperationID: "getOAuthProtectedResourceMetadata", Method: "GET", PathTemplate: "/.well-known/oauth-protected-resource", Auth: false, Idempotent: true}
 	req.Path = "/.well-known/oauth-protected-resource"
+	if err := s.doer.Do(ctx, req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetTypedMCPOAuthProtectedResourceMetadata calls getTypedMCPOAuthProtectedResourceMetadata: GET /.well-known/oauth-protected-resource/mcp/typed.
+//
+// Typed MCP OAuth protected resource metadata
+func (s *OAuthFlowsService) GetTypedMCPOAuthProtectedResourceMetadata(ctx context.Context) (*models.OAuthProtectedResourceMetadata, error) {
+	var out models.OAuthProtectedResourceMetadata
+	req := &Request{OperationID: "getTypedMCPOAuthProtectedResourceMetadata", Method: "GET", PathTemplate: "/.well-known/oauth-protected-resource/mcp/typed", Auth: false, Idempotent: true}
+	req.Path = "/.well-known/oauth-protected-resource/mcp/typed"
 	if err := s.doer.Do(ctx, req, &out); err != nil {
 		return nil, err
 	}

@@ -41,36 +41,50 @@ const (
 )
 
 // AdjustTargetTemperature builds the adjust-target-temperature message (thermostat@1.0).
+//
+// Raise or lower the target temperature by an amount relative to its current value.
 func AdjustTargetTemperature(body models.ThermostatInterfaceAdjustTargetTemperatureMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageAdjustTargetTemperature, Version: Version, Body: body}
 }
 
 // SetTargetTemperature builds the set-target-temperature message (thermostat@1.0).
+//
+// Set the target temperature, or the lower and upper setpoints when the thermostat works to a range.
 func SetTargetTemperature(body models.ThermostatInterfaceSetTargetTemperatureMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetTargetTemperature, Version: Version, Body: body}
 }
 
 // SetThermostatMode builds the set-thermostat-mode message (thermostat@1.0).
+//
+// Set the thermostat's mode.
 func SetThermostatMode(body models.ThermostatInterfaceSetThermostatModeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetThermostatMode, Version: Version, Body: body}
 }
 
 // DecodeLowerSetpoint decodes the value of the lower-setpoint attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The lower temperature setpoint the thermostat holds when it works to a range, with its scale.
 func DecodeLowerSetpoint(value any) (models.ThermostatLowerSetpointAttribute, error) {
 	return capabilities.Decode[models.ThermostatLowerSetpointAttribute](value)
 }
 
 // DecodeTargetSetpoint decodes the value of the target-setpoint attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The temperature the thermostat is set to hold, with its scale.
 func DecodeTargetSetpoint(value any) (models.ThermostatTargetSetpointAttribute, error) {
 	return capabilities.Decode[models.ThermostatTargetSetpointAttribute](value)
 }
 
 // DecodeThermostatMode decodes the value of the thermostat-mode attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The mode the thermostat is in: heat, cool, auto, eco or off.
 func DecodeThermostatMode(value any) (models.ThermostatThermostatModeAttribute, error) {
 	return capabilities.Decode[models.ThermostatThermostatModeAttribute](value)
 }
 
 // DecodeUpperSetpoint decodes the value of the upper-setpoint attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The upper temperature setpoint the thermostat holds when it works to a range, with its scale.
 func DecodeUpperSetpoint(value any) (models.ThermostatUpperSetpointAttribute, error) {
 	return capabilities.Decode[models.ThermostatUpperSetpointAttribute](value)
 }

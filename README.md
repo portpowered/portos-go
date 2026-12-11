@@ -29,19 +29,21 @@ for ep, err := range client.ListEndpoints(ctx, nil) { // every page
 	fmt.Println(ep.ID, ep.Name.Value)
 }
 for ep, err := range client.QueryEndpoints(ctx, portos.Match("type", "LIGHT")) { ... }
-_, err = client.Control(ctx, portos.EndpointTarget(id), power.TurnOff())
+mr, err := client.Control(ctx, portos.EndpointTarget(id), power.TurnOff()) // POST /message-requests
+mr, err = client.WaitForResult(ctx, mr.ID) // long-polls until SUCCEEDED, PARTIALLY_SUCCEEDED or FAILED
 st, err := client.ReadAttribute(ctx, id, power.Namespace, power.AttributePower)
 on, err := power.DecodePower(st.Value)
 ```
 
-Every contract operation is a method on a service of `Client`, such as `client.Endpoints.Enumerate`,
-`client.EndpointSimulators.Upsert` or `client.Messages.Send`. Errors are `*portos.APIError` with
+Every contract operation is a method on a service of `Client`, such as `client.Endpoints.List`,
+`client.EndpointSimulators.Upsert` or `client.Messages.UpsertRequest`. Errors are `*portos.APIError` with
 `Code`, `Family`, `StatusCode` and `RequestID`. Use `portos.IsCode`, `portos.IsFamily` or `portos.IsStatus` to check them.
 
 ## Behaviour
 
 - **Retries:** idempotent requests retry on network errors and 429/502/503/504, with exponential backoff and jitter. Other requests retry only on 429/503 that carry `Retry-After`. A `Retry-After` longer than `RetryPolicy.MaxRetryAfter` returns the error instead of waiting.
-- **Idempotency keys:** writes (POST/PUT/PATCH/DELETE) send an `Idempotency-Key`, the same one on every retry of a call. To set your own, use `portos.WithIdempotencyKey(ctx, key)`.
+- **Idempotency keys:** writes (POST/PUT/PATCH/DELETE) send an `Idempotency-Key`, the same one on every retry of a call. To set your own, use `portos.WithIdempotencyKey(ctx, key)`, or pass an operation's `IdempotencyKey` param, which wins.
+- **Concurrency:** deletes and replaces take `If-Match` (the resource's `etag` field). `DeleteSimulator` and `DeleteSubscription` read it for you when you pass `""`. To read the headers of any response, such as `ETag`, use `portos.WithResponseHeader(ctx, &h)`.
 - **Timeouts and headers:** every call takes a `context.Context`; each attempt has its own timeout (`WithTimeout`, default 30 s). The `User-Agent` is `portos-go/<version> contract/<contract version>`.
 
 ## Models
@@ -57,8 +59,8 @@ Every contract operation is a method on a service of `Client`, such as `client.E
 ## Naming
 
 A method is its operationId in Pascal case, with the noun of the operation's tag removed:
-`enumerateEndpoints` → `Endpoints.Enumerate`, `endpointQuery` → `Endpoints.Query`,
-`addEndpointGroupMembers` → `EndpointGroups.AddMembers`, `sendMessage` → `Messages.Send`.
+`listEndpoints` → `Endpoints.List`, `endpointQuery` → `Endpoints.Query`,
+`upsertSimulator` → `EndpointSimulators.Upsert`, `getMessageRequest` → `Messages.GetRequest`.
 If removing the noun would leave nothing, or two methods would collide, the full name is kept.
 Paginated operations also have `<Method>All`, which returns an `iter.Seq2` over every page.
 Params structs are `<OperationId>Params`. A capability interface is the package

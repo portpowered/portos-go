@@ -18,10 +18,8 @@ type Services struct {
 	EndpointSimulators *EndpointSimulatorsService
 	// Endpoints holds the "Endpoints" operations.
 	Endpoints *EndpointsService
-	// Events holds the "Events" operations.
-	Events *EventsService
-	// Infrastructure holds the "Infrastructure" operations.
-	Infrastructure *InfrastructureService
+	// Media holds the "Media" operations.
+	Media *MediaService
 	// Messages holds the "Messages" operations.
 	Messages *MessagesService
 	// OAuthFlows holds the "OAuth flows" operations.
@@ -52,8 +50,7 @@ func NewServices(d Doer) Services {
 		EndpointGroups:      &EndpointGroupsService{doer: d},
 		EndpointSimulators:  &EndpointSimulatorsService{doer: d},
 		Endpoints:           &EndpointsService{doer: d},
-		Events:              &EventsService{doer: d},
-		Infrastructure:      &InfrastructureService{doer: d},
+		Media:               &MediaService{doer: d},
 		Messages:            &MessagesService{doer: d},
 		OAuthFlows:          &OAuthFlowsService{doer: d},
 		Plugins:             &PluginsService{doer: d},

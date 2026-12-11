@@ -26,6 +26,7 @@ var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: 
 const (
 	MessageAcknowledged         = "acknowledged"           // direction: out
 	MessageAttributeReport      = "attribute-report"       // direction: out
+	MessageBatchDispatchResults = "batch-dispatch-results" // direction: out
 	MessageBatchMessageDispatch = "batch-message-dispatch" // direction: in
 	MessageDeferredResponse     = "deferred-response"      // direction: out
 	MessageErrorDispatch        = "error-dispatch"         // direction: out
@@ -35,14 +36,14 @@ const (
 
 // BatchMessageDispatch builds the batch-message-dispatch message (control-routes-provider@1.0).
 //
-// Request to dispatch a batch of messages to a control route sent from port OS to the control routes provider
+// Request to dispatch a batch of messages to a control route sent from Port OS to the control routes provider
 func BatchMessageDispatch(body models.ControlRoutesProviderInterfaceBatchMessageDispatchMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageBatchMessageDispatch, Version: Version, Body: body}
 }
 
 // ReportAttributes builds the report-attributes message (control-routes-provider@1.0).
 //
-// Request to report attributes of a control route sent from port OS to the control routes provider
+// Request to report attributes of a control route sent from Port OS to the control routes provider
 func ReportAttributes(body models.ControlRoutesProviderInterfaceReportAttributesMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageReportAttributes, Version: Version, Body: body}
 }

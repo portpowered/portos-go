@@ -34,16 +34,22 @@ const (
 )
 
 // Lock builds the lock message (lock@1.0).
+//
+// Lock the lock.
 func Lock() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageLock, Version: Version, Body: models.LockInterfaceLockMessage{}}
 }
 
 // Unlock builds the unlock message (lock@1.0).
+//
+// Unlock the lock.
 func Unlock() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageUnlock, Version: Version, Body: models.LockInterfaceUnlockMessage{}}
 }
 
 // DecodeLockState decodes the value of the lock-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the lock is locked or unlocked.
 func DecodeLockState(value any) (models.LockLockStateAttribute, error) {
 	return capabilities.Decode[models.LockLockStateAttribute](value)
 }

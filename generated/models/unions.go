@@ -135,6 +135,38 @@ func CapabilityRequestMessageFromApplicationLauncherInterfaceStopApplicationMess
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsAssistantSessionInterfaceEndSessionMessageEnvelope decodes the value as the AssistantSessionInterfaceEndSessionMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsAssistantSessionInterfaceEndSessionMessageEnvelope() (AssistantSessionInterfaceEndSessionMessageEnvelope, error) {
+	var v AssistantSessionInterfaceEndSessionMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromAssistantSessionInterfaceEndSessionMessageEnvelope builds a CapabilityRequestMessage holding the AssistantSessionInterfaceEndSessionMessageEnvelope variant.
+func CapabilityRequestMessageFromAssistantSessionInterfaceEndSessionMessageEnvelope(v AssistantSessionInterfaceEndSessionMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsAssistantSessionInterfaceStartSessionMessageEnvelope decodes the value as the AssistantSessionInterfaceStartSessionMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsAssistantSessionInterfaceStartSessionMessageEnvelope() (AssistantSessionInterfaceStartSessionMessageEnvelope, error) {
+	var v AssistantSessionInterfaceStartSessionMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromAssistantSessionInterfaceStartSessionMessageEnvelope builds a CapabilityRequestMessage holding the AssistantSessionInterfaceStartSessionMessageEnvelope variant.
+func CapabilityRequestMessageFromAssistantSessionInterfaceStartSessionMessageEnvelope(v AssistantSessionInterfaceStartSessionMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsAuthorizationInterfaceRefreshTokensMessageEnvelope decodes the value as the AuthorizationInterfaceRefreshTokensMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsAuthorizationInterfaceRefreshTokensMessageEnvelope() (AuthorizationInterfaceRefreshTokensMessageEnvelope, error) {
 	var v AuthorizationInterfaceRefreshTokensMessageEnvelope
@@ -279,6 +311,22 @@ func CapabilityRequestMessageFromBrightnessInterfaceSetBrightnessMessageEnvelope
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsCalendarProviderInterfaceListCalendarsMessageEnvelope decodes the value as the CalendarProviderInterfaceListCalendarsMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsCalendarProviderInterfaceListCalendarsMessageEnvelope() (CalendarProviderInterfaceListCalendarsMessageEnvelope, error) {
+	var v CalendarProviderInterfaceListCalendarsMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromCalendarProviderInterfaceListCalendarsMessageEnvelope builds a CapabilityRequestMessage holding the CalendarProviderInterfaceListCalendarsMessageEnvelope variant.
+func CapabilityRequestMessageFromCalendarProviderInterfaceListCalendarsMessageEnvelope(v CalendarProviderInterfaceListCalendarsMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsCalendarProviderInterfaceListEventsMessageEnvelope decodes the value as the CalendarProviderInterfaceListEventsMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsCalendarProviderInterfaceListEventsMessageEnvelope() (CalendarProviderInterfaceListEventsMessageEnvelope, error) {
 	var v CalendarProviderInterfaceListEventsMessageEnvelope
@@ -311,15 +359,15 @@ func CapabilityRequestMessageFromCameraInterfaceGetEventImageMessageEnvelope(v C
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
-// AsCameraInterfacePtzControlMessageEnvelope decodes the value as the CameraInterfacePtzControlMessageEnvelope variant.
-func (u CapabilityRequestMessage) AsCameraInterfacePtzControlMessageEnvelope() (CameraInterfacePtzControlMessageEnvelope, error) {
-	var v CameraInterfacePtzControlMessageEnvelope
+// AsCameraInterfaceMovePtzMessageEnvelope decodes the value as the CameraInterfaceMovePtzMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsCameraInterfaceMovePtzMessageEnvelope() (CameraInterfaceMovePtzMessageEnvelope, error) {
+	var v CameraInterfaceMovePtzMessageEnvelope
 	err := json.Unmarshal(u.raw, &v)
 	return v, err
 }
 
-// CapabilityRequestMessageFromCameraInterfacePtzControlMessageEnvelope builds a CapabilityRequestMessage holding the CameraInterfacePtzControlMessageEnvelope variant.
-func CapabilityRequestMessageFromCameraInterfacePtzControlMessageEnvelope(v CameraInterfacePtzControlMessageEnvelope) (CapabilityRequestMessage, error) {
+// CapabilityRequestMessageFromCameraInterfaceMovePtzMessageEnvelope builds a CapabilityRequestMessage holding the CameraInterfaceMovePtzMessageEnvelope variant.
+func CapabilityRequestMessageFromCameraInterfaceMovePtzMessageEnvelope(v CameraInterfaceMovePtzMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -352,6 +400,38 @@ func (u CapabilityRequestMessage) AsCameraInterfaceStartStreamingMessageEnvelope
 
 // CapabilityRequestMessageFromCameraInterfaceStartStreamingMessageEnvelope builds a CapabilityRequestMessage holding the CameraInterfaceStartStreamingMessageEnvelope variant.
 func CapabilityRequestMessageFromCameraInterfaceStartStreamingMessageEnvelope(v CameraInterfaceStartStreamingMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsCameraInterfaceStepPtzMessageEnvelope decodes the value as the CameraInterfaceStepPtzMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsCameraInterfaceStepPtzMessageEnvelope() (CameraInterfaceStepPtzMessageEnvelope, error) {
+	var v CameraInterfaceStepPtzMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromCameraInterfaceStepPtzMessageEnvelope builds a CapabilityRequestMessage holding the CameraInterfaceStepPtzMessageEnvelope variant.
+func CapabilityRequestMessageFromCameraInterfaceStepPtzMessageEnvelope(v CameraInterfaceStepPtzMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsCameraInterfaceStopPtzMessageEnvelope decodes the value as the CameraInterfaceStopPtzMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsCameraInterfaceStopPtzMessageEnvelope() (CameraInterfaceStopPtzMessageEnvelope, error) {
+	var v CameraInterfaceStopPtzMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromCameraInterfaceStopPtzMessageEnvelope builds a CapabilityRequestMessage holding the CameraInterfaceStopPtzMessageEnvelope variant.
+func CapabilityRequestMessageFromCameraInterfaceStopPtzMessageEnvelope(v CameraInterfaceStopPtzMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -480,6 +560,22 @@ func (u CapabilityRequestMessage) AsColorTemperatureInterfaceSetColorTemperature
 
 // CapabilityRequestMessageFromColorTemperatureInterfaceSetColorTemperatureMessageEnvelope builds a CapabilityRequestMessage holding the ColorTemperatureInterfaceSetColorTemperatureMessageEnvelope variant.
 func CapabilityRequestMessageFromColorTemperatureInterfaceSetColorTemperatureMessageEnvelope(v ColorTemperatureInterfaceSetColorTemperatureMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope decodes the value as the ColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope() (ColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope, error) {
+	var v ColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope builds a CapabilityRequestMessage holding the ColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope variant.
+func CapabilityRequestMessageFromColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope(v ColorTemperatureInterfaceSetRelativeColorTemperatureMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -656,6 +752,22 @@ func (u CapabilityRequestMessage) AsEqualizerInterfaceSetModeMessageEnvelope() (
 
 // CapabilityRequestMessageFromEqualizerInterfaceSetModeMessageEnvelope builds a CapabilityRequestMessage holding the EqualizerInterfaceSetModeMessageEnvelope variant.
 func CapabilityRequestMessageFromEqualizerInterfaceSetModeMessageEnvelope(v EqualizerInterfaceSetModeMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsFacialExpressionInterfaceShowExpressionMessageEnvelope decodes the value as the FacialExpressionInterfaceShowExpressionMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsFacialExpressionInterfaceShowExpressionMessageEnvelope() (FacialExpressionInterfaceShowExpressionMessageEnvelope, error) {
+	var v FacialExpressionInterfaceShowExpressionMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromFacialExpressionInterfaceShowExpressionMessageEnvelope builds a CapabilityRequestMessage holding the FacialExpressionInterfaceShowExpressionMessageEnvelope variant.
+func CapabilityRequestMessageFromFacialExpressionInterfaceShowExpressionMessageEnvelope(v FacialExpressionInterfaceShowExpressionMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -871,6 +983,102 @@ func CapabilityRequestMessageFromFlowsInterfaceTerminateMessageEnvelope(v FlowsI
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsGenerativeUiInterfaceCloseSurfaceMessageEnvelope decodes the value as the GenerativeUiInterfaceCloseSurfaceMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsGenerativeUiInterfaceCloseSurfaceMessageEnvelope() (GenerativeUiInterfaceCloseSurfaceMessageEnvelope, error) {
+	var v GenerativeUiInterfaceCloseSurfaceMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromGenerativeUiInterfaceCloseSurfaceMessageEnvelope builds a CapabilityRequestMessage holding the GenerativeUiInterfaceCloseSurfaceMessageEnvelope variant.
+func CapabilityRequestMessageFromGenerativeUiInterfaceCloseSurfaceMessageEnvelope(v GenerativeUiInterfaceCloseSurfaceMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsGenerativeUiInterfaceGetComponentsMessageEnvelope decodes the value as the GenerativeUiInterfaceGetComponentsMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsGenerativeUiInterfaceGetComponentsMessageEnvelope() (GenerativeUiInterfaceGetComponentsMessageEnvelope, error) {
+	var v GenerativeUiInterfaceGetComponentsMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromGenerativeUiInterfaceGetComponentsMessageEnvelope builds a CapabilityRequestMessage holding the GenerativeUiInterfaceGetComponentsMessageEnvelope variant.
+func CapabilityRequestMessageFromGenerativeUiInterfaceGetComponentsMessageEnvelope(v GenerativeUiInterfaceGetComponentsMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsGenerativeUiInterfaceGetSurfaceMessageEnvelope decodes the value as the GenerativeUiInterfaceGetSurfaceMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsGenerativeUiInterfaceGetSurfaceMessageEnvelope() (GenerativeUiInterfaceGetSurfaceMessageEnvelope, error) {
+	var v GenerativeUiInterfaceGetSurfaceMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromGenerativeUiInterfaceGetSurfaceMessageEnvelope builds a CapabilityRequestMessage holding the GenerativeUiInterfaceGetSurfaceMessageEnvelope variant.
+func CapabilityRequestMessageFromGenerativeUiInterfaceGetSurfaceMessageEnvelope(v GenerativeUiInterfaceGetSurfaceMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsGenerativeUiInterfaceShowSurfaceMessageEnvelope decodes the value as the GenerativeUiInterfaceShowSurfaceMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsGenerativeUiInterfaceShowSurfaceMessageEnvelope() (GenerativeUiInterfaceShowSurfaceMessageEnvelope, error) {
+	var v GenerativeUiInterfaceShowSurfaceMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromGenerativeUiInterfaceShowSurfaceMessageEnvelope builds a CapabilityRequestMessage holding the GenerativeUiInterfaceShowSurfaceMessageEnvelope variant.
+func CapabilityRequestMessageFromGenerativeUiInterfaceShowSurfaceMessageEnvelope(v GenerativeUiInterfaceShowSurfaceMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsGenerativeUiInterfaceUpdateSurfaceMessageEnvelope decodes the value as the GenerativeUiInterfaceUpdateSurfaceMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsGenerativeUiInterfaceUpdateSurfaceMessageEnvelope() (GenerativeUiInterfaceUpdateSurfaceMessageEnvelope, error) {
+	var v GenerativeUiInterfaceUpdateSurfaceMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromGenerativeUiInterfaceUpdateSurfaceMessageEnvelope builds a CapabilityRequestMessage holding the GenerativeUiInterfaceUpdateSurfaceMessageEnvelope variant.
+func CapabilityRequestMessageFromGenerativeUiInterfaceUpdateSurfaceMessageEnvelope(v GenerativeUiInterfaceUpdateSurfaceMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsImageGenerationInterfaceGenerateImageMessageEnvelope decodes the value as the ImageGenerationInterfaceGenerateImageMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsImageGenerationInterfaceGenerateImageMessageEnvelope() (ImageGenerationInterfaceGenerateImageMessageEnvelope, error) {
+	var v ImageGenerationInterfaceGenerateImageMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromImageGenerationInterfaceGenerateImageMessageEnvelope builds a CapabilityRequestMessage holding the ImageGenerationInterfaceGenerateImageMessageEnvelope variant.
+func CapabilityRequestMessageFromImageGenerationInterfaceGenerateImageMessageEnvelope(v ImageGenerationInterfaceGenerateImageMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsInputInterfaceNavigateInputMessageEnvelope decodes the value as the InputInterfaceNavigateInputMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsInputInterfaceNavigateInputMessageEnvelope() (InputInterfaceNavigateInputMessageEnvelope, error) {
 	var v InputInterfaceNavigateInputMessageEnvelope
@@ -960,6 +1168,22 @@ func (u CapabilityRequestMessage) AsLockInterfaceUnlockMessageEnvelope() (LockIn
 
 // CapabilityRequestMessageFromLockInterfaceUnlockMessageEnvelope builds a CapabilityRequestMessage holding the LockInterfaceUnlockMessageEnvelope variant.
 func CapabilityRequestMessageFromLockInterfaceUnlockMessageEnvelope(v LockInterfaceUnlockMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsMediaPlayerInterfaceAddImagesMessageEnvelope decodes the value as the MediaPlayerInterfaceAddImagesMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsMediaPlayerInterfaceAddImagesMessageEnvelope() (MediaPlayerInterfaceAddImagesMessageEnvelope, error) {
+	var v MediaPlayerInterfaceAddImagesMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromMediaPlayerInterfaceAddImagesMessageEnvelope builds a CapabilityRequestMessage holding the MediaPlayerInterfaceAddImagesMessageEnvelope variant.
+func CapabilityRequestMessageFromMediaPlayerInterfaceAddImagesMessageEnvelope(v MediaPlayerInterfaceAddImagesMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -1079,6 +1303,22 @@ func CapabilityRequestMessageFromMediaPlayerInterfacePlayUriMessageEnvelope(v Me
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsMediaPlayerInterfacePlayVideoMessageEnvelope decodes the value as the MediaPlayerInterfacePlayVideoMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsMediaPlayerInterfacePlayVideoMessageEnvelope() (MediaPlayerInterfacePlayVideoMessageEnvelope, error) {
+	var v MediaPlayerInterfacePlayVideoMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromMediaPlayerInterfacePlayVideoMessageEnvelope builds a CapabilityRequestMessage holding the MediaPlayerInterfacePlayVideoMessageEnvelope variant.
+func CapabilityRequestMessageFromMediaPlayerInterfacePlayVideoMessageEnvelope(v MediaPlayerInterfacePlayVideoMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsMediaPlayerInterfacePreviousMessageEnvelope decodes the value as the MediaPlayerInterfacePreviousMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsMediaPlayerInterfacePreviousMessageEnvelope() (MediaPlayerInterfacePreviousMessageEnvelope, error) {
 	var v MediaPlayerInterfacePreviousMessageEnvelope
@@ -1088,6 +1328,22 @@ func (u CapabilityRequestMessage) AsMediaPlayerInterfacePreviousMessageEnvelope(
 
 // CapabilityRequestMessageFromMediaPlayerInterfacePreviousMessageEnvelope builds a CapabilityRequestMessage holding the MediaPlayerInterfacePreviousMessageEnvelope variant.
 func CapabilityRequestMessageFromMediaPlayerInterfacePreviousMessageEnvelope(v MediaPlayerInterfacePreviousMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsMediaPlayerInterfaceRemoveImagesMessageEnvelope decodes the value as the MediaPlayerInterfaceRemoveImagesMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsMediaPlayerInterfaceRemoveImagesMessageEnvelope() (MediaPlayerInterfaceRemoveImagesMessageEnvelope, error) {
+	var v MediaPlayerInterfaceRemoveImagesMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromMediaPlayerInterfaceRemoveImagesMessageEnvelope builds a CapabilityRequestMessage holding the MediaPlayerInterfaceRemoveImagesMessageEnvelope variant.
+func CapabilityRequestMessageFromMediaPlayerInterfaceRemoveImagesMessageEnvelope(v MediaPlayerInterfaceRemoveImagesMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -1136,6 +1392,22 @@ func (u CapabilityRequestMessage) AsMediaPlayerInterfaceSeekMessageEnvelope() (M
 
 // CapabilityRequestMessageFromMediaPlayerInterfaceSeekMessageEnvelope builds a CapabilityRequestMessage holding the MediaPlayerInterfaceSeekMessageEnvelope variant.
 func CapabilityRequestMessageFromMediaPlayerInterfaceSeekMessageEnvelope(v MediaPlayerInterfaceSeekMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsMediaPlayerInterfaceShowImagesMessageEnvelope decodes the value as the MediaPlayerInterfaceShowImagesMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsMediaPlayerInterfaceShowImagesMessageEnvelope() (MediaPlayerInterfaceShowImagesMessageEnvelope, error) {
+	var v MediaPlayerInterfaceShowImagesMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromMediaPlayerInterfaceShowImagesMessageEnvelope builds a CapabilityRequestMessage holding the MediaPlayerInterfaceShowImagesMessageEnvelope variant.
+func CapabilityRequestMessageFromMediaPlayerInterfaceShowImagesMessageEnvelope(v MediaPlayerInterfaceShowImagesMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -1367,6 +1639,54 @@ func CapabilityRequestMessageFromMediaPlaylistInterfaceUnfollowPlaylistMessageEn
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsMediaQueueInterfaceAddToQueueMessageEnvelope decodes the value as the MediaQueueInterfaceAddToQueueMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsMediaQueueInterfaceAddToQueueMessageEnvelope() (MediaQueueInterfaceAddToQueueMessageEnvelope, error) {
+	var v MediaQueueInterfaceAddToQueueMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromMediaQueueInterfaceAddToQueueMessageEnvelope builds a CapabilityRequestMessage holding the MediaQueueInterfaceAddToQueueMessageEnvelope variant.
+func CapabilityRequestMessageFromMediaQueueInterfaceAddToQueueMessageEnvelope(v MediaQueueInterfaceAddToQueueMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsMediaQueueInterfaceGetQueueMessageEnvelope decodes the value as the MediaQueueInterfaceGetQueueMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsMediaQueueInterfaceGetQueueMessageEnvelope() (MediaQueueInterfaceGetQueueMessageEnvelope, error) {
+	var v MediaQueueInterfaceGetQueueMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromMediaQueueInterfaceGetQueueMessageEnvelope builds a CapabilityRequestMessage holding the MediaQueueInterfaceGetQueueMessageEnvelope variant.
+func CapabilityRequestMessageFromMediaQueueInterfaceGetQueueMessageEnvelope(v MediaQueueInterfaceGetQueueMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsMediaQueueInterfacePlayQueueMessageEnvelope decodes the value as the MediaQueueInterfacePlayQueueMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsMediaQueueInterfacePlayQueueMessageEnvelope() (MediaQueueInterfacePlayQueueMessageEnvelope, error) {
+	var v MediaQueueInterfacePlayQueueMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromMediaQueueInterfacePlayQueueMessageEnvelope builds a CapabilityRequestMessage holding the MediaQueueInterfacePlayQueueMessageEnvelope variant.
+func CapabilityRequestMessageFromMediaQueueInterfacePlayQueueMessageEnvelope(v MediaQueueInterfacePlayQueueMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsMediaSearchInterfaceGetMediaMessageEnvelope decodes the value as the MediaSearchInterfaceGetMediaMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsMediaSearchInterfaceGetMediaMessageEnvelope() (MediaSearchInterfaceGetMediaMessageEnvelope, error) {
 	var v MediaSearchInterfaceGetMediaMessageEnvelope
@@ -1392,6 +1712,86 @@ func (u CapabilityRequestMessage) AsMediaSearchInterfaceSearchMediaMessageEnvelo
 
 // CapabilityRequestMessageFromMediaSearchInterfaceSearchMediaMessageEnvelope builds a CapabilityRequestMessage holding the MediaSearchInterfaceSearchMediaMessageEnvelope variant.
 func CapabilityRequestMessageFromMediaSearchInterfaceSearchMediaMessageEnvelope(v MediaSearchInterfaceSearchMediaMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsModelCatalogInterfaceQueryModelsMessageEnvelope decodes the value as the ModelCatalogInterfaceQueryModelsMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsModelCatalogInterfaceQueryModelsMessageEnvelope() (ModelCatalogInterfaceQueryModelsMessageEnvelope, error) {
+	var v ModelCatalogInterfaceQueryModelsMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromModelCatalogInterfaceQueryModelsMessageEnvelope builds a CapabilityRequestMessage holding the ModelCatalogInterfaceQueryModelsMessageEnvelope variant.
+func CapabilityRequestMessageFromModelCatalogInterfaceQueryModelsMessageEnvelope(v ModelCatalogInterfaceQueryModelsMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsMusicGenerationInterfaceGenerateMusicMessageEnvelope decodes the value as the MusicGenerationInterfaceGenerateMusicMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsMusicGenerationInterfaceGenerateMusicMessageEnvelope() (MusicGenerationInterfaceGenerateMusicMessageEnvelope, error) {
+	var v MusicGenerationInterfaceGenerateMusicMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromMusicGenerationInterfaceGenerateMusicMessageEnvelope builds a CapabilityRequestMessage holding the MusicGenerationInterfaceGenerateMusicMessageEnvelope variant.
+func CapabilityRequestMessageFromMusicGenerationInterfaceGenerateMusicMessageEnvelope(v MusicGenerationInterfaceGenerateMusicMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsNotesProviderInterfaceGetNoteMessageEnvelope decodes the value as the NotesProviderInterfaceGetNoteMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsNotesProviderInterfaceGetNoteMessageEnvelope() (NotesProviderInterfaceGetNoteMessageEnvelope, error) {
+	var v NotesProviderInterfaceGetNoteMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromNotesProviderInterfaceGetNoteMessageEnvelope builds a CapabilityRequestMessage holding the NotesProviderInterfaceGetNoteMessageEnvelope variant.
+func CapabilityRequestMessageFromNotesProviderInterfaceGetNoteMessageEnvelope(v NotesProviderInterfaceGetNoteMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsNotesProviderInterfaceListNoteFoldersMessageEnvelope decodes the value as the NotesProviderInterfaceListNoteFoldersMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsNotesProviderInterfaceListNoteFoldersMessageEnvelope() (NotesProviderInterfaceListNoteFoldersMessageEnvelope, error) {
+	var v NotesProviderInterfaceListNoteFoldersMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromNotesProviderInterfaceListNoteFoldersMessageEnvelope builds a CapabilityRequestMessage holding the NotesProviderInterfaceListNoteFoldersMessageEnvelope variant.
+func CapabilityRequestMessageFromNotesProviderInterfaceListNoteFoldersMessageEnvelope(v NotesProviderInterfaceListNoteFoldersMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsNotesProviderInterfaceListNotesMessageEnvelope decodes the value as the NotesProviderInterfaceListNotesMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsNotesProviderInterfaceListNotesMessageEnvelope() (NotesProviderInterfaceListNotesMessageEnvelope, error) {
+	var v NotesProviderInterfaceListNotesMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromNotesProviderInterfaceListNotesMessageEnvelope builds a CapabilityRequestMessage holding the NotesProviderInterfaceListNotesMessageEnvelope variant.
+func CapabilityRequestMessageFromNotesProviderInterfaceListNotesMessageEnvelope(v NotesProviderInterfaceListNotesMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -1431,6 +1831,38 @@ func CapabilityRequestMessageFromNotificationInterfaceNotificationTriggerMessage
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsOvenInterfaceSetTargetTemperatureMessageEnvelope decodes the value as the OvenInterfaceSetTargetTemperatureMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsOvenInterfaceSetTargetTemperatureMessageEnvelope() (OvenInterfaceSetTargetTemperatureMessageEnvelope, error) {
+	var v OvenInterfaceSetTargetTemperatureMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromOvenInterfaceSetTargetTemperatureMessageEnvelope builds a CapabilityRequestMessage holding the OvenInterfaceSetTargetTemperatureMessageEnvelope variant.
+func CapabilityRequestMessageFromOvenInterfaceSetTargetTemperatureMessageEnvelope(v OvenInterfaceSetTargetTemperatureMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsOvenInterfaceStopMessageEnvelope decodes the value as the OvenInterfaceStopMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsOvenInterfaceStopMessageEnvelope() (OvenInterfaceStopMessageEnvelope, error) {
+	var v OvenInterfaceStopMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromOvenInterfaceStopMessageEnvelope builds a CapabilityRequestMessage holding the OvenInterfaceStopMessageEnvelope variant.
+func CapabilityRequestMessageFromOvenInterfaceStopMessageEnvelope(v OvenInterfaceStopMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsPercentageInterfaceAdjustPercentageMessageEnvelope decodes the value as the PercentageInterfaceAdjustPercentageMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsPercentageInterfaceAdjustPercentageMessageEnvelope() (PercentageInterfaceAdjustPercentageMessageEnvelope, error) {
 	var v PercentageInterfaceAdjustPercentageMessageEnvelope
@@ -1456,6 +1888,38 @@ func (u CapabilityRequestMessage) AsPercentageInterfaceSetPercentageMessageEnvel
 
 // CapabilityRequestMessageFromPercentageInterfaceSetPercentageMessageEnvelope builds a CapabilityRequestMessage holding the PercentageInterfaceSetPercentageMessageEnvelope variant.
 func CapabilityRequestMessageFromPercentageInterfaceSetPercentageMessageEnvelope(v PercentageInterfaceSetPercentageMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsPetFeederInterfaceSetCallRepetitionsMessageEnvelope decodes the value as the PetFeederInterfaceSetCallRepetitionsMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsPetFeederInterfaceSetCallRepetitionsMessageEnvelope() (PetFeederInterfaceSetCallRepetitionsMessageEnvelope, error) {
+	var v PetFeederInterfaceSetCallRepetitionsMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromPetFeederInterfaceSetCallRepetitionsMessageEnvelope builds a CapabilityRequestMessage holding the PetFeederInterfaceSetCallRepetitionsMessageEnvelope variant.
+func CapabilityRequestMessageFromPetFeederInterfaceSetCallRepetitionsMessageEnvelope(v PetFeederInterfaceSetCallRepetitionsMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsPetFeederInterfaceSetSlowFeedMessageEnvelope decodes the value as the PetFeederInterfaceSetSlowFeedMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsPetFeederInterfaceSetSlowFeedMessageEnvelope() (PetFeederInterfaceSetSlowFeedMessageEnvelope, error) {
+	var v PetFeederInterfaceSetSlowFeedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromPetFeederInterfaceSetSlowFeedMessageEnvelope builds a CapabilityRequestMessage holding the PetFeederInterfaceSetSlowFeedMessageEnvelope variant.
+func CapabilityRequestMessageFromPetFeederInterfaceSetSlowFeedMessageEnvelope(v PetFeederInterfaceSetSlowFeedMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -1552,6 +2016,54 @@ func (u CapabilityRequestMessage) AsPowerLevelInterfaceSetPowerLevelMessageEnvel
 
 // CapabilityRequestMessageFromPowerLevelInterfaceSetPowerLevelMessageEnvelope builds a CapabilityRequestMessage holding the PowerLevelInterfaceSetPowerLevelMessageEnvelope variant.
 func CapabilityRequestMessageFromPowerLevelInterfaceSetPowerLevelMessageEnvelope(v PowerLevelInterfaceSetPowerLevelMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsPrinterInterfaceCancelJobMessageEnvelope decodes the value as the PrinterInterfaceCancelJobMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsPrinterInterfaceCancelJobMessageEnvelope() (PrinterInterfaceCancelJobMessageEnvelope, error) {
+	var v PrinterInterfaceCancelJobMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromPrinterInterfaceCancelJobMessageEnvelope builds a CapabilityRequestMessage holding the PrinterInterfaceCancelJobMessageEnvelope variant.
+func CapabilityRequestMessageFromPrinterInterfaceCancelJobMessageEnvelope(v PrinterInterfaceCancelJobMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsPrinterInterfaceGetJobMessageEnvelope decodes the value as the PrinterInterfaceGetJobMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsPrinterInterfaceGetJobMessageEnvelope() (PrinterInterfaceGetJobMessageEnvelope, error) {
+	var v PrinterInterfaceGetJobMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromPrinterInterfaceGetJobMessageEnvelope builds a CapabilityRequestMessage holding the PrinterInterfaceGetJobMessageEnvelope variant.
+func CapabilityRequestMessageFromPrinterInterfaceGetJobMessageEnvelope(v PrinterInterfaceGetJobMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsPrinterInterfacePrintDocumentMessageEnvelope decodes the value as the PrinterInterfacePrintDocumentMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsPrinterInterfacePrintDocumentMessageEnvelope() (PrinterInterfacePrintDocumentMessageEnvelope, error) {
+	var v PrinterInterfacePrintDocumentMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromPrinterInterfacePrintDocumentMessageEnvelope builds a CapabilityRequestMessage holding the PrinterInterfacePrintDocumentMessageEnvelope variant.
+func CapabilityRequestMessageFromPrinterInterfacePrintDocumentMessageEnvelope(v PrinterInterfacePrintDocumentMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -1767,22 +2279,6 @@ func CapabilityRequestMessageFromRemoteControlInterfaceStopSessionMessageEnvelop
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
-// AsRemoteControlInterfaceUnaryMoveMessageEnvelope decodes the value as the RemoteControlInterfaceUnaryMoveMessageEnvelope variant.
-func (u CapabilityRequestMessage) AsRemoteControlInterfaceUnaryMoveMessageEnvelope() (RemoteControlInterfaceUnaryMoveMessageEnvelope, error) {
-	var v RemoteControlInterfaceUnaryMoveMessageEnvelope
-	err := json.Unmarshal(u.raw, &v)
-	return v, err
-}
-
-// CapabilityRequestMessageFromRemoteControlInterfaceUnaryMoveMessageEnvelope builds a CapabilityRequestMessage holding the RemoteControlInterfaceUnaryMoveMessageEnvelope variant.
-func CapabilityRequestMessageFromRemoteControlInterfaceUnaryMoveMessageEnvelope(v RemoteControlInterfaceUnaryMoveMessageEnvelope) (CapabilityRequestMessage, error) {
-	raw, err := json.Marshal(v)
-	if err != nil {
-		return CapabilityRequestMessage{}, err
-	}
-	return CapabilityRequestMessage{raw: raw}, nil
-}
-
 // AsRoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope decodes the value as the RoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsRoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope() (RoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope, error) {
 	var v RoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope
@@ -1792,6 +2288,22 @@ func (u CapabilityRequestMessage) AsRoboticVacuumCleanerInterfaceCleanRoomMessag
 
 // CapabilityRequestMessageFromRoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope builds a CapabilityRequestMessage holding the RoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope variant.
 func CapabilityRequestMessageFromRoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope(v RoboticVacuumCleanerInterfaceCleanRoomMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsRoboticVacuumCleanerInterfaceGoToPointMessageEnvelope decodes the value as the RoboticVacuumCleanerInterfaceGoToPointMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsRoboticVacuumCleanerInterfaceGoToPointMessageEnvelope() (RoboticVacuumCleanerInterfaceGoToPointMessageEnvelope, error) {
+	var v RoboticVacuumCleanerInterfaceGoToPointMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromRoboticVacuumCleanerInterfaceGoToPointMessageEnvelope builds a CapabilityRequestMessage holding the RoboticVacuumCleanerInterfaceGoToPointMessageEnvelope variant.
+func CapabilityRequestMessageFromRoboticVacuumCleanerInterfaceGoToPointMessageEnvelope(v RoboticVacuumCleanerInterfaceGoToPointMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -1943,6 +2455,22 @@ func CapabilityRequestMessageFromRouteDiscoveryInterfaceSetGroupRouteNameMessage
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsRtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope decodes the value as the RtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsRtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope() (RtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope, error) {
+	var v RtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromRtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope builds a CapabilityRequestMessage holding the RtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope variant.
+func CapabilityRequestMessageFromRtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope(v RtcSessionInterfaceCompleteSessionWithAnswerMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsRtcSessionInterfaceDisconnectSessionMessageEnvelope decodes the value as the RtcSessionInterfaceDisconnectSessionMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsRtcSessionInterfaceDisconnectSessionMessageEnvelope() (RtcSessionInterfaceDisconnectSessionMessageEnvelope, error) {
 	var v RtcSessionInterfaceDisconnectSessionMessageEnvelope
@@ -1959,6 +2487,22 @@ func CapabilityRequestMessageFromRtcSessionInterfaceDisconnectSessionMessageEnve
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsRtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope decodes the value as the RtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsRtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope() (RtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope, error) {
+	var v RtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromRtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope builds a CapabilityRequestMessage holding the RtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope variant.
+func CapabilityRequestMessageFromRtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope(v RtcSessionInterfaceInitiateSessionForAnswerMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsRtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope decodes the value as the RtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsRtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope() (RtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope, error) {
 	var v RtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope
@@ -1968,6 +2512,86 @@ func (u CapabilityRequestMessage) AsRtcSessionInterfaceInitiateSessionWithOfferM
 
 // CapabilityRequestMessageFromRtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope builds a CapabilityRequestMessage holding the RtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope variant.
 func CapabilityRequestMessageFromRtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope(v RtcSessionInterfaceInitiateSessionWithOfferMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsRtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope decodes the value as the RtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsRtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope() (RtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope, error) {
+	var v RtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromRtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope builds a CapabilityRequestMessage holding the RtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope variant.
+func CapabilityRequestMessageFromRtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope(v RtcViewerInterfaceCompleteViewingWithAnswerMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsRtcViewerInterfaceSendViewingDataMessageEnvelope decodes the value as the RtcViewerInterfaceSendViewingDataMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsRtcViewerInterfaceSendViewingDataMessageEnvelope() (RtcViewerInterfaceSendViewingDataMessageEnvelope, error) {
+	var v RtcViewerInterfaceSendViewingDataMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromRtcViewerInterfaceSendViewingDataMessageEnvelope builds a CapabilityRequestMessage holding the RtcViewerInterfaceSendViewingDataMessageEnvelope variant.
+func CapabilityRequestMessageFromRtcViewerInterfaceSendViewingDataMessageEnvelope(v RtcViewerInterfaceSendViewingDataMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsRtcViewerInterfaceStopViewingMessageEnvelope decodes the value as the RtcViewerInterfaceStopViewingMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsRtcViewerInterfaceStopViewingMessageEnvelope() (RtcViewerInterfaceStopViewingMessageEnvelope, error) {
+	var v RtcViewerInterfaceStopViewingMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromRtcViewerInterfaceStopViewingMessageEnvelope builds a CapabilityRequestMessage holding the RtcViewerInterfaceStopViewingMessageEnvelope variant.
+func CapabilityRequestMessageFromRtcViewerInterfaceStopViewingMessageEnvelope(v RtcViewerInterfaceStopViewingMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsRtcViewerInterfaceViewSessionForAnswerMessageEnvelope decodes the value as the RtcViewerInterfaceViewSessionForAnswerMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsRtcViewerInterfaceViewSessionForAnswerMessageEnvelope() (RtcViewerInterfaceViewSessionForAnswerMessageEnvelope, error) {
+	var v RtcViewerInterfaceViewSessionForAnswerMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromRtcViewerInterfaceViewSessionForAnswerMessageEnvelope builds a CapabilityRequestMessage holding the RtcViewerInterfaceViewSessionForAnswerMessageEnvelope variant.
+func CapabilityRequestMessageFromRtcViewerInterfaceViewSessionForAnswerMessageEnvelope(v RtcViewerInterfaceViewSessionForAnswerMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsRtcViewerInterfaceViewSessionWithOfferMessageEnvelope decodes the value as the RtcViewerInterfaceViewSessionWithOfferMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsRtcViewerInterfaceViewSessionWithOfferMessageEnvelope() (RtcViewerInterfaceViewSessionWithOfferMessageEnvelope, error) {
+	var v RtcViewerInterfaceViewSessionWithOfferMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromRtcViewerInterfaceViewSessionWithOfferMessageEnvelope builds a CapabilityRequestMessage holding the RtcViewerInterfaceViewSessionWithOfferMessageEnvelope variant.
+func CapabilityRequestMessageFromRtcViewerInterfaceViewSessionWithOfferMessageEnvelope(v RtcViewerInterfaceViewSessionWithOfferMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -2023,6 +2647,22 @@ func CapabilityRequestMessageFromSceneInterfaceActivateMessageEnvelope(v SceneIn
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsSceneInterfaceCreateSceneMessageEnvelope decodes the value as the SceneInterfaceCreateSceneMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsSceneInterfaceCreateSceneMessageEnvelope() (SceneInterfaceCreateSceneMessageEnvelope, error) {
+	var v SceneInterfaceCreateSceneMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromSceneInterfaceCreateSceneMessageEnvelope builds a CapabilityRequestMessage holding the SceneInterfaceCreateSceneMessageEnvelope variant.
+func CapabilityRequestMessageFromSceneInterfaceCreateSceneMessageEnvelope(v SceneInterfaceCreateSceneMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsSceneInterfaceDeactivateMessageEnvelope decodes the value as the SceneInterfaceDeactivateMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsSceneInterfaceDeactivateMessageEnvelope() (SceneInterfaceDeactivateMessageEnvelope, error) {
 	var v SceneInterfaceDeactivateMessageEnvelope
@@ -2032,6 +2672,22 @@ func (u CapabilityRequestMessage) AsSceneInterfaceDeactivateMessageEnvelope() (S
 
 // CapabilityRequestMessageFromSceneInterfaceDeactivateMessageEnvelope builds a CapabilityRequestMessage holding the SceneInterfaceDeactivateMessageEnvelope variant.
 func CapabilityRequestMessageFromSceneInterfaceDeactivateMessageEnvelope(v SceneInterfaceDeactivateMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsSceneInterfaceDeleteSceneMessageEnvelope decodes the value as the SceneInterfaceDeleteSceneMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsSceneInterfaceDeleteSceneMessageEnvelope() (SceneInterfaceDeleteSceneMessageEnvelope, error) {
+	var v SceneInterfaceDeleteSceneMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromSceneInterfaceDeleteSceneMessageEnvelope builds a CapabilityRequestMessage holding the SceneInterfaceDeleteSceneMessageEnvelope variant.
+func CapabilityRequestMessageFromSceneInterfaceDeleteSceneMessageEnvelope(v SceneInterfaceDeleteSceneMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -2247,6 +2903,70 @@ func CapabilityRequestMessageFromSpeechSynthesizerInterfaceSpeakMessageEnvelope(
 	return CapabilityRequestMessage{raw: raw}, nil
 }
 
+// AsSpeechToSpeechInterfaceConvertSpeechMessageEnvelope decodes the value as the SpeechToSpeechInterfaceConvertSpeechMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsSpeechToSpeechInterfaceConvertSpeechMessageEnvelope() (SpeechToSpeechInterfaceConvertSpeechMessageEnvelope, error) {
+	var v SpeechToSpeechInterfaceConvertSpeechMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromSpeechToSpeechInterfaceConvertSpeechMessageEnvelope builds a CapabilityRequestMessage holding the SpeechToSpeechInterfaceConvertSpeechMessageEnvelope variant.
+func CapabilityRequestMessageFromSpeechToSpeechInterfaceConvertSpeechMessageEnvelope(v SpeechToSpeechInterfaceConvertSpeechMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsSystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope decodes the value as the SystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsSystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope() (SystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope, error) {
+	var v SystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromSystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope builds a CapabilityRequestMessage holding the SystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope variant.
+func CapabilityRequestMessageFromSystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope(v SystemCommandsInterfaceAuthLinkDisconnectMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsSystemCommandsInterfaceAuthLinkRefreshMessageEnvelope decodes the value as the SystemCommandsInterfaceAuthLinkRefreshMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsSystemCommandsInterfaceAuthLinkRefreshMessageEnvelope() (SystemCommandsInterfaceAuthLinkRefreshMessageEnvelope, error) {
+	var v SystemCommandsInterfaceAuthLinkRefreshMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromSystemCommandsInterfaceAuthLinkRefreshMessageEnvelope builds a CapabilityRequestMessage holding the SystemCommandsInterfaceAuthLinkRefreshMessageEnvelope variant.
+func CapabilityRequestMessageFromSystemCommandsInterfaceAuthLinkRefreshMessageEnvelope(v SystemCommandsInterfaceAuthLinkRefreshMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsSystemCommandsInterfaceGatewayPushMessageEnvelope decodes the value as the SystemCommandsInterfaceGatewayPushMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsSystemCommandsInterfaceGatewayPushMessageEnvelope() (SystemCommandsInterfaceGatewayPushMessageEnvelope, error) {
+	var v SystemCommandsInterfaceGatewayPushMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromSystemCommandsInterfaceGatewayPushMessageEnvelope builds a CapabilityRequestMessage holding the SystemCommandsInterfaceGatewayPushMessageEnvelope variant.
+func CapabilityRequestMessageFromSystemCommandsInterfaceGatewayPushMessageEnvelope(v SystemCommandsInterfaceGatewayPushMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
 // AsTextInterfaceTextMessageEnvelope decodes the value as the TextInterfaceTextMessageEnvelope variant.
 func (u CapabilityRequestMessage) AsTextInterfaceTextMessageEnvelope() (TextInterfaceTextMessageEnvelope, error) {
 	var v TextInterfaceTextMessageEnvelope
@@ -2304,6 +3024,22 @@ func (u CapabilityRequestMessage) AsThermostatInterfaceSetThermostatModeMessageE
 
 // CapabilityRequestMessageFromThermostatInterfaceSetThermostatModeMessageEnvelope builds a CapabilityRequestMessage holding the ThermostatInterfaceSetThermostatModeMessageEnvelope variant.
 func CapabilityRequestMessageFromThermostatInterfaceSetThermostatModeMessageEnvelope(v ThermostatInterfaceSetThermostatModeMessageEnvelope) (CapabilityRequestMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityRequestMessage{}, err
+	}
+	return CapabilityRequestMessage{raw: raw}, nil
+}
+
+// AsTouchInputInterfaceTapMessageEnvelope decodes the value as the TouchInputInterfaceTapMessageEnvelope variant.
+func (u CapabilityRequestMessage) AsTouchInputInterfaceTapMessageEnvelope() (TouchInputInterfaceTapMessageEnvelope, error) {
+	var v TouchInputInterfaceTapMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityRequestMessageFromTouchInputInterfaceTapMessageEnvelope builds a CapabilityRequestMessage holding the TouchInputInterfaceTapMessageEnvelope variant.
+func CapabilityRequestMessageFromTouchInputInterfaceTapMessageEnvelope(v TouchInputInterfaceTapMessageEnvelope) (CapabilityRequestMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityRequestMessage{}, err
@@ -2407,6 +3143,54 @@ func (u *CapabilityResponseMessage) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// AsAssistantSessionInterfaceEndSessionResponseMessageEnvelope decodes the value as the AssistantSessionInterfaceEndSessionResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsAssistantSessionInterfaceEndSessionResponseMessageEnvelope() (AssistantSessionInterfaceEndSessionResponseMessageEnvelope, error) {
+	var v AssistantSessionInterfaceEndSessionResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromAssistantSessionInterfaceEndSessionResponseMessageEnvelope builds a CapabilityResponseMessage holding the AssistantSessionInterfaceEndSessionResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromAssistantSessionInterfaceEndSessionResponseMessageEnvelope(v AssistantSessionInterfaceEndSessionResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsAssistantSessionInterfaceSessionEndedMessageEnvelope decodes the value as the AssistantSessionInterfaceSessionEndedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsAssistantSessionInterfaceSessionEndedMessageEnvelope() (AssistantSessionInterfaceSessionEndedMessageEnvelope, error) {
+	var v AssistantSessionInterfaceSessionEndedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromAssistantSessionInterfaceSessionEndedMessageEnvelope builds a CapabilityResponseMessage holding the AssistantSessionInterfaceSessionEndedMessageEnvelope variant.
+func CapabilityResponseMessageFromAssistantSessionInterfaceSessionEndedMessageEnvelope(v AssistantSessionInterfaceSessionEndedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsAssistantSessionInterfaceStartSessionResponseMessageEnvelope decodes the value as the AssistantSessionInterfaceStartSessionResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsAssistantSessionInterfaceStartSessionResponseMessageEnvelope() (AssistantSessionInterfaceStartSessionResponseMessageEnvelope, error) {
+	var v AssistantSessionInterfaceStartSessionResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromAssistantSessionInterfaceStartSessionResponseMessageEnvelope builds a CapabilityResponseMessage holding the AssistantSessionInterfaceStartSessionResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromAssistantSessionInterfaceStartSessionResponseMessageEnvelope(v AssistantSessionInterfaceStartSessionResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsAuthorizationInterfaceAuthorizationEstablishedMessageEnvelope decodes the value as the AuthorizationInterfaceAuthorizationEstablishedMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsAuthorizationInterfaceAuthorizationEstablishedMessageEnvelope() (AuthorizationInterfaceAuthorizationEstablishedMessageEnvelope, error) {
 	var v AuthorizationInterfaceAuthorizationEstablishedMessageEnvelope
@@ -2455,6 +3239,22 @@ func CapabilityResponseMessageFromAuthorizationRequirementsInterfaceAuthorizatio
 	return CapabilityResponseMessage{raw: raw}, nil
 }
 
+// AsCalendarProviderInterfaceListCalendarsResponseMessageEnvelope decodes the value as the CalendarProviderInterfaceListCalendarsResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsCalendarProviderInterfaceListCalendarsResponseMessageEnvelope() (CalendarProviderInterfaceListCalendarsResponseMessageEnvelope, error) {
+	var v CalendarProviderInterfaceListCalendarsResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromCalendarProviderInterfaceListCalendarsResponseMessageEnvelope builds a CapabilityResponseMessage holding the CalendarProviderInterfaceListCalendarsResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromCalendarProviderInterfaceListCalendarsResponseMessageEnvelope(v CalendarProviderInterfaceListCalendarsResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsCalendarProviderInterfaceListEventsResponseMessageEnvelope decodes the value as the CalendarProviderInterfaceListEventsResponseMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsCalendarProviderInterfaceListEventsResponseMessageEnvelope() (CalendarProviderInterfaceListEventsResponseMessageEnvelope, error) {
 	var v CalendarProviderInterfaceListEventsResponseMessageEnvelope
@@ -2487,6 +3287,22 @@ func CapabilityResponseMessageFromCameraInterfaceEventImageResponseMessageEnvelo
 	return CapabilityResponseMessage{raw: raw}, nil
 }
 
+// AsCameraInterfacePtzPositionMessageEnvelope decodes the value as the CameraInterfacePtzPositionMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsCameraInterfacePtzPositionMessageEnvelope() (CameraInterfacePtzPositionMessageEnvelope, error) {
+	var v CameraInterfacePtzPositionMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromCameraInterfacePtzPositionMessageEnvelope builds a CapabilityResponseMessage holding the CameraInterfacePtzPositionMessageEnvelope variant.
+func CapabilityResponseMessageFromCameraInterfacePtzPositionMessageEnvelope(v CameraInterfacePtzPositionMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsContactsProviderInterfaceListContactsResponseMessageEnvelope decodes the value as the ContactsProviderInterfaceListContactsResponseMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsContactsProviderInterfaceListContactsResponseMessageEnvelope() (ContactsProviderInterfaceListContactsResponseMessageEnvelope, error) {
 	var v ContactsProviderInterfaceListContactsResponseMessageEnvelope
@@ -2496,6 +3312,22 @@ func (u CapabilityResponseMessage) AsContactsProviderInterfaceListContactsRespon
 
 // CapabilityResponseMessageFromContactsProviderInterfaceListContactsResponseMessageEnvelope builds a CapabilityResponseMessage holding the ContactsProviderInterfaceListContactsResponseMessageEnvelope variant.
 func CapabilityResponseMessageFromContactsProviderInterfaceListContactsResponseMessageEnvelope(v ContactsProviderInterfaceListContactsResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope decodes the value as the ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope() (ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope, error) {
+	var v ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope builds a CapabilityResponseMessage holding the ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope variant.
+func CapabilityResponseMessageFromControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope(v ControlRouteGroupsProviderInterfaceGroupRoutesChangedMessageEnvelope) (CapabilityResponseMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityResponseMessage{}, err
@@ -2528,6 +3360,22 @@ func (u CapabilityResponseMessage) AsControlRoutesProviderInterfaceAttributeRepo
 
 // CapabilityResponseMessageFromControlRoutesProviderInterfaceAttributeReportMessageEnvelope builds a CapabilityResponseMessage holding the ControlRoutesProviderInterfaceAttributeReportMessageEnvelope variant.
 func CapabilityResponseMessageFromControlRoutesProviderInterfaceAttributeReportMessageEnvelope(v ControlRoutesProviderInterfaceAttributeReportMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope decodes the value as the ControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope() (ControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope, error) {
+	var v ControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope builds a CapabilityResponseMessage holding the ControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope variant.
+func CapabilityResponseMessageFromControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope(v ControlRoutesProviderInterfaceBatchDispatchResultsMessageEnvelope) (CapabilityResponseMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityResponseMessage{}, err
@@ -2823,6 +3671,54 @@ func CapabilityResponseMessageFromFlowsInterfaceNodeCompleteMessageEnvelope(v Fl
 	return CapabilityResponseMessage{raw: raw}, nil
 }
 
+// AsGenerativeUiInterfaceGetComponentsResponseMessageEnvelope decodes the value as the GenerativeUiInterfaceGetComponentsResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsGenerativeUiInterfaceGetComponentsResponseMessageEnvelope() (GenerativeUiInterfaceGetComponentsResponseMessageEnvelope, error) {
+	var v GenerativeUiInterfaceGetComponentsResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromGenerativeUiInterfaceGetComponentsResponseMessageEnvelope builds a CapabilityResponseMessage holding the GenerativeUiInterfaceGetComponentsResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromGenerativeUiInterfaceGetComponentsResponseMessageEnvelope(v GenerativeUiInterfaceGetComponentsResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsGenerativeUiInterfaceGetSurfaceResponseMessageEnvelope decodes the value as the GenerativeUiInterfaceGetSurfaceResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsGenerativeUiInterfaceGetSurfaceResponseMessageEnvelope() (GenerativeUiInterfaceGetSurfaceResponseMessageEnvelope, error) {
+	var v GenerativeUiInterfaceGetSurfaceResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromGenerativeUiInterfaceGetSurfaceResponseMessageEnvelope builds a CapabilityResponseMessage holding the GenerativeUiInterfaceGetSurfaceResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromGenerativeUiInterfaceGetSurfaceResponseMessageEnvelope(v GenerativeUiInterfaceGetSurfaceResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsImageGenerationInterfaceImageGeneratedMessageEnvelope decodes the value as the ImageGenerationInterfaceImageGeneratedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsImageGenerationInterfaceImageGeneratedMessageEnvelope() (ImageGenerationInterfaceImageGeneratedMessageEnvelope, error) {
+	var v ImageGenerationInterfaceImageGeneratedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromImageGenerationInterfaceImageGeneratedMessageEnvelope builds a CapabilityResponseMessage holding the ImageGenerationInterfaceImageGeneratedMessageEnvelope variant.
+func CapabilityResponseMessageFromImageGenerationInterfaceImageGeneratedMessageEnvelope(v ImageGenerationInterfaceImageGeneratedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsMediaPlayerInterfaceAudioMessageEnvelope decodes the value as the MediaPlayerInterfaceAudioMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsMediaPlayerInterfaceAudioMessageEnvelope() (MediaPlayerInterfaceAudioMessageEnvelope, error) {
 	var v MediaPlayerInterfaceAudioMessageEnvelope
@@ -2848,6 +3744,22 @@ func (u CapabilityResponseMessage) AsMediaPlayerInterfaceAudioStreamMessageEnvel
 
 // CapabilityResponseMessageFromMediaPlayerInterfaceAudioStreamMessageEnvelope builds a CapabilityResponseMessage holding the MediaPlayerInterfaceAudioStreamMessageEnvelope variant.
 func CapabilityResponseMessageFromMediaPlayerInterfaceAudioStreamMessageEnvelope(v MediaPlayerInterfaceAudioStreamMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsMediaPlayerInterfacePlaybackResultMessageEnvelope decodes the value as the MediaPlayerInterfacePlaybackResultMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsMediaPlayerInterfacePlaybackResultMessageEnvelope() (MediaPlayerInterfacePlaybackResultMessageEnvelope, error) {
+	var v MediaPlayerInterfacePlaybackResultMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromMediaPlayerInterfacePlaybackResultMessageEnvelope builds a CapabilityResponseMessage holding the MediaPlayerInterfacePlaybackResultMessageEnvelope variant.
+func CapabilityResponseMessageFromMediaPlayerInterfacePlaybackResultMessageEnvelope(v MediaPlayerInterfacePlaybackResultMessageEnvelope) (CapabilityResponseMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityResponseMessage{}, err
@@ -2903,6 +3815,22 @@ func CapabilityResponseMessageFromMediaPlaylistInterfacePlaylistsMessageEnvelope
 	return CapabilityResponseMessage{raw: raw}, nil
 }
 
+// AsMediaQueueInterfaceQueueContentsMessageEnvelope decodes the value as the MediaQueueInterfaceQueueContentsMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsMediaQueueInterfaceQueueContentsMessageEnvelope() (MediaQueueInterfaceQueueContentsMessageEnvelope, error) {
+	var v MediaQueueInterfaceQueueContentsMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromMediaQueueInterfaceQueueContentsMessageEnvelope builds a CapabilityResponseMessage holding the MediaQueueInterfaceQueueContentsMessageEnvelope variant.
+func CapabilityResponseMessageFromMediaQueueInterfaceQueueContentsMessageEnvelope(v MediaQueueInterfaceQueueContentsMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsMediaSearchInterfaceAudioMediaResultsMessageEnvelope decodes the value as the MediaSearchInterfaceAudioMediaResultsMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsMediaSearchInterfaceAudioMediaResultsMessageEnvelope() (MediaSearchInterfaceAudioMediaResultsMessageEnvelope, error) {
 	var v MediaSearchInterfaceAudioMediaResultsMessageEnvelope
@@ -2935,6 +3863,22 @@ func CapabilityResponseMessageFromMediaSearchInterfaceMediaDetailsMessageEnvelop
 	return CapabilityResponseMessage{raw: raw}, nil
 }
 
+// AsModelCatalogInterfaceModelsListedMessageEnvelope decodes the value as the ModelCatalogInterfaceModelsListedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsModelCatalogInterfaceModelsListedMessageEnvelope() (ModelCatalogInterfaceModelsListedMessageEnvelope, error) {
+	var v ModelCatalogInterfaceModelsListedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromModelCatalogInterfaceModelsListedMessageEnvelope builds a CapabilityResponseMessage holding the ModelCatalogInterfaceModelsListedMessageEnvelope variant.
+func CapabilityResponseMessageFromModelCatalogInterfaceModelsListedMessageEnvelope(v ModelCatalogInterfaceModelsListedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsMotionSensorInterfaceMotionDetectedMessageEnvelope decodes the value as the MotionSensorInterfaceMotionDetectedMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsMotionSensorInterfaceMotionDetectedMessageEnvelope() (MotionSensorInterfaceMotionDetectedMessageEnvelope, error) {
 	var v MotionSensorInterfaceMotionDetectedMessageEnvelope
@@ -2951,6 +3895,70 @@ func CapabilityResponseMessageFromMotionSensorInterfaceMotionDetectedMessageEnve
 	return CapabilityResponseMessage{raw: raw}, nil
 }
 
+// AsMusicGenerationInterfaceMusicGeneratedMessageEnvelope decodes the value as the MusicGenerationInterfaceMusicGeneratedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsMusicGenerationInterfaceMusicGeneratedMessageEnvelope() (MusicGenerationInterfaceMusicGeneratedMessageEnvelope, error) {
+	var v MusicGenerationInterfaceMusicGeneratedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromMusicGenerationInterfaceMusicGeneratedMessageEnvelope builds a CapabilityResponseMessage holding the MusicGenerationInterfaceMusicGeneratedMessageEnvelope variant.
+func CapabilityResponseMessageFromMusicGenerationInterfaceMusicGeneratedMessageEnvelope(v MusicGenerationInterfaceMusicGeneratedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsNotesProviderInterfaceGetNoteResponseMessageEnvelope decodes the value as the NotesProviderInterfaceGetNoteResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsNotesProviderInterfaceGetNoteResponseMessageEnvelope() (NotesProviderInterfaceGetNoteResponseMessageEnvelope, error) {
+	var v NotesProviderInterfaceGetNoteResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromNotesProviderInterfaceGetNoteResponseMessageEnvelope builds a CapabilityResponseMessage holding the NotesProviderInterfaceGetNoteResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromNotesProviderInterfaceGetNoteResponseMessageEnvelope(v NotesProviderInterfaceGetNoteResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsNotesProviderInterfaceListNoteFoldersResponseMessageEnvelope decodes the value as the NotesProviderInterfaceListNoteFoldersResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsNotesProviderInterfaceListNoteFoldersResponseMessageEnvelope() (NotesProviderInterfaceListNoteFoldersResponseMessageEnvelope, error) {
+	var v NotesProviderInterfaceListNoteFoldersResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromNotesProviderInterfaceListNoteFoldersResponseMessageEnvelope builds a CapabilityResponseMessage holding the NotesProviderInterfaceListNoteFoldersResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromNotesProviderInterfaceListNoteFoldersResponseMessageEnvelope(v NotesProviderInterfaceListNoteFoldersResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsNotesProviderInterfaceListNotesResponseMessageEnvelope decodes the value as the NotesProviderInterfaceListNotesResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsNotesProviderInterfaceListNotesResponseMessageEnvelope() (NotesProviderInterfaceListNotesResponseMessageEnvelope, error) {
+	var v NotesProviderInterfaceListNotesResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromNotesProviderInterfaceListNotesResponseMessageEnvelope builds a CapabilityResponseMessage holding the NotesProviderInterfaceListNotesResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromNotesProviderInterfaceListNotesResponseMessageEnvelope(v NotesProviderInterfaceListNotesResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsNotificationInterfaceNotificationMessageEnvelope decodes the value as the NotificationInterfaceNotificationMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsNotificationInterfaceNotificationMessageEnvelope() (NotificationInterfaceNotificationMessageEnvelope, error) {
 	var v NotificationInterfaceNotificationMessageEnvelope
@@ -2960,6 +3968,54 @@ func (u CapabilityResponseMessage) AsNotificationInterfaceNotificationMessageEnv
 
 // CapabilityResponseMessageFromNotificationInterfaceNotificationMessageEnvelope builds a CapabilityResponseMessage holding the NotificationInterfaceNotificationMessageEnvelope variant.
 func CapabilityResponseMessageFromNotificationInterfaceNotificationMessageEnvelope(v NotificationInterfaceNotificationMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsPrinterInterfaceCancelJobResponseMessageEnvelope decodes the value as the PrinterInterfaceCancelJobResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsPrinterInterfaceCancelJobResponseMessageEnvelope() (PrinterInterfaceCancelJobResponseMessageEnvelope, error) {
+	var v PrinterInterfaceCancelJobResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromPrinterInterfaceCancelJobResponseMessageEnvelope builds a CapabilityResponseMessage holding the PrinterInterfaceCancelJobResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromPrinterInterfaceCancelJobResponseMessageEnvelope(v PrinterInterfaceCancelJobResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsPrinterInterfaceGetJobResponseMessageEnvelope decodes the value as the PrinterInterfaceGetJobResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsPrinterInterfaceGetJobResponseMessageEnvelope() (PrinterInterfaceGetJobResponseMessageEnvelope, error) {
+	var v PrinterInterfaceGetJobResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromPrinterInterfaceGetJobResponseMessageEnvelope builds a CapabilityResponseMessage holding the PrinterInterfaceGetJobResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromPrinterInterfaceGetJobResponseMessageEnvelope(v PrinterInterfaceGetJobResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsPrinterInterfacePrintDocumentResponseMessageEnvelope decodes the value as the PrinterInterfacePrintDocumentResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsPrinterInterfacePrintDocumentResponseMessageEnvelope() (PrinterInterfacePrintDocumentResponseMessageEnvelope, error) {
+	var v PrinterInterfacePrintDocumentResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromPrinterInterfacePrintDocumentResponseMessageEnvelope builds a CapabilityResponseMessage holding the PrinterInterfacePrintDocumentResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromPrinterInterfacePrintDocumentResponseMessageEnvelope(v PrinterInterfacePrintDocumentResponseMessageEnvelope) (CapabilityResponseMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityResponseMessage{}, err
@@ -3079,6 +4135,22 @@ func CapabilityResponseMessageFromRemindersProviderInterfaceUpdateReminderRespon
 	return CapabilityResponseMessage{raw: raw}, nil
 }
 
+// AsRemoteControlInterfaceMoveResponseMessageEnvelope decodes the value as the RemoteControlInterfaceMoveResponseMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsRemoteControlInterfaceMoveResponseMessageEnvelope() (RemoteControlInterfaceMoveResponseMessageEnvelope, error) {
+	var v RemoteControlInterfaceMoveResponseMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromRemoteControlInterfaceMoveResponseMessageEnvelope builds a CapabilityResponseMessage holding the RemoteControlInterfaceMoveResponseMessageEnvelope variant.
+func CapabilityResponseMessageFromRemoteControlInterfaceMoveResponseMessageEnvelope(v RemoteControlInterfaceMoveResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsRouteDiscoveryInterfaceRouteDiscoveryReportMessageEnvelope decodes the value as the RouteDiscoveryInterfaceRouteDiscoveryReportMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsRouteDiscoveryInterfaceRouteDiscoveryReportMessageEnvelope() (RouteDiscoveryInterfaceRouteDiscoveryReportMessageEnvelope, error) {
 	var v RouteDiscoveryInterfaceRouteDiscoveryReportMessageEnvelope
@@ -3111,6 +4183,38 @@ func CapabilityResponseMessageFromRtcSessionInterfaceAnswerGeneratedForSessionMe
 	return CapabilityResponseMessage{raw: raw}, nil
 }
 
+// AsRtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope decodes the value as the RtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsRtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope() (RtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope, error) {
+	var v RtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromRtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope builds a CapabilityResponseMessage holding the RtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope variant.
+func CapabilityResponseMessageFromRtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope(v RtcSessionInterfaceOfferGeneratedForSessionMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsRtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope decodes the value as the RtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsRtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope() (RtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope, error) {
+	var v RtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromRtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope builds a CapabilityResponseMessage holding the RtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope variant.
+func CapabilityResponseMessageFromRtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope(v RtcSessionInterfaceSessionAnswerAcceptedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsRtcSessionInterfaceSessionDisconnectedMessageEnvelope decodes the value as the RtcSessionInterfaceSessionDisconnectedMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsRtcSessionInterfaceSessionDisconnectedMessageEnvelope() (RtcSessionInterfaceSessionDisconnectedMessageEnvelope, error) {
 	var v RtcSessionInterfaceSessionDisconnectedMessageEnvelope
@@ -3120,6 +4224,70 @@ func (u CapabilityResponseMessage) AsRtcSessionInterfaceSessionDisconnectedMessa
 
 // CapabilityResponseMessageFromRtcSessionInterfaceSessionDisconnectedMessageEnvelope builds a CapabilityResponseMessage holding the RtcSessionInterfaceSessionDisconnectedMessageEnvelope variant.
 func CapabilityResponseMessageFromRtcSessionInterfaceSessionDisconnectedMessageEnvelope(v RtcSessionInterfaceSessionDisconnectedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsRtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope decodes the value as the RtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsRtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope() (RtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope, error) {
+	var v RtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromRtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope builds a CapabilityResponseMessage holding the RtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope variant.
+func CapabilityResponseMessageFromRtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope(v RtcViewerInterfaceViewingAnswerAcceptedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsRtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope decodes the value as the RtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsRtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope() (RtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope, error) {
+	var v RtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromRtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope builds a CapabilityResponseMessage holding the RtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope variant.
+func CapabilityResponseMessageFromRtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope(v RtcViewerInterfaceViewingAnswerGeneratedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsRtcViewerInterfaceViewingEndedMessageEnvelope decodes the value as the RtcViewerInterfaceViewingEndedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsRtcViewerInterfaceViewingEndedMessageEnvelope() (RtcViewerInterfaceViewingEndedMessageEnvelope, error) {
+	var v RtcViewerInterfaceViewingEndedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromRtcViewerInterfaceViewingEndedMessageEnvelope builds a CapabilityResponseMessage holding the RtcViewerInterfaceViewingEndedMessageEnvelope variant.
+func CapabilityResponseMessageFromRtcViewerInterfaceViewingEndedMessageEnvelope(v RtcViewerInterfaceViewingEndedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsRtcViewerInterfaceViewingOfferGeneratedMessageEnvelope decodes the value as the RtcViewerInterfaceViewingOfferGeneratedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsRtcViewerInterfaceViewingOfferGeneratedMessageEnvelope() (RtcViewerInterfaceViewingOfferGeneratedMessageEnvelope, error) {
+	var v RtcViewerInterfaceViewingOfferGeneratedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromRtcViewerInterfaceViewingOfferGeneratedMessageEnvelope builds a CapabilityResponseMessage holding the RtcViewerInterfaceViewingOfferGeneratedMessageEnvelope variant.
+func CapabilityResponseMessageFromRtcViewerInterfaceViewingOfferGeneratedMessageEnvelope(v RtcViewerInterfaceViewingOfferGeneratedMessageEnvelope) (CapabilityResponseMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityResponseMessage{}, err
@@ -3152,6 +4320,38 @@ func (u CapabilityResponseMessage) AsRtspSessionInterfaceStopSessionResponseMess
 
 // CapabilityResponseMessageFromRtspSessionInterfaceStopSessionResponseMessageEnvelope builds a CapabilityResponseMessage holding the RtspSessionInterfaceStopSessionResponseMessageEnvelope variant.
 func CapabilityResponseMessageFromRtspSessionInterfaceStopSessionResponseMessageEnvelope(v RtspSessionInterfaceStopSessionResponseMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsSceneInterfaceSceneCreatedMessageEnvelope decodes the value as the SceneInterfaceSceneCreatedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsSceneInterfaceSceneCreatedMessageEnvelope() (SceneInterfaceSceneCreatedMessageEnvelope, error) {
+	var v SceneInterfaceSceneCreatedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromSceneInterfaceSceneCreatedMessageEnvelope builds a CapabilityResponseMessage holding the SceneInterfaceSceneCreatedMessageEnvelope variant.
+func CapabilityResponseMessageFromSceneInterfaceSceneCreatedMessageEnvelope(v SceneInterfaceSceneCreatedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
+// AsSceneInterfaceSceneDeletedMessageEnvelope decodes the value as the SceneInterfaceSceneDeletedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsSceneInterfaceSceneDeletedMessageEnvelope() (SceneInterfaceSceneDeletedMessageEnvelope, error) {
+	var v SceneInterfaceSceneDeletedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromSceneInterfaceSceneDeletedMessageEnvelope builds a CapabilityResponseMessage holding the SceneInterfaceSceneDeletedMessageEnvelope variant.
+func CapabilityResponseMessageFromSceneInterfaceSceneDeletedMessageEnvelope(v SceneInterfaceSceneDeletedMessageEnvelope) (CapabilityResponseMessage, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CapabilityResponseMessage{}, err
@@ -3223,6 +4423,22 @@ func CapabilityResponseMessageFromSpeechAudioGenerationInterfaceAudioGeneratedMe
 	return CapabilityResponseMessage{raw: raw}, nil
 }
 
+// AsSpeechToSpeechInterfaceSpeechConvertedMessageEnvelope decodes the value as the SpeechToSpeechInterfaceSpeechConvertedMessageEnvelope variant.
+func (u CapabilityResponseMessage) AsSpeechToSpeechInterfaceSpeechConvertedMessageEnvelope() (SpeechToSpeechInterfaceSpeechConvertedMessageEnvelope, error) {
+	var v SpeechToSpeechInterfaceSpeechConvertedMessageEnvelope
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// CapabilityResponseMessageFromSpeechToSpeechInterfaceSpeechConvertedMessageEnvelope builds a CapabilityResponseMessage holding the SpeechToSpeechInterfaceSpeechConvertedMessageEnvelope variant.
+func CapabilityResponseMessageFromSpeechToSpeechInterfaceSpeechConvertedMessageEnvelope(v SpeechToSpeechInterfaceSpeechConvertedMessageEnvelope) (CapabilityResponseMessage, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return CapabilityResponseMessage{}, err
+	}
+	return CapabilityResponseMessage{raw: raw}, nil
+}
+
 // AsTextStreamInterfaceTextStreamMessageEnvelope decodes the value as the TextStreamInterfaceTextStreamMessageEnvelope variant.
 func (u CapabilityResponseMessage) AsTextStreamInterfaceTextStreamMessageEnvelope() (TextStreamInterfaceTextStreamMessageEnvelope, error) {
 	var v TextStreamInterfaceTextStreamMessageEnvelope
@@ -3271,15 +4487,15 @@ func (u *CreateAuthLinkDraftRequestOauthClient) UnmarshalJSON(data []byte) error
 	return nil
 }
 
-// AsCreateAuthLinkDraftRequestOauthClientExistingOAuthClient decodes the value as the CreateAuthLinkDraftRequestOauthClientExistingOAuthClient variant.
-func (u CreateAuthLinkDraftRequestOauthClient) AsCreateAuthLinkDraftRequestOauthClientExistingOAuthClient() (CreateAuthLinkDraftRequestOauthClientExistingOAuthClient, error) {
-	var v CreateAuthLinkDraftRequestOauthClientExistingOAuthClient
+// AsExistingOAuthClient decodes the value as the ExistingOAuthClient variant.
+func (u CreateAuthLinkDraftRequestOauthClient) AsExistingOAuthClient() (ExistingOAuthClient, error) {
+	var v ExistingOAuthClient
 	err := json.Unmarshal(u.raw, &v)
 	return v, err
 }
 
-// CreateAuthLinkDraftRequestOauthClientFromCreateAuthLinkDraftRequestOauthClientExistingOAuthClient builds a CreateAuthLinkDraftRequestOauthClient holding the CreateAuthLinkDraftRequestOauthClientExistingOAuthClient variant.
-func CreateAuthLinkDraftRequestOauthClientFromCreateAuthLinkDraftRequestOauthClientExistingOAuthClient(v CreateAuthLinkDraftRequestOauthClientExistingOAuthClient) (CreateAuthLinkDraftRequestOauthClient, error) {
+// CreateAuthLinkDraftRequestOauthClientFromExistingOAuthClient builds a CreateAuthLinkDraftRequestOauthClient holding the ExistingOAuthClient variant.
+func CreateAuthLinkDraftRequestOauthClientFromExistingOAuthClient(v ExistingOAuthClient) (CreateAuthLinkDraftRequestOauthClient, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CreateAuthLinkDraftRequestOauthClient{}, err
@@ -3287,15 +4503,15 @@ func CreateAuthLinkDraftRequestOauthClientFromCreateAuthLinkDraftRequestOauthCli
 	return CreateAuthLinkDraftRequestOauthClient{raw: raw}, nil
 }
 
-// AsCreateAuthLinkDraftRequestOauthClientNewOAuthClient decodes the value as the CreateAuthLinkDraftRequestOauthClientNewOAuthClient variant.
-func (u CreateAuthLinkDraftRequestOauthClient) AsCreateAuthLinkDraftRequestOauthClientNewOAuthClient() (CreateAuthLinkDraftRequestOauthClientNewOAuthClient, error) {
-	var v CreateAuthLinkDraftRequestOauthClientNewOAuthClient
+// AsNewOAuthClient decodes the value as the NewOAuthClient variant.
+func (u CreateAuthLinkDraftRequestOauthClient) AsNewOAuthClient() (NewOAuthClient, error) {
+	var v NewOAuthClient
 	err := json.Unmarshal(u.raw, &v)
 	return v, err
 }
 
-// CreateAuthLinkDraftRequestOauthClientFromCreateAuthLinkDraftRequestOauthClientNewOAuthClient builds a CreateAuthLinkDraftRequestOauthClient holding the CreateAuthLinkDraftRequestOauthClientNewOAuthClient variant.
-func CreateAuthLinkDraftRequestOauthClientFromCreateAuthLinkDraftRequestOauthClientNewOAuthClient(v CreateAuthLinkDraftRequestOauthClientNewOAuthClient) (CreateAuthLinkDraftRequestOauthClient, error) {
+// CreateAuthLinkDraftRequestOauthClientFromNewOAuthClient builds a CreateAuthLinkDraftRequestOauthClient holding the NewOAuthClient variant.
+func CreateAuthLinkDraftRequestOauthClientFromNewOAuthClient(v NewOAuthClient) (CreateAuthLinkDraftRequestOauthClient, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return CreateAuthLinkDraftRequestOauthClient{}, err
@@ -3567,6 +4783,68 @@ func EndpointGroupsManageOperationFromEndpointGroupsSetEnablementOperation(v End
 	return EndpointGroupsManageOperation{raw: raw}, nil
 }
 
+// AsEndpointGroupsMoveMemberOperation decodes the value as the EndpointGroupsMoveMemberOperation variant.
+func (u EndpointGroupsManageOperation) AsEndpointGroupsMoveMemberOperation() (EndpointGroupsMoveMemberOperation, error) {
+	var v EndpointGroupsMoveMemberOperation
+	switch tag := u.Discriminator(); tag {
+	case "MOVE_MEMBER":
+	default:
+		return v, fmt.Errorf("EndpointGroupsManageOperation: variant %q is not EndpointGroupsMoveMemberOperation", tag)
+	}
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// EndpointGroupsManageOperationFromEndpointGroupsMoveMemberOperation builds a EndpointGroupsManageOperation holding the EndpointGroupsMoveMemberOperation variant.
+func EndpointGroupsManageOperationFromEndpointGroupsMoveMemberOperation(v EndpointGroupsMoveMemberOperation) (EndpointGroupsManageOperation, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return EndpointGroupsManageOperation{}, err
+	}
+	var probe map[string]json.RawMessage
+	if json.Unmarshal(raw, &probe) == nil {
+		if tag, ok := probe["operation"]; !ok || string(tag) == "\"\"" || string(tag) == "null" {
+			probe["operation"], _ = json.Marshal("MOVE_MEMBER")
+			raw, err = json.Marshal(probe)
+			if err != nil {
+				return EndpointGroupsManageOperation{}, err
+			}
+		}
+	}
+	return EndpointGroupsManageOperation{raw: raw}, nil
+}
+
+// AsEndpointGroupsSetGroupRouteEnablementOperation decodes the value as the EndpointGroupsSetGroupRouteEnablementOperation variant.
+func (u EndpointGroupsManageOperation) AsEndpointGroupsSetGroupRouteEnablementOperation() (EndpointGroupsSetGroupRouteEnablementOperation, error) {
+	var v EndpointGroupsSetGroupRouteEnablementOperation
+	switch tag := u.Discriminator(); tag {
+	case "SET_GROUP_ROUTE_ENABLEMENT":
+	default:
+		return v, fmt.Errorf("EndpointGroupsManageOperation: variant %q is not EndpointGroupsSetGroupRouteEnablementOperation", tag)
+	}
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// EndpointGroupsManageOperationFromEndpointGroupsSetGroupRouteEnablementOperation builds a EndpointGroupsManageOperation holding the EndpointGroupsSetGroupRouteEnablementOperation variant.
+func EndpointGroupsManageOperationFromEndpointGroupsSetGroupRouteEnablementOperation(v EndpointGroupsSetGroupRouteEnablementOperation) (EndpointGroupsManageOperation, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return EndpointGroupsManageOperation{}, err
+	}
+	var probe map[string]json.RawMessage
+	if json.Unmarshal(raw, &probe) == nil {
+		if tag, ok := probe["operation"]; !ok || string(tag) == "\"\"" || string(tag) == "null" {
+			probe["operation"], _ = json.Marshal("SET_GROUP_ROUTE_ENABLEMENT")
+			raw, err = json.Marshal(probe)
+			if err != nil {
+				return EndpointGroupsManageOperation{}, err
+			}
+		}
+	}
+	return EndpointGroupsManageOperation{raw: raw}, nil
+}
+
 // Plugin is generated from the Port OS contract.
 //
 // The union is open: it keeps the raw JSON, so a variant this SDK does not know round-trips unchanged.
@@ -3767,6 +5045,70 @@ func PluginFromHostedComputePlugin(v HostedComputePlugin) (Plugin, error) {
 		}
 	}
 	return Plugin{raw: raw}, nil
+}
+
+// RtcIceServerUrls is generated from the Port OS contract.
+//
+// The union is open: it keeps the raw JSON, so a variant this SDK does not know round-trips unchanged.
+type RtcIceServerUrls struct {
+	raw json.RawMessage
+}
+
+// RtcIceServerUrlsFromRaw wraps raw JSON as a RtcIceServerUrls without checking it.
+func RtcIceServerUrlsFromRaw(raw json.RawMessage) RtcIceServerUrls {
+	return RtcIceServerUrls{raw: append(json.RawMessage(nil), raw...)}
+}
+
+// Raw returns the JSON of the value as received or built.
+func (u RtcIceServerUrls) Raw() json.RawMessage { return u.raw }
+
+// IsZero reports whether the union holds no value (absent from its parent).
+func (u RtcIceServerUrls) IsZero() bool { return len(u.raw) == 0 }
+
+// MarshalJSON writes the raw JSON (null when unset).
+func (u RtcIceServerUrls) MarshalJSON() ([]byte, error) {
+	if len(u.raw) == 0 {
+		return []byte("null"), nil
+	}
+	return u.raw, nil
+}
+
+// UnmarshalJSON keeps a copy of the raw JSON.
+func (u *RtcIceServerUrls) UnmarshalJSON(data []byte) error {
+	u.raw = append(json.RawMessage(nil), data...)
+	return nil
+}
+
+// AsRtcStunUrl decodes the value as the RtcStunUrl variant.
+func (u RtcIceServerUrls) AsRtcStunUrl() (RtcStunUrl, error) {
+	var v RtcStunUrl
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// RtcIceServerUrlsFromRtcStunUrl builds a RtcIceServerUrls holding the RtcStunUrl variant.
+func RtcIceServerUrlsFromRtcStunUrl(v RtcStunUrl) (RtcIceServerUrls, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return RtcIceServerUrls{}, err
+	}
+	return RtcIceServerUrls{raw: raw}, nil
+}
+
+// AsRtcStunUrlList decodes the value as the []RtcStunUrl variant.
+func (u RtcIceServerUrls) AsRtcStunUrlList() ([]RtcStunUrl, error) {
+	var v []RtcStunUrl
+	err := json.Unmarshal(u.raw, &v)
+	return v, err
+}
+
+// RtcIceServerUrlsFromRtcStunUrlList builds a RtcIceServerUrls holding the []RtcStunUrl variant.
+func RtcIceServerUrlsFromRtcStunUrlList(v []RtcStunUrl) (RtcIceServerUrls, error) {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return RtcIceServerUrls{}, err
+	}
+	return RtcIceServerUrls{raw: raw}, nil
 }
 
 // RtcSessionAuthorization is generated from the Port OS contract.
@@ -4253,26 +5595,26 @@ func SpatialGeometryAttributeShapeFromSpatialGeometryAttributeShapeMultiPolygon(
 	return SpatialGeometryAttributeShape{raw: raw}, nil
 }
 
-// UpdateAuthLinkDraftRequestOauthClient: The customer OAuth client, either an existing secret or new client credentials.
+// SpatialShape: Area covered by a group route, as a polygon or multi-polygon
 //
 // The union is open: it keeps the raw JSON, so a variant this SDK does not know round-trips unchanged.
-type UpdateAuthLinkDraftRequestOauthClient struct {
+type SpatialShape struct {
 	raw json.RawMessage
 }
 
-// UpdateAuthLinkDraftRequestOauthClientFromRaw wraps raw JSON as a UpdateAuthLinkDraftRequestOauthClient without checking it.
-func UpdateAuthLinkDraftRequestOauthClientFromRaw(raw json.RawMessage) UpdateAuthLinkDraftRequestOauthClient {
-	return UpdateAuthLinkDraftRequestOauthClient{raw: append(json.RawMessage(nil), raw...)}
+// SpatialShapeFromRaw wraps raw JSON as a SpatialShape without checking it.
+func SpatialShapeFromRaw(raw json.RawMessage) SpatialShape {
+	return SpatialShape{raw: append(json.RawMessage(nil), raw...)}
 }
 
 // Raw returns the JSON of the value as received or built.
-func (u UpdateAuthLinkDraftRequestOauthClient) Raw() json.RawMessage { return u.raw }
+func (u SpatialShape) Raw() json.RawMessage { return u.raw }
 
 // IsZero reports whether the union holds no value (absent from its parent).
-func (u UpdateAuthLinkDraftRequestOauthClient) IsZero() bool { return len(u.raw) == 0 }
+func (u SpatialShape) IsZero() bool { return len(u.raw) == 0 }
 
 // MarshalJSON writes the raw JSON (null when unset).
-func (u UpdateAuthLinkDraftRequestOauthClient) MarshalJSON() ([]byte, error) {
+func (u SpatialShape) MarshalJSON() ([]byte, error) {
 	if len(u.raw) == 0 {
 		return []byte("null"), nil
 	}
@@ -4280,39 +5622,84 @@ func (u UpdateAuthLinkDraftRequestOauthClient) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON keeps a copy of the raw JSON.
-func (u *UpdateAuthLinkDraftRequestOauthClient) UnmarshalJSON(data []byte) error {
+func (u *SpatialShape) UnmarshalJSON(data []byte) error {
 	u.raw = append(json.RawMessage(nil), data...)
 	return nil
 }
 
-// AsUpdateAuthLinkDraftRequestOauthClientExistingOAuthClient decodes the value as the UpdateAuthLinkDraftRequestOauthClientExistingOAuthClient variant.
-func (u UpdateAuthLinkDraftRequestOauthClient) AsUpdateAuthLinkDraftRequestOauthClientExistingOAuthClient() (UpdateAuthLinkDraftRequestOauthClientExistingOAuthClient, error) {
-	var v UpdateAuthLinkDraftRequestOauthClientExistingOAuthClient
+// Discriminator returns the value of the "type" property, or "" when absent.
+func (u SpatialShape) Discriminator() string {
+	var probe struct {
+		Tag json.RawMessage `json:"type"`
+	}
+	if json.Unmarshal(u.raw, &probe) != nil || len(probe.Tag) == 0 {
+		return ""
+	}
+	var s string
+	if json.Unmarshal(probe.Tag, &s) == nil {
+		return s
+	}
+	return string(probe.Tag)
+}
+
+// AsSpatialPolygon decodes the value as the SpatialPolygon variant.
+func (u SpatialShape) AsSpatialPolygon() (SpatialPolygon, error) {
+	var v SpatialPolygon
+	switch tag := u.Discriminator(); tag {
+	case "Polygon":
+	default:
+		return v, fmt.Errorf("SpatialShape: variant %q is not SpatialPolygon", tag)
+	}
 	err := json.Unmarshal(u.raw, &v)
 	return v, err
 }
 
-// UpdateAuthLinkDraftRequestOauthClientFromUpdateAuthLinkDraftRequestOauthClientExistingOAuthClient builds a UpdateAuthLinkDraftRequestOauthClient holding the UpdateAuthLinkDraftRequestOauthClientExistingOAuthClient variant.
-func UpdateAuthLinkDraftRequestOauthClientFromUpdateAuthLinkDraftRequestOauthClientExistingOAuthClient(v UpdateAuthLinkDraftRequestOauthClientExistingOAuthClient) (UpdateAuthLinkDraftRequestOauthClient, error) {
+// SpatialShapeFromSpatialPolygon builds a SpatialShape holding the SpatialPolygon variant.
+func SpatialShapeFromSpatialPolygon(v SpatialPolygon) (SpatialShape, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
-		return UpdateAuthLinkDraftRequestOauthClient{}, err
+		return SpatialShape{}, err
 	}
-	return UpdateAuthLinkDraftRequestOauthClient{raw: raw}, nil
+	var probe map[string]json.RawMessage
+	if json.Unmarshal(raw, &probe) == nil {
+		if tag, ok := probe["type"]; !ok || string(tag) == "\"\"" || string(tag) == "null" {
+			probe["type"], _ = json.Marshal("Polygon")
+			raw, err = json.Marshal(probe)
+			if err != nil {
+				return SpatialShape{}, err
+			}
+		}
+	}
+	return SpatialShape{raw: raw}, nil
 }
 
-// AsUpdateAuthLinkDraftRequestOauthClientNewOAuthClient decodes the value as the UpdateAuthLinkDraftRequestOauthClientNewOAuthClient variant.
-func (u UpdateAuthLinkDraftRequestOauthClient) AsUpdateAuthLinkDraftRequestOauthClientNewOAuthClient() (UpdateAuthLinkDraftRequestOauthClientNewOAuthClient, error) {
-	var v UpdateAuthLinkDraftRequestOauthClientNewOAuthClient
+// AsSpatialMultiPolygon decodes the value as the SpatialMultiPolygon variant.
+func (u SpatialShape) AsSpatialMultiPolygon() (SpatialMultiPolygon, error) {
+	var v SpatialMultiPolygon
+	switch tag := u.Discriminator(); tag {
+	case "MultiPolygon":
+	default:
+		return v, fmt.Errorf("SpatialShape: variant %q is not SpatialMultiPolygon", tag)
+	}
 	err := json.Unmarshal(u.raw, &v)
 	return v, err
 }
 
-// UpdateAuthLinkDraftRequestOauthClientFromUpdateAuthLinkDraftRequestOauthClientNewOAuthClient builds a UpdateAuthLinkDraftRequestOauthClient holding the UpdateAuthLinkDraftRequestOauthClientNewOAuthClient variant.
-func UpdateAuthLinkDraftRequestOauthClientFromUpdateAuthLinkDraftRequestOauthClientNewOAuthClient(v UpdateAuthLinkDraftRequestOauthClientNewOAuthClient) (UpdateAuthLinkDraftRequestOauthClient, error) {
+// SpatialShapeFromSpatialMultiPolygon builds a SpatialShape holding the SpatialMultiPolygon variant.
+func SpatialShapeFromSpatialMultiPolygon(v SpatialMultiPolygon) (SpatialShape, error) {
 	raw, err := json.Marshal(v)
 	if err != nil {
-		return UpdateAuthLinkDraftRequestOauthClient{}, err
+		return SpatialShape{}, err
 	}
-	return UpdateAuthLinkDraftRequestOauthClient{raw: raw}, nil
+	var probe map[string]json.RawMessage
+	if json.Unmarshal(raw, &probe) == nil {
+		if tag, ok := probe["type"]; !ok || string(tag) == "\"\"" || string(tag) == "null" {
+			probe["type"], _ = json.Marshal("MultiPolygon")
+			raw, err = json.Marshal(probe)
+			if err != nil {
+				return SpatialShape{}, err
+			}
+		}
+	}
+	return SpatialShape{raw: raw}, nil
 }

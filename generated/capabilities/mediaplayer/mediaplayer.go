@@ -27,6 +27,7 @@ type Configuration = models.MediaPlayerConfiguration
 
 // Message names.
 const (
+	MessageAddImages        = "add-images"        // direction: in
 	MessageAudio            = "audio"             // direction: out
 	MessageAudioStream      = "audio-stream"      // direction: out
 	MessageFastForward      = "fast-forward"      // direction: in
@@ -36,10 +37,14 @@ const (
 	MessagePlayAudio        = "play-audio"        // direction: in
 	MessagePlayMedia        = "play-media"        // direction: in
 	MessagePlayURI          = "play-uri"          // direction: in
+	MessagePlayVideo        = "play-video"        // direction: in
+	MessagePlaybackResult   = "playback-result"   // direction: out
 	MessagePrevious         = "previous"          // direction: in
+	MessageRemoveImages     = "remove-images"     // direction: in
 	MessageRewind           = "rewind"            // direction: in
 	MessageSearchAndPlay    = "search-and-play"   // direction: in
 	MessageSeek             = "seek"              // direction: in
+	MessageShowImages       = "show-images"       // direction: in
 	MessageSkipBackward     = "skip-backward"     // direction: in
 	MessageSkipForward      = "skip-forward"      // direction: in
 	MessageStartOver        = "start-over"        // direction: in
@@ -56,6 +61,13 @@ const (
 	AttributePlaybackState  = "playback-state"
 )
 
+// AddImages builds the add-images message (media-player@1.0).
+//
+// Add base64 images to the slideshow started by show-images, keeping its settings. Refused when no slideshow shows or it would pass 30 images.
+func AddImages(body models.MediaPlayerInterfaceAddImagesMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageAddImages, Version: Version, Body: body}
+}
+
 // FastForward builds the fast-forward message (media-player@1.0).
 //
 // Begin provider-defined fast-forward playback. This does not seek by a specific duration; use skip-forward or seek for a known position change.
@@ -64,43 +76,71 @@ func FastForward() capabilities.Message {
 }
 
 // Next builds the next message (media-player@1.0).
+//
+// Skip to the next item.
 func Next() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageNext, Version: Version, Body: models.MediaPlayerInterfaceNextMessage{}}
 }
 
 // Pause builds the pause message (media-player@1.0).
+//
+// Pause playback.
 func Pause() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessagePause, Version: Version, Body: models.MediaPlayerInterfacePauseMessage{}}
 }
 
 // Play builds the play message (media-player@1.0).
+//
+// Start or resume playback.
 func Play() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessagePlay, Version: Version, Body: models.MediaPlayerInterfacePlayMessage{}}
 }
 
 // PlayAudio builds the play-audio message (media-player@1.0).
 //
-// Play a base64 encoded audio object on the endpoint. Requires audio output support; RTSP or SDP alone does not establish playback support.
+// Play audio on the endpoint, given as base64 data with its mimeType or as the Port OS media url of audio the host already holds. Requires audio output support.
 func PlayAudio(body models.MediaPlayerInterfacePlayAudioMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessagePlayAudio, Version: Version, Body: body}
 }
 
 // PlayMedia builds the play-media message (media-player@1.0).
+//
+// Play a media item by its media ID. SUCCEEDED means the command was delivered, not that the app is playing it; confirm with a fresh read of the media-player state.
 func PlayMedia(body models.MediaPlayerInterfacePlayMediaMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessagePlayMedia, Version: Version, Body: body}
 }
 
 // PlayURI builds the play-uri message (media-player@1.0).
+//
+// Play route-supported public HTTPS audio without transcoding or catalog-page resolution. Delivery does not prove audible playback.
 func PlayURI(body models.MediaPlayerInterfacePlayUriMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessagePlayURI, Version: Version, Body: body}
 }
 
+// PlayVideo builds the play-video message (media-player@1.0).
+//
+// Play a base64 video on the endpoint's screen, replacing what its own player plays. Requires a supportedVideoMimeTypes entry for the video's mimeType.
+func PlayVideo(body models.MediaPlayerInterfacePlayVideoMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessagePlayVideo, Version: Version, Body: body}
+}
+
 // Previous builds the previous message (media-player@1.0).
+//
+// Go back to the previous item.
 func Previous() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessagePrevious, Version: Version, Body: models.MediaPlayerInterfacePreviousMessage{}}
 }
 
+// RemoveImages builds the remove-images message (media-player@1.0).
+//
+// Remove images from the show-images slideshow by their 1-based positions. Refused when no slideshow shows or a position is past its end; removing every image stops it.
+func RemoveImages(body models.MediaPlayerInterfaceRemoveImagesMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageRemoveImages, Version: Version, Body: body}
+}
+
 // Rewind builds the rewind message (media-player@1.0).
+//
+// Rewind the current item.
 func Rewind() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageRewind, Version: Version, Body: models.MediaPlayerInterfaceRewindMessage{}}
 }
@@ -113,40 +153,57 @@ func SearchAndPlay(body models.MediaPlayerInterfaceSearchAndPlayMessage) capabil
 }
 
 // Seek builds the seek message (media-player@1.0).
+//
+// Jump to a position in the current item, in milliseconds.
 func Seek(body models.MediaPlayerInterfaceSeekMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSeek, Version: Version, Body: body}
 }
 
+// ShowImages builds the show-images message (media-player@1.0).
+//
+// Show base64 images as a slideshow on the endpoint's screen, replacing what its own player plays. Requires a supportedImageMimeTypes entry for every image's mimeType.
+func ShowImages(body models.MediaPlayerInterfaceShowImagesMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageShowImages, Version: Version, Body: body}
+}
+
 // SkipBackward builds the skip-backward message (media-player@1.0).
+//
+// Skip backward in the current item by a number of milliseconds.
 func SkipBackward(body models.MediaPlayerInterfaceSkipBackwardMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSkipBackward, Version: Version, Body: body}
 }
 
 // SkipForward builds the skip-forward message (media-player@1.0).
+//
+// Skip forward in the current item by a number of milliseconds.
 func SkipForward(body models.MediaPlayerInterfaceSkipForwardMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSkipForward, Version: Version, Body: body}
 }
 
 // StartOver builds the start-over message (media-player@1.0).
+//
+// Restart the current item from the beginning.
 func StartOver() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStartOver, Version: Version, Body: models.MediaPlayerInterfaceStartOverMessage{}}
 }
 
 // Stop builds the stop message (media-player@1.0).
+//
+// Stop playback.
 func Stop() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStop, Version: Version, Body: models.MediaPlayerInterfaceStopMessage{}}
 }
 
 // TransferPlayback builds the transfer-playback message (media-player@1.0).
 //
-// Move the current playback session of the destination route's connected provider account to this one destination, preserving playing or paused state and media context. Select an advertised destination route. This affects that account's current session; it does not copy media, restart playback, transfer between providers or accounts, or fan out to group members. Read fresh source and destination state before and after dispatch to verify the move. An unavailable target requires an explicit choice of another destination.
+// Move the destination route's current playback session, with its playing or paused state and media context, to this destination. Does not copy media or cross providers or accounts.
 func TransferPlayback() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageTransferPlayback, Version: Version, Body: models.MediaPlayerInterfaceTransferPlaybackMessage{}}
 }
 
 // DecodeClipStatus decodes the value of the clip-status attribute (an AttributeState value, raw JSON or a decoded map).
 //
-// Latest admitted vendor observation for the latest physical-player clip attempt. This is separate from ordinary group playback. Missing, expired or revoked observations are unavailable, never inferred completion. Command acceptance alone supplies no value; physical clips do not support pause or resume.
+// Latest vendor observation for the latest clip attempt on the physical player, separate from group playback. Unavailable when missing or expired; completion is never inferred.
 func DecodeClipStatus(value any) (models.MediaPlayerClipStatusAttribute, error) {
 	return capabilities.Decode[models.MediaPlayerClipStatusAttribute](value)
 }
@@ -166,11 +223,15 @@ func DecodeNowPlaying(value any) (models.MediaPlayerNowPlayingAttribute, error) 
 }
 
 // DecodePlaybackSpeed decodes the value of the playback-speed attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The playback speed as a multiplier, where 1.0 is normal speed.
 func DecodePlaybackSpeed(value any) (models.MediaPlayerPlaybackSpeedAttribute, error) {
 	return capabilities.Decode[models.MediaPlayerPlaybackSpeedAttribute](value)
 }
 
 // DecodePlaybackState decodes the value of the playback-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the player is playing, paused or stopped.
 func DecodePlaybackState(value any) (models.MediaPlayerPlaybackStateAttribute, error) {
 	return capabilities.Decode[models.MediaPlayerPlaybackStateAttribute](value)
 }

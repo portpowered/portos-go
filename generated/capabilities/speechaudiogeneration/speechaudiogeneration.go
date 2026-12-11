@@ -2,7 +2,7 @@
 
 // Package speechaudiogeneration is the speech-audio-generation capability interface (speech-audio-generation@1.0, namespace port1/systems/zero/capability-interfaces/speech-audio-generation).
 //
-// Speech audio generation turns an input into speech audio and returns it as a short-lived URL or inline base64, chosen with responseFormat. Use the result when an integration needs an audio file it can pass to a player.
+// Speech audio generation turns text into speech audio with a model from the model catalog and returns it as a short-lived URL or inline base64, chosen with responseFormat. Choose a voice, and where the model supports it delivery tags or style instructions. Use the result when an integration needs an audio file it can pass to a player.
 package speechaudiogeneration
 
 import (
@@ -29,6 +29,8 @@ const (
 )
 
 // GenerateSpeech builds the generate-speech message (speech-audio-generation@1.0).
+//
+// Turn text into speech audio using a model and voice from the model catalog. With responseFormat URL (the default) the reply carries a short-lived Port OS audio.url.
 func GenerateSpeech(body models.SpeechAudioGenerationInterfaceGenerateSpeechMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageGenerateSpeech, Version: Version, Body: body}
 }

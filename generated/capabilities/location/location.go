@@ -28,6 +28,8 @@ const (
 )
 
 // DecodeGeolocation decodes the value of the geolocation attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The geographic coordinates the device reports.
 func DecodeGeolocation(value any) (models.LocationGeolocationAttribute, error) {
 	return capabilities.Decode[models.LocationGeolocationAttribute](value)
 }

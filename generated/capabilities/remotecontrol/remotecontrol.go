@@ -22,36 +22,54 @@ const (
 // Interface identifies this interface version.
 var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: Namespace}
 
+// Configuration is the interface configuration an endpoint publishes.
+type Configuration = models.RemoteControlConfiguration
+
 // Message names.
 const (
 	MessageEndSession   = "end-session"   // direction: in
 	MessageMove         = "move"          // direction: in
+	MessageMoveResponse = "move-response" // direction: out
 	MessageStartSession = "start-session" // direction: in
 	MessageStopSession  = "stop-session"  // direction: in
-	MessageUnaryMove    = "unary-move"    // direction: in
+)
+
+// Attribute names.
+const (
+	AttributeSession = "session"
 )
 
 // EndSession builds the end-session message (remote-control@1.0).
+//
+// Leave remote control and return the device to normal operation. A robot vacuum stays where it stopped and does not dock on its own.
 func EndSession() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageEndSession, Version: Version, Body: models.RemoteControlInterfaceEndSessionMessage{}}
 }
 
 // Move builds the move message (remote-control@1.0).
+//
+// Drive at a forward speed and turning rate for a set duration. Send one move at a time and wait for its result, which carries the measured pose, distance and turn.
 func Move(body models.RemoteControlInterfaceMoveMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageMove, Version: Version, Body: body}
 }
 
 // StartSession builds the start-session message (remote-control@1.0).
+//
+// Put the device into remote control so it accepts move messages, driving a docked device off its dock. Returns once the device is under remote control and standing still.
 func StartSession() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStartSession, Version: Version, Body: models.RemoteControlInterfaceStartSessionMessage{}}
 }
 
 // StopSession builds the stop-session message (remote-control@1.0).
+//
+// Halt the device's motion but stay in remote control, so more moves can follow. Unlike end-session, which leaves remote control.
 func StopSession() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStopSession, Version: Version, Body: models.RemoteControlInterfaceStopSessionMessage{}}
 }
 
-// UnaryMove builds the unary-move message (remote-control@1.0).
-func UnaryMove(body models.RemoteControlInterfaceUnaryMoveMessage) capabilities.Message {
-	return capabilities.Message{Namespace: Namespace, Name: MessageUnaryMove, Version: Version, Body: body}
+// DecodeSession decodes the value of the session attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the device is under remote control. ACTIVE means it accepts move messages now. A session turns INACTIVE after about 30 s without a move; the next move re-enters it.
+func DecodeSession(value any) (models.RemoteControlSessionAttribute, error) {
+	return capabilities.Decode[models.RemoteControlSessionAttribute](value)
 }

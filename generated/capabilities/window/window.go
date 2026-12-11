@@ -29,11 +29,15 @@ const (
 )
 
 // DecodeLockState decodes the value of the lock-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the window's lock is engaged.
 func DecodeLockState(value any) (models.WindowLockStateAttribute, error) {
 	return capabilities.Decode[models.WindowLockStateAttribute](value)
 }
 
 // DecodeWindowState decodes the value of the window-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the window is open, closed or tilted.
 func DecodeWindowState(value any) (models.WindowWindowStateAttribute, error) {
 	return capabilities.Decode[models.WindowWindowStateAttribute](value)
 }

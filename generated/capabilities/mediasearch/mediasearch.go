@@ -22,6 +22,9 @@ const (
 // Interface identifies this interface version.
 var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: Namespace}
 
+// Configuration is the interface configuration an endpoint publishes.
+type Configuration = models.MediaSearchConfiguration
+
 // Message names.
 const (
 	MessageAudioMediaResults = "audio-media-results" // direction: out
@@ -38,6 +41,8 @@ func GetMedia(body models.MediaSearchInterfaceGetMediaMessage) capabilities.Mess
 }
 
 // SearchMedia builds the search-media message (media-search@1.0).
+//
+// Search for tracks, albums, artists, playlists, shows or episodes with a query.
 func SearchMedia(body models.MediaSearchInterfaceSearchMediaMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSearchMedia, Version: Version, Body: body}
 }

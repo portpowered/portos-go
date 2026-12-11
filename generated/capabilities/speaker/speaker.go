@@ -36,26 +36,36 @@ const (
 )
 
 // AdjustVolume builds the adjust-volume message (speaker@1.0).
+//
+// Raise or lower the volume by an amount relative to its current value.
 func AdjustVolume(body models.SpeakerInterfaceAdjustVolumeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageAdjustVolume, Version: Version, Body: body}
 }
 
 // SetMute builds the set-mute message (speaker@1.0).
+//
+// Mute or unmute the speaker.
 func SetMute(body models.SpeakerInterfaceSetMuteMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetMute, Version: Version, Body: body}
 }
 
 // SetVolume builds the set-volume message (speaker@1.0).
+//
+// Set the speaker volume to a specific value.
 func SetVolume(body models.SpeakerInterfaceSetVolumeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetVolume, Version: Version, Body: body}
 }
 
 // DecodeMuted decodes the value of the muted attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the speaker is muted.
 func DecodeMuted(value any) (models.SpeakerMutedAttribute, error) {
 	return capabilities.Decode[models.SpeakerMutedAttribute](value)
 }
 
 // DecodeVolume decodes the value of the volume attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The speaker volume.
 func DecodeVolume(value any) (models.SpeakerVolumeAttribute, error) {
 	return capabilities.Decode[models.SpeakerVolumeAttribute](value)
 }

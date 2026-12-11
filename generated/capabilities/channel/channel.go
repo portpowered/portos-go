@@ -34,16 +34,22 @@ const (
 )
 
 // ChangeChannel builds the change-channel message (channel@1.0).
+//
+// Tune the device to a channel.
 func ChangeChannel(body models.ChannelInterfaceChangeChannelMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageChangeChannel, Version: Version, Body: body}
 }
 
 // SkipChannels builds the skip-channels message (channel@1.0).
+//
+// Move forward or backward through the channel list by a number of channels.
 func SkipChannels(body models.ChannelInterfaceSkipChannelsMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSkipChannels, Version: Version, Body: body}
 }
 
 // DecodeChannel decodes the value of the channel attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The channel the device is tuned to, with its number, call sign and URI.
 func DecodeChannel(value any) (models.ChannelChannelAttribute, error) {
 	return capabilities.Decode[models.ChannelChannelAttribute](value)
 }

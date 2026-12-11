@@ -28,6 +28,7 @@ type Configuration = models.RoboticVacuumCleanerConfiguration
 // Message names.
 const (
 	MessageCleanRoom       = "clean-room"        // direction: in
+	MessageGoToPoint       = "go-to-point"       // direction: in
 	MessagePause           = "pause"             // direction: in
 	MessageReturnToDock    = "return-to-dock"    // direction: in
 	MessageSetCleaningMode = "set-cleaning-mode" // direction: in
@@ -43,42 +44,63 @@ const (
 
 // CleanRoom builds the clean-room message (robotic-vacuum-cleaner@1.0).
 //
-// Clean one or more rooms, in the requested order. Each entry is a canonical endpoint group the robot can control through a CAN_CONTROL relationship. More than one room requires the configuration to declare supportsMultiRoomCleaning; otherwise the request is rejected with MULTI_ROOM_UNSUPPORTED.
+// Clean one or more rooms in the requested order. Each entry is an endpoint group the robot can control. More than one room needs supportsMultiRoomCleaning in the configuration.
 func CleanRoom(body models.RoboticVacuumCleanerInterfaceCleanRoomMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageCleanRoom, Version: Version, Body: body}
 }
 
+// GoToPoint builds the go-to-point message (robotic-vacuum-cleaner@1.0).
+//
+// Drive the robot to a map point by its own path planning, without cleaning. Returns once travelling starts; the state is GOING_TO_POINT until arrival. Not allowed under remote control.
+func GoToPoint(body models.RoboticVacuumCleanerInterfaceGoToPointMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageGoToPoint, Version: Version, Body: body}
+}
+
 // Pause builds the pause message (robotic-vacuum-cleaner@1.0).
+//
+// Pause the current cleaning run.
 func Pause() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessagePause, Version: Version, Body: models.RoboticVacuumCleanerInterfacePauseMessage{}}
 }
 
 // ReturnToDock builds the return-to-dock message (robotic-vacuum-cleaner@1.0).
+//
+// Send the vacuum back to its dock.
 func ReturnToDock() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageReturnToDock, Version: Version, Body: models.RoboticVacuumCleanerInterfaceReturnToDockMessage{}}
 }
 
 // SetCleaningMode builds the set-cleaning-mode message (robotic-vacuum-cleaner@1.0).
+//
+// Set the cleaning mode the vacuum uses.
 func SetCleaningMode(body models.RoboticVacuumCleanerInterfaceSetCleaningModeMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageSetCleaningMode, Version: Version, Body: body}
 }
 
 // Start builds the start message (robotic-vacuum-cleaner@1.0).
+//
+// Start a cleaning run.
 func Start() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStart, Version: Version, Body: models.RoboticVacuumCleanerInterfaceStartMessage{}}
 }
 
 // Stop builds the stop message (robotic-vacuum-cleaner@1.0).
+//
+// Stop the current cleaning run.
 func Stop() capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageStop, Version: Version, Body: models.RoboticVacuumCleanerInterfaceStopMessage{}}
 }
 
 // DecodeCleaningMode decodes the value of the cleaning-mode attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The cleaning mode the vacuum is set to.
 func DecodeCleaningMode(value any) (models.RoboticVacuumCleanerCleaningModeAttribute, error) {
 	return capabilities.Decode[models.RoboticVacuumCleanerCleaningModeAttribute](value)
 }
 
 // DecodeOperationalState decodes the value of the operational-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The vacuum's current operational state, such as cleaning, docked or returning to its dock. It may be absent while the robot is under remote control.
 func DecodeOperationalState(value any) (models.RoboticVacuumCleanerOperationalStateAttribute, error) {
 	return capabilities.Decode[models.RoboticVacuumCleanerOperationalStateAttribute](value)
 }

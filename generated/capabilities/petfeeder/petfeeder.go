@@ -22,12 +22,85 @@ const (
 // Interface identifies this interface version.
 var Interface = capabilities.Interface{Name: Name, Version: Version, Namespace: Namespace}
 
+// Configuration is the interface configuration an endpoint publishes.
+type Configuration = models.PetFeederConfiguration
+
 // Message names.
 const (
-	MessageTriggerFeed = "trigger-feed" // direction: in
+	MessageSetCallRepetitions = "set-call-repetitions" // direction: in
+	MessageSetSlowFeed        = "set-slow-feed"        // direction: in
+	MessageTriggerFeed        = "trigger-feed"         // direction: in
 )
 
+// Attribute names.
+const (
+	AttributeCallRepetitions = "call-repetitions"
+	AttributeFeedState       = "feed-state"
+	AttributeFoodLevel       = "food-level"
+	AttributeFoodWeight      = "food-weight"
+	AttributeLastFeed        = "last-feed"
+	AttributeSlowFeed        = "slow-feed"
+)
+
+// SetCallRepetitions builds the set-call-repetitions message (pet-feeder@1.0).
+//
+// Set how many times the feeder plays its recorded voice prompt when it feeds. 0 turns the prompt off.
+func SetCallRepetitions(body models.PetFeederInterfaceSetCallRepetitionsMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageSetCallRepetitions, Version: Version, Body: body}
+}
+
+// SetSlowFeed builds the set-slow-feed message (pet-feeder@1.0).
+//
+// Turn slow feeding on or off. A slow-feeding feeder dispenses each serving gradually so the pet eats more slowly.
+func SetSlowFeed(body models.PetFeederInterfaceSetSlowFeedMessage) capabilities.Message {
+	return capabilities.Message{Namespace: Namespace, Name: MessageSetSlowFeed, Version: Version, Body: body}
+}
+
 // TriggerFeed builds the trigger-feed message (pet-feeder@1.0).
+//
+// Dispense food for the pet now. Without an amount the feeder dispenses its own default serving.
 func TriggerFeed(body models.PetFeederInterfaceTriggerFeedMessage) capabilities.Message {
 	return capabilities.Message{Namespace: Namespace, Name: MessageTriggerFeed, Version: Version, Body: body}
+}
+
+// DecodeCallRepetitions decodes the value of the call-repetitions attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// How many times the feeder plays its recorded voice prompt when it feeds. 0 means the prompt is off.
+func DecodeCallRepetitions(value any) (models.PetFeederCallRepetitionsAttribute, error) {
+	return capabilities.Decode[models.PetFeederCallRepetitionsAttribute](value)
+}
+
+// DecodeFeedState decodes the value of the feed-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the feeder is dispensing food now.
+func DecodeFeedState(value any) (models.PetFeederFeedStateAttribute, error) {
+	return capabilities.Decode[models.PetFeederFeedStateAttribute](value)
+}
+
+// DecodeFoodLevel decodes the value of the food-level attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// How full the feeder's food container is, as a percentage from 0 (empty) to 100 (full).
+func DecodeFoodLevel(value any) (models.PetFeederFoodLevelAttribute, error) {
+	return capabilities.Decode[models.PetFeederFoodLevelAttribute](value)
+}
+
+// DecodeFoodWeight decodes the value of the food-weight attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The weight of food remaining in the feeder, in grams.
+func DecodeFoodWeight(value any) (models.PetFeederFoodWeightAttribute, error) {
+	return capabilities.Decode[models.PetFeederFoodWeightAttribute](value)
+}
+
+// DecodeLastFeed decodes the value of the last-feed attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// The amount of food the feeder reported dispensing at its last feeding.
+func DecodeLastFeed(value any) (models.PetFeederLastFeedAttribute, error) {
+	return capabilities.Decode[models.PetFeederLastFeedAttribute](value)
+}
+
+// DecodeSlowFeed decodes the value of the slow-feed attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether slow feeding is on.
+func DecodeSlowFeed(value any) (models.PetFeederSlowFeedAttribute, error) {
+	return capabilities.Decode[models.PetFeederSlowFeedAttribute](value)
 }

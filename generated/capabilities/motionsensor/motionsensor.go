@@ -33,6 +33,8 @@ const (
 )
 
 // DecodeDetectionState decodes the value of the detection-state attribute (an AttributeState value, raw JSON or a decoded map).
+//
+// Whether the sensor detects motion.
 func DecodeDetectionState(value any) (models.MotionSensorDetectionStateAttribute, error) {
 	return capabilities.Decode[models.MotionSensorDetectionStateAttribute](value)
 }
