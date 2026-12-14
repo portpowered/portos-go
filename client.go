@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"math/rand/v2"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -21,7 +22,7 @@ import (
 )
 
 // Version is the SDK version, sent in the User-Agent.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // ContractVersion is the @portpowered/reference-data version the SDK was generated from.
 const ContractVersion = contract.Version
@@ -44,16 +45,22 @@ const UserAgent = "portos-go/" + Version + " contract/" + ContractVersion
 type Client struct {
 	api.Services
 
-	baseURL   string
-	http      *http.Client
-	tokens    TokenSource
-	userAgent string
-	retry     RetryPolicy
-	timeout   time.Duration
-	clock     Clock
-	jitter    func() float64
+	baseURL        string
+	http           *http.Client
+	connectTimeout time.Duration
+	creds          Credentials
+	dpop           *DPoP
+	userAgent      string
+	header         http.Header
+	retry          RetryPolicy
+	timeout        time.Duration
+	clock          Clock
+	jitter         func() float64
+	throttleCfg    Throttle
+	throttle       *throttler
+	observer       func(Exchange)
 
-	refreshCfg *RefreshConfig // set by WithRefreshToken, built once the HTTP client and clock are known
+	authBuild func(*Client) Credentials // set by the auth options, run once the HTTP client, clock and DPoP are known
 }
 
 // Option configures a Client.
@@ -71,8 +78,9 @@ func WithBaseURL(u string) Option {
 	}
 }
 
-// WithHTTPClient sets the HTTP client (default: a client with no overall timeout; use
-// WithTimeout for a per-attempt timeout).
+// WithHTTPClient sets the HTTP client, and so any http.RoundTripper. Token, device and
+// revocation requests made by the auth options go through it too. Without it the client uses
+// its own with WithConnectTimeout and no overall timeout (WithTimeout bounds each attempt).
 func WithHTTPClient(h *http.Client) Option {
 	return func(c *Client) error {
 		if h == nil {
@@ -83,20 +91,60 @@ func WithHTTPClient(h *http.Client) Option {
 	}
 }
 
-// WithToken authenticates every request with a static bearer access token.
-func WithToken(token string) Option {
+// WithConnectTimeout bounds connection setup (default 10 s). It applies to the client's own HTTP
+// client only; set the dialer of an injected one yourself.
+func WithConnectTimeout(d time.Duration) Option {
 	return func(c *Client) error {
-		c.tokens, c.refreshCfg = StaticToken(token), nil
+		c.connectTimeout = d
 		return nil
 	}
 }
 
-// WithTokenSource authenticates with tokens from src (a callback, a refresh-token source, ...).
-func WithTokenSource(src TokenSource) Option {
+// WithToken authenticates every request with a static access token, sent as a bearer token (as
+// a DPoP-bound token when WithDPoP is also given).
+func WithToken(token string) Option {
 	return func(c *Client) error {
-		c.tokens, c.refreshCfg = src, nil
+		c.authBuild = func(c *Client) Credentials { return c.sourceCredentials(StaticToken(token)) }
 		return nil
 	}
+}
+
+// WithTokenSource authenticates with tokens from src: a TokenFunc callback, a
+// RefreshTokenSource, a ClientCredentialsSource, or your own. A src that implements Credentials
+// (the built-in sources do) authorizes requests itself.
+func WithTokenSource(src TokenSource) Option {
+	return func(c *Client) error {
+		c.authBuild = func(c *Client) Credentials { return c.sourceCredentials(src) }
+		return nil
+	}
+}
+
+// WithCredentials authorizes requests with creds, for full control over the auth headers.
+func WithCredentials(creds Credentials) Option {
+	return func(c *Client) error {
+		c.authBuild = func(*Client) Credentials { return creds }
+		return nil
+	}
+}
+
+// WithDPoP binds requests to d's key (RFC 9449). The auth options send a proof with every token
+// request, so the server binds the tokens it issues; API requests use the DPoP scheme with a
+// proof whenever the token is DPoP-bound (and for WithToken).
+func WithDPoP(d *DPoP) Option {
+	return func(c *Client) error {
+		c.dpop = d
+		return nil
+	}
+}
+
+func (c *Client) sourceCredentials(src TokenSource) Credentials {
+	if cr, ok := src.(Credentials); ok {
+		return cr
+	}
+	if c.dpop != nil {
+		return DPoPCredentials(src, c.dpop)
+	}
+	return BearerCredentials(src)
 }
 
 // WithUserAgent appends a product token, e.g. "my-app/1.2", to the User-Agent.
@@ -109,10 +157,27 @@ func WithUserAgent(suffix string) Option {
 	}
 }
 
+// WithHeader adds a header to every request. Per-request headers and the client's own
+// (User-Agent, Authorization, Content-Type) win over it.
+func WithHeader(key, value string) Option {
+	return func(c *Client) error {
+		c.header.Add(key, value)
+		return nil
+	}
+}
+
 // WithRetry replaces the retry policy (see DefaultRetryPolicy).
 func WithRetry(p RetryPolicy) Option {
 	return func(c *Client) error {
 		c.retry = p
+		return nil
+	}
+}
+
+// WithThrottle limits concurrency and request rate on the client side (default: no limit).
+func WithThrottle(t Throttle) Option {
+	return func(c *Client) error {
+		c.throttleCfg = t
 		return nil
 	}
 }
@@ -126,7 +191,8 @@ func WithTimeout(d time.Duration) Option {
 	}
 }
 
-// WithClock replaces the clock used for retry waits and token expiry (for tests).
+// WithClock replaces the clock used for retry waits, throttling and token expiry (for tests).
+// A DPoP created by NewDPoP uses it too, unless you set the DPoP's own Clock.
 func WithClock(clk Clock) Option {
 	return func(c *Client) error {
 		c.clock = clk
@@ -134,36 +200,52 @@ func WithClock(clk Clock) Option {
 	}
 }
 
-// NewClient returns a client. Without an auth option it uses the PORTOS_ACCESS_TOKEN
-// environment variable when set, and sends unauthenticated requests otherwise.
+// WithObserver calls fn after every attempt, for logging and metrics. Credentials in the
+// headers it sees (Authorization, DPoP, cookies) are redacted.
+func WithObserver(fn func(Exchange)) Option {
+	return func(c *Client) error {
+		c.observer = fn
+		return nil
+	}
+}
+
+// NewClient returns a client. Without an auth option it uses the PORTOS_ACCESS_TOKEN (or
+// PORTOS_TOKEN) environment variable when set, and sends unauthenticated requests otherwise.
 func NewClient(opts ...Option) (*Client, error) {
 	c := &Client{
-		baseURL:   DefaultBaseURL,
-		http:      &http.Client{},
-		userAgent: UserAgent,
-		retry:     DefaultRetryPolicy,
-		timeout:   30 * time.Second,
-		clock:     SystemClock,
-		jitter:    rand.Float64,
+		baseURL:        DefaultBaseURL,
+		connectTimeout: 10 * time.Second,
+		header:         http.Header{},
+		userAgent:      UserAgent,
+		retry:          DefaultRetryPolicy,
+		timeout:        30 * time.Second,
+		clock:          SystemClock,
+		jitter:         rand.Float64,
 	}
 	for _, o := range opts {
 		if err := o(c); err != nil {
 			return nil, err
 		}
 	}
-	if cfg := c.refreshCfg; cfg != nil {
-		if cfg.HTTPClient == nil {
-			cfg.HTTPClient = c.http
-		}
-		if cfg.Clock == nil {
-			cfg.Clock = c.clock
-		}
-		c.tokens = NewRefreshTokenSource(*cfg)
+	if c.http == nil {
+		tr := http.DefaultTransport.(*http.Transport).Clone()
+		tr.DialContext = (&net.Dialer{Timeout: c.connectTimeout, KeepAlive: 30 * time.Second}).DialContext
+		c.http = &http.Client{Transport: tr}
 	}
-	if c.tokens == nil {
-		if tok := os.Getenv("PORTOS_ACCESS_TOKEN"); tok != "" {
-			c.tokens = StaticToken(tok)
+	if c.dpop != nil && c.dpop.Clock == SystemClock {
+		c.dpop.Clock = c.clock
+	}
+	c.throttle = newThrottler(c.throttleCfg, c.clock)
+	if c.authBuild == nil {
+		for _, env := range []string{"PORTOS_ACCESS_TOKEN", "PORTOS_TOKEN"} {
+			if tok := os.Getenv(env); tok != "" {
+				_ = WithToken(tok)(c)
+				break
+			}
 		}
+	}
+	if c.authBuild != nil {
+		c.creds = c.authBuild(c)
 	}
 	c.Services = api.NewServices(c)
 	return c, nil
@@ -171,10 +253,19 @@ func NewClient(opts ...Option) (*Client, error) {
 
 // Do sends one API request: it adds auth and the User-Agent, encodes the body, retries
 // idempotent requests on transient failures (and any request the server answers 429 or 503
-// with Retry-After), refreshes the token once on 401, decodes a 2xx JSON response into out
-// and turns every other response into an *APIError. The generated services call it; it is
-// exported for operations this SDK version does not know yet.
+// with Retry-After), asks the credentials again once after a 401, decodes a 2xx JSON response
+// into out and turns every other response into an *APIError. The generated services call it; it
+// is exported for operations this SDK version does not know yet.
 func (c *Client) Do(ctx context.Context, req *api.Request, out any) error {
+	ro, _ := ctx.Value(requestOptionsCtx{}).(RequestOptions)
+	policy := c.retry
+	if ro.Retry != nil {
+		policy = *ro.Retry
+	}
+	timeout := c.timeout
+	if ro.Timeout != 0 {
+		timeout = ro.Timeout
+	}
 	body, contentType, err := encodeBody(req)
 	if err != nil {
 		return fmt.Errorf("portos: %s: encode body: %w", req.OperationID, err)
@@ -183,44 +274,59 @@ func (c *Client) Do(ctx context.Context, req *api.Request, out any) error {
 	if len(req.Query) > 0 {
 		target += "?" + req.Query.Encode()
 	}
-	header := req.Header
-	if needsIdempotencyKey(req.Method) && header.Get("Idempotency-Key") == "" {
-		key, ok := ctx.Value(idempotencyKeyCtx{}).(string)
-		if !ok || key == "" {
-			key = newIdempotencyKey()
+	header := http.Header{}
+	for k, vs := range c.header {
+		header[k] = append([]string(nil), vs...)
+	}
+	for k, vs := range req.Header {
+		header[k] = append([]string(nil), vs...)
+	}
+	for k, vs := range ro.Header {
+		header[k] = append([]string(nil), vs...)
+	}
+	if needsIdempotencyKey(req.Method) && req.Header.Get("Idempotency-Key") == "" {
+		key := ro.IdempotencyKey
+		if key == "" {
+			key, _ = ctx.Value(idempotencyKeyCtx{}).(string)
 		}
-		header = header.Clone()
-		if header == nil {
-			header = http.Header{}
+		if key == "" {
+			key = newIdempotencyKey()
 		}
 		header.Set("Idempotency-Key", key)
 	}
-	refreshed := false
+	idempotent := req.Idempotent || (ro.IdempotencyKey != "" && needsIdempotencyKey(req.Method))
+	maxAttempts := policy.attempts()
+	reauthorized := false
 	for attempt := 0; ; attempt++ {
-		resp, err := c.send(ctx, req, header, target, body, contentType)
+		started := c.clock.Now()
+		hreq, resp, err := c.send(ctx, req, header, target, body, contentType, timeout)
+		c.observe(req, hreq, resp, err, attempt, started)
 		if err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			if req.Idempotent && attempt < c.retry.MaxRetries {
-				if werr := c.clock.Sleep(ctx, c.backoff(attempt)); werr != nil {
+			if idempotent && attempt+1 < maxAttempts && hreq != nil {
+				if werr := c.clock.Sleep(ctx, c.backoff(policy, attempt)); werr != nil {
 					return werr
 				}
 				continue
 			}
 			return fmt.Errorf("portos: %s: %w", req.OperationID, err)
 		}
-		if resp.StatusCode == http.StatusUnauthorized && req.Auth && !refreshed {
-			if inv, ok := c.tokens.(Invalidator); ok {
+		if obs, ok := c.creds.(responseObserver); ok {
+			obs.observe(resp)
+		}
+		c.dpop.observe(resp)
+		if resp.StatusCode == http.StatusUnauthorized && req.Auth && c.creds != nil && !reauthorized {
+			if c.creds.Unauthorized(ctx, resp) {
 				drain(resp)
-				inv.Invalidate()
-				refreshed = true
+				reauthorized = true
 				attempt--
 				continue
 			}
 		}
-		if attempt < c.retry.MaxRetries {
-			if delay, ok := c.retryDelay(resp, req.Idempotent, attempt); ok {
+		if attempt+1 < maxAttempts {
+			if delay, ok := c.retryDelay(policy, resp, idempotent, attempt); ok {
 				drain(resp)
 				if werr := c.clock.Sleep(ctx, delay); werr != nil {
 					return werr
@@ -231,24 +337,34 @@ func (c *Client) Do(ctx context.Context, req *api.Request, out any) error {
 		if h, ok := ctx.Value(responseHeaderCtx{}).(*http.Header); ok && h != nil {
 			*h = resp.Header
 		}
+		if info, ok := ctx.Value(responseInfoCtx{}).(*ResponseInfo); ok && info != nil {
+			*info = ResponseInfo{StatusCode: resp.StatusCode, Header: resp.Header, RequestID: requestID(resp.Header)}
+		}
 		return c.finish(req, resp, out)
 	}
 }
 
-func (c *Client) send(ctx context.Context, req *api.Request, header http.Header, target string, body []byte, contentType string) (*http.Response, error) {
+// send makes one attempt. A nil *http.Request with an error means the request was never sent
+// (auth or throttle failure), so it is not retried.
+func (c *Client) send(ctx context.Context, req *api.Request, header http.Header, target string, body []byte, contentType string, timeout time.Duration) (*http.Request, *http.Response, error) {
+	release, err := c.throttle.acquire(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
 	actx := ctx
 	cancel := context.CancelFunc(func() {})
-	if c.timeout > 0 {
-		actx, cancel = context.WithTimeout(ctx, c.timeout)
+	if timeout > 0 {
+		actx, cancel = context.WithTimeout(ctx, timeout)
 	}
+	done := func() { cancel(); release() }
 	var rd io.Reader
 	if body != nil {
 		rd = bytes.NewReader(body)
 	}
 	hreq, err := http.NewRequestWithContext(actx, req.Method, target, rd)
 	if err != nil {
-		cancel()
-		return nil, err
+		done()
+		return nil, nil, err
 	}
 	for k, vs := range header {
 		hreq.Header[k] = append([]string(nil), vs...)
@@ -258,21 +374,19 @@ func (c *Client) send(ctx context.Context, req *api.Request, header http.Header,
 	if body != nil {
 		hreq.Header.Set("Content-Type", contentType)
 	}
-	if req.Auth && c.tokens != nil {
-		tok, err := c.tokens.Token(ctx)
-		if err != nil {
-			cancel()
-			return nil, fmt.Errorf("get access token: %w", err)
+	if req.Auth && c.creds != nil {
+		if err := c.creds.Authorize(ctx, hreq); err != nil {
+			done()
+			return nil, nil, err
 		}
-		hreq.Header.Set("Authorization", "Bearer "+tok)
 	}
 	resp, err := c.http.Do(hreq)
 	if err != nil {
-		cancel()
-		return nil, err
+		done()
+		return hreq, nil, err
 	}
-	resp.Body = &cancelBody{ReadCloser: resp.Body, cancel: cancel}
-	return resp, nil
+	resp.Body = &cancelBody{ReadCloser: resp.Body, cancel: done}
+	return hreq, resp, nil
 }
 
 // finish decodes a final response.

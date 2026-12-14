@@ -5,6 +5,12 @@
 //	mr, err := client.Control(ctx, portos.EndpointTarget(id), power.TurnOff())
 //	mr, err = client.WaitForResult(ctx, mr.ID)
 //
+// Authentication: WithToken, WithTokenSource (a TokenFunc callback), WithRefreshToken,
+// WithClientCredentials, or OAuth for the interactive flows (authorization code with PKCE and a
+// LoopbackRedirect, device code, revocation). DPoP (RFC 9449) composes with all of them through
+// NewDPoP and WithDPoP. Everything on the wire goes through the injected http.Client, and every
+// wait through the injected Clock, so tests fake both.
+//
 // The generated/ tree is written only by portos-sdkgen (go generate ./...):
 //
 //   - generated/models: every contract type. Optional fields are pointers; nullable fields are
