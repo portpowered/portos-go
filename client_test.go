@@ -127,7 +127,9 @@ func TestRetryAfterOnIdempotent429(t *testing.T) {
 		respond(503, ``),
 		respond(200, `{"results":[]}`),
 	}}
-	c, clk := newTestClient(t, ft)
+	four := DefaultRetryPolicy
+	four.MaxAttempts = 4
+	c, clk := newTestClient(t, ft, WithRetry(four))
 	if _, err := c.Endpoints.List(context.Background(), nil); err != nil {
 		t.Fatal(err)
 	}
